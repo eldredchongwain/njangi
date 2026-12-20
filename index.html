@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--card:light-dark(#fff,#211915);--line:light-dark(#ecdfd7,#3b2e28);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6d5f58,#b9a89e);--red:light-dark(#b3261e,#9e2019);--sun:#ffc233;--leaf:light-dark(#0b7a53,#3ccf94);--late:light-dark(#c2410c,#ff8a4c);--soft:light-dark(#fff4d6,#2d2315);--okbg:light-dark(#d9f5e8,#123826);--latebg:light-dark(#ffe4d6,#3b1c10)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Unbounded,Outfit,sans-serif;line-height:1.1;margin:0}
 h2{font-size:20px}h3{font-size:17px}
@@ -293,7 +293,7 @@ async function loadGroup(id){
     q(sb.from('nj_attendance').select('*,nj_meetings!inner(group_id)').eq('nj_meetings.group_id',id)),
     q(sb.from('nj_loans').select('*').eq('group_id',id).order('created_at',{ascending:false})),
     q(sb.from('nj_loan_repayments').select('*,nj_loans!inner(group_id)').eq('nj_loans.group_id',id).neq('status','void')),
-    sb.rpc('nj_fund',{g:id}).then(r=>r.data||0)]);
+    sb.rpc('nj_group_fund',{g:id}).then(r=>r.data||0)]);
   const uid=S.session.user.id;
   const me=members.find(m=>m.user_id===uid)||null;
   const active=members.filter(m=>m.status==='active');
@@ -306,6 +306,7 @@ const M=(id)=>S.g.members.find(m=>m.id===id);
 const byUser=(u)=>S.g.members.find(m=>m.user_id===u);
 const color=(m)=>COLORS[Math.max(0,S.g.members.indexOf(m))%8];
 /* client mirror of nj_can_witness (the server checks again) */
+function canApprove(r){const G=S.g,me=G.me;if(!me||me.status!=='active'||r.recorded_by===G.uid)return false;const others=G.active.filter(o=>o.user_id!==r.recorded_by&&o.id!==r.beneficiary_id);if(me.id===r.beneficiary_id&&others.length)return false;return G.officer||!others.some(o=>o.role!=='member')}
 function canWitness(memberId,starter){const G=S.g,me=G.me;if(!me||me.status!=='active')return false;if(starter&&starter===G.uid)return false;if(me.id===memberId)return false;if(me.role!=='member')return true;const subj=M(memberId);return G.officers.length<2&&subj&&subj.role!=='member'}
 
 async function openGroup(id,tab){
@@ -323,7 +324,7 @@ function needsMe(){const G=S.g,me=G.me,out=[];if(!me)return out;
   if(me.status==='active'&&me.rules_version<G.g.rules_version)out.push('rules');
   for(const p of G.payments){const r=G.rounds.find(x=>x.id===p.round_id);if(!r||r.cycle!==G.g.cycle||p.status==='settled')continue;
     if(p.member_id===me.id&&!p.member_ack_at)out.push('pay');else if(!p.officer_ack_at&&canWitness(p.member_id,p.created_by))out.push('pay')}
-  for(const r of G.cur){if(r.status==='approved'&&r.beneficiary_id===me.id)out.push('recv');if(r.status==='recorded'&&r.recorded_by!==G.uid&&r.beneficiary_id!==me.id&&(G.officer||!G.officers.some(o=>o.user_id!==r.recorded_by&&o.id!==r.beneficiary_id)))out.push('appr')}
+  for(const r of G.cur){if(r.status==='approved'&&r.beneficiary_id===me.id)out.push('recv');if(r.status==='recorded'&&canApprove(r))out.push('appr')}
   if(G.officer)G.members.filter(m=>m.status==='pending').forEach(()=>out.push('join'));
   G.members.filter(m=>m.guarantor_id===me.id&&!m.guarantor_ok).forEach(()=>out.push('guar'));
   return out}
@@ -389,7 +390,7 @@ function payoutPanel(r,ben,settledN){const G=S.g;if(!ben)return '';const who=x=>
   if(r.status==='open'){h+=G.officer?`<button class="pri" data-a="recpayout" data-id="${esc(r.id)}" data-all="${settledN>=G.active.length?1:0}">${esc(t('recordPayout'))} ${esc(ben.display_name)}</button>`:`<span class="mut">${esc(t('due'))}</span>`}
   else{h+=`<div>${esc(fmt(r.payout_amount))} → <b>${esc(ben.display_name)}</b></div><div class="mut">${esc(t('recordedBy'))} ${who(r.recorded_by)} · ${esc(when(r.recorded_at))}${r.override_reason?` · “${esc(r.override_reason)}”`:''}</div>`;
     if(r.approved_by)h+=`<div class="mut">${esc(t('approvedBy'))} ${who(r.approved_by)} · ${esc(when(r.approved_at))}</div>`;
-    if(r.status==='recorded'){const can=G.me&&G.me.status==='active'&&r.recorded_by!==G.uid&&r.beneficiary_id!==G.me.id&&(G.officer||!G.officers.some(o=>o.user_id!==r.recorded_by&&o.id!==r.beneficiary_id));h+=can?`<button class="pri" data-a="apppayout" data-id="${esc(r.id)}">${esc(t('approvePayout'))}</button>`:`<span class="chip due">${esc(t('waitApprove'))}</span>`}
+    if(r.status==='recorded'){const can=canApprove(r);h+=can?`<button class="pri" data-a="apppayout" data-id="${esc(r.id)}">${esc(t('approvePayout'))}</button>`:`<span class="chip due">${esc(t('waitApprove'))}</span>`}
     if(r.status==='approved')h+=G.me&&G.me.id===r.beneficiary_id?`<button class="sun" data-a="recvpayout" data-id="${esc(r.id)}">${esc(t('iReceived'))}</button>`:`<span class="chip due">${esc(t('waitReceive'))}</span>`}
   return h+'</div>'}
 function vSchedule(){const G=S.g;if(!G.cur.length)return '';

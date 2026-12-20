@@ -409,7 +409,7 @@ begin
     start_date = case freq when 'weekly' then last_due + 7 when 'biweekly' then last_due + 14
                  else (last_due + interval '1 month')::date end
   where id = g;
-  update nj_members set position = null, guarantor_ok = guarantor_ok where group_id = g;
+  update nj_members set position = null where group_id = g;
   perform nj_log(g, 'cycle_started', jsonb_build_object('cycle', gr.cycle + 1));
 end $$;
 

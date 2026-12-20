@@ -38,7 +38,7 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…003` in order (already done if you followed the build chat).
+1. **Database**: apply `supabase/migrations/001…005` in order (already applied to the BayamShop project).
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://eldredchongwain.github.io/njangi/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
@@ -65,6 +65,6 @@ index.html                 multi-user app (vanilla JS + supabase-js from jsDeliv
 config.js                  Supabase URL + publishable key, feature switches
 manifest.webmanifest, sw.js, icon.svg
 lite/                      original offline single-phone version
-supabase/migrations/       001 tables & helpers · 002 actions/rules · 003 security, storage, realtime
+supabase/migrations/       001 tables & helpers · 002 actions/rules · 003 security, storage, realtime · 004 lockdown · 005 small groups
 supabase/functions/nj-payment-webhook/   payment-provider callback (off until configured)
 ```
