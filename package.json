@@ -1,0 +1,20 @@
+{
+  "name": "njangi",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Njangi: run your njangi together, with two-person confirmation and a history nobody can edit.",
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "android": "npm run build:www && npx cap sync android",
+    "ios": "npm run build:www && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}

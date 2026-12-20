@@ -1,0 +1,600 @@
+/* Njangi app. Every rule is enforced by the database; this file only shows and asks. */
+{
+const C = window.NJ_CONFIG || {};
+const T = window.NJ_T, LED = window.NJ_LED;
+const sb = window.supabase.createClient(C.url, C.key);
+const COLORS = ['#ffc233','#ff7a59','#3ccf94','#59a8ff','#c77dff','#ff5c8a','#9ad94f','#ffa133'];
+const LANGS = ['en','fr','pcm'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+             del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+let lang = ls.get('nj.lang', null) || ((navigator.language || '').startsWith('fr') ? 'fr' : 'en');
+const t = k => (T[lang] && T[lang][k]) ?? T.en[k] ?? k;
+const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
+let CUR = 'XAF';
+const CURLBL = { XAF: 'FCFA', CAD: 'CAD', EUR: '€', USD: 'US$', GBP: '£' };
+const num = n => new Intl.NumberFormat(loc()).format(n || 0);
+const fmt = (n, c) => { const k = c || CUR; return (k === 'XAF' || k === 'CAD') ? num(n) + ' ' + CURLBL[k] : CURLBL[k] + ' ' + num(n); };
+const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const ds = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => ds(new Date());
+const nice = s => s ? pd(s).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const when = s => s ? new Date(s).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const ini = n => String(n || '?').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
+const first = n => String(n || '').split(' ')[0];
+const phoneNo = p => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 9) d = '237' + d; return d.length >= 8 ? d : ''; };
+const wa = (n, txt) => 'https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(txt);
+const base = () => C.siteUrl || (location.origin + location.pathname);
+const errText = e => { const m = (e && (e.message || e.error_description)) || String(e); return (T[lang].err && T[lang].err[m]) || T.en.err[m] || m; };
+const isNetErr = e => !navigator.onLine || /Failed to fetch|NetworkError|Load failed|network/i.test((e && e.message) || '');
+
+let S = { session: null, profile: null, groups: [], g: null, gid: null, tab: 'round', authMode: 'email', sentTo: null, offline: false };
+let chan = null, reloadTimer = null;
+
+function toast(m) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = m; document.body.append(e); setTimeout(() => e.remove(), 3200); }
+function confetti() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; for (let i = 0; i < 60; i++) { const e = document.createElement('i'); e.className = 'conf'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = COLORS[i % 8]; e.style.animationDelay = Math.random() * .6 + 's'; document.body.append(e); setTimeout(() => e.remove(), 2600); } }
+function modal(html, wide) { $('modal').innerHTML = html ? `<div class="ov" data-a="ovclose"><div class="modal${wide ? ' wide' : ''}" role="dialog" aria-modal="true">${html}</div></div>` : ''; const f = $('modal').querySelector('input:not([type=checkbox]),textarea,select,button.pri'); f && f.focus(); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch (e) { toast(text); } }
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/csv' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const csvCell = v => { const s = String(v ?? ''); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const toCsv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n');
+
+/* ───────────── app lock (PIN, this device only) ───────────── */
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const lockKey = () => 'nj.pin.' + (S.session?.user?.id || '');
+let hiddenAt = 0;
+function needLock() { return !!ls.get(lockKey(), null); }
+function showLock() {
+  if (!needLock() || $('lock')) return;
+  const d = document.createElement('div'); d.id = 'lock'; d.className = 'lock';
+  d.innerHTML = `<form id="f-unlock" class="card stack" style="max-width:340px;width:100%"><img src="icon.svg" alt="" width="56" height="56" style="margin:auto"><h2 style="text-align:center">Njangi</h2>
+    <label>${esc(t('pin'))}<input id="u-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required></label>
+    <button class="pri" type="submit">${esc(t('unlock'))}</button><button type="button" class="ghost" data-a="forgotpin">${esc(t('forgotPin'))}</button></form>`;
+  document.body.append(d); setTimeout(() => $('u-pin') && $('u-pin').focus(), 50);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) showLock(); });
+
+/* ───────────── offline: saved copies and queued actions ───────────── */
+const QK = 'nj.queue';
+const queue = () => ls.get(QK, []);
+function enqueue(fn, args) { const q = queue(); q.push({ fn, args, at: Date.now() }); ls.set(QK, q); renderQueue(); }
+function renderQueue() { const n = queue().length, el = $('qbar'); if (!el) return; el.hidden = !n; el.textContent = n ? `${n} ${t('queued')}` : ''; }
+async function flushQueue() {
+  const q = queue(); if (!q.length || !navigator.onLine) return;
+  const left = []; let sent = 0;
+  for (const it of q) { const { error } = await sb.rpc(it.fn, it.args); if (error) { if (isNetErr(error)) left.push(it); else toast(errText(error)); } else sent++; }
+  ls.set(QK, left); renderQueue(); if (sent) { toast(t('sentQueued')); refresh(); }
+}
+addEventListener('online', flushQueue);
+
+/* ───────────── push notifications ───────────── */
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!C.vapidPublicKey; }
+async function enablePush() {
+  if (!pushSupported()) return toast(t('notifyNo'));
+  const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast(t('notifyBlocked'));
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(C.vapidPublicKey) });
+  const j = sub.toJSON();
+  const { error } = await sb.rpc('nj_push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+  if (error) return toast(errText(error)); ls.set('nj.push', true); toast(t('notifyDone')); go();
+}
+
+/* ───────────── routing ───────────── */
+function route() { const p = location.hash.slice(1).split('/');
+  if (p[0] === 'view') return { name: 'view', token: p[1] };
+  if (p[0] === 'join') return { name: 'join', code: p[1] };
+  if (p[0] === 'g') return { name: 'group', id: p[1], tab: p[2] || 'round' };
+  if (p[0] === 'me') return { name: 'me' };
+  return { name: 'home' }; }
+addEventListener('hashchange', go);
+function chrome() { $('lang').textContent = t('langNext'); $('tag').textContent = t('tag'); $('out').textContent = t('out'); document.documentElement.lang = lang === 'pcm' ? 'en' : lang; }
+async function go() {
+  const r = route(); chrome(); renderQueue();
+  if (r.name === 'view') return publicView(r.token);
+  $('out').hidden = !S.session;
+  if (!S.session) { if (r.name === 'join') ls.set('nj.join', r.code); return signIn(); }
+  showLock();
+  if (!S.profile) return S.offline ? home() : profileForm();
+  const pending = ls.get('nj.join', null);
+  if (r.name === 'join' || pending) { const code = r.name === 'join' ? r.code : pending; ls.del('nj.join');
+    const { data, error } = await sb.rpc('nj_join', { p_code: code }); if (error) { toast(errText(error)); location.hash = 'home'; return; } location.hash = 'g/' + data + '/members'; return; }
+  if (r.name === 'me') return profileForm();
+  if (r.name === 'group') return openGroup(r.id, r.tab);
+  return home(); }
+function setTabs(html) { $('tabs').innerHTML = html || ''; }
+
+/* ───────────── sign-in & profile ───────────── */
+function signIn() { setTabs(''); const ph = S.authMode === 'phone';
+  $('view').innerHTML = `<div class="card stack narrow"><h2>${esc(t('signin'))}</h2><p class="mut m0">${esc(t('signinHint'))}</p>
+  <form id="f-send" class="stack"><label>${esc(ph ? t('phone') : t('email'))}<input id="a-to" ${ph ? 'type="tel" inputmode="tel" placeholder="677 12 34 56"' : 'type="email" autocomplete="email"'} required value="${esc(S.sentTo || '')}"></label>
+  <button class="pri" type="submit">${esc(t('sendCode'))}</button>${ph && C.whatsappAuth ? `<button class="sun" type="button" data-a="sendwa">${esc(t('waCode'))}</button>` : ''}</form>
+  ${S.sentTo ? `<div class="note">${esc(t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>` : ''}
+  ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}</div>`; }
+async function sendCode(channel) { const v = $('a-to').value.trim(); if (!v) return; let r;
+  if (S.authMode === 'phone') { const p = '+' + phoneNo(v); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
+  else { r = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: base() + location.hash } }); S.sentNorm = v; }
+  S.sentTo = v; if (r.error) return toast(r.error.message); signIn(); }
+async function verify() { const token = $('a-code').value.trim();
+  const r = S.authMode === 'phone' ? await sb.auth.verifyOtp({ phone: S.sentNorm, token, type: 'sms' }) : await sb.auth.verifyOtp({ email: S.sentNorm, token, type: 'email' });
+  if (r.error) toast(r.error.message); }
+async function loadProfile() { if (!S.session) { S.profile = null; return; }
+  const { data, error } = await sb.from('nj_profiles').select('*').eq('id', S.session.user.id).maybeSingle();
+  if (error && isNetErr(error)) { S.offline = true; S.profile = ls.get('nj.profile', null); return; }
+  S.offline = false; S.profile = data; if (data) { ls.set('nj.profile', data); if (data.lang && LANGS.includes(data.lang) && !ls.get('nj.lang', null)) lang = data.lang; } }
+function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile || {}; const hasPin = needLock();
+  const pushState = !pushSupported() ? `<p class="mut m0">${esc(t('notifyNo'))}</p>` : (typeof Notification !== 'undefined' && Notification.permission === 'granted' && ls.get('nj.push', false)) ? `<p class="m0"><span class="chip ok">✓ ${esc(t('notifyDone'))}</span></p>` : `<button type="button" class="sun" data-a="push">${esc(t('notifyOn'))}</button>`;
+  $('view').innerHTML = `<div class="grid"><form id="f-prof" class="card stack"><h2>${esc(t('profile'))}</h2><p class="mut m0">${esc(t('profileHint'))}</p>
+  <label>${esc(t('name'))}<input id="p-name" required maxlength="60" autocomplete="name" value="${esc(p.full_name || '')}"></label>
+  <label>${esc(t('wa'))}<input id="p-phone" type="tel" inputmode="tel" placeholder="677 12 34 56" value="${esc(p.phone || S.session?.user?.phone || '')}"></label>
+  <label class="chk"><input type="checkbox" id="p-share" ${p.share_reliability ? 'checked' : ''}>${esc(t('shareRel'))}</label>
+  <label class="chk"><input type="checkbox" id="p-email" ${p.notify_email !== false ? 'checked' : ''}>${esc(t('notifyEmail'))}</label>
+  <label class="chk"><input type="checkbox" id="p-push" ${p.notify_push !== false ? 'checked' : ''}>${esc(t('notifyPush'))}</label>
+  <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${S.profile ? `<a class="btn ghost" href="#home">${esc(t('cancel'))}</a>` : ''}</div></form>
+  ${S.profile ? `<div class="stack"><div class="card stack"><h2>${esc(t('notifyPush'))}</h2>${pushState}</div>
+  <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
+   ${hasPin ? `<button type="button" class="ghost" data-a="rmpin">${esc(t('removePin'))}</button>` : `<label>${esc(t('pin'))}<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label><button class="sun" type="submit">${esc(t('setPin'))}</button>`}</form></div>` : ''}</div>`; }
+
+/* ───────────── home ───────────── */
+async function home() {
+  setTabs(`<a class="on" href="#home">${esc(t('home'))}</a>`); unsub();
+  const uid = S.session.user.id; let mine, pays, rounds;
+  try {
+    [mine, pays, rounds] = await Promise.all([
+      sb.from('nj_members').select('id,role,status,hands,group_id,nj_groups(*)').eq('user_id', uid).neq('status', 'removed').then(r => { if (r.error) throw r.error; return r.data; }),
+      sb.from('nj_payments').select('id,group_id,member_id,member_ack_at,officer_ack_at,created_by,status').in('status', ['pending', 'disputed']).then(r => r.data || []),
+      sb.from('nj_rounds').select('id,group_id,status,beneficiary_id,recorded_by').in('status', ['recorded', 'approved']).then(r => r.data || [])]);
+    ls.set('nj.home', { mine, pays, rounds }); S.offline = false;
+  } catch (e) { const c = ls.get('nj.home', null); if (!c) { $('view').innerHTML = `<div class="card">${esc(errText(e))}</div>`; return; } ({ mine, pays, rounds } = c); S.offline = true; }
+  S.groups = (mine || []).filter(m => m.nj_groups);
+  const count = {};
+  for (const m of S.groups) { const g = m.group_id, off = m.role !== 'member' && m.status === 'active'; let c = 0;
+    for (const p of pays.filter(p => p.group_id === g)) { if (p.member_id === m.id && !p.member_ack_at) c++; else if (off && p.member_id !== m.id && !p.officer_ack_at && p.created_by !== uid) c++; }
+    for (const r of rounds.filter(r => r.group_id === g)) { if (r.status === 'approved' && r.beneficiary_id === m.id) c++; if (r.status === 'recorded' && off && r.recorded_by !== uid && r.beneficiary_id !== m.id) c++; }
+    count[g] = c; }
+  const cards = S.groups.map(m => { const g = m.nj_groups; return `<a class="card gcard" href="#g/${esc(g.id)}/round">
+    <div class="sec m0"><h2>${esc(g.name)}</h2>${count[g.id] ? `<span class="chip bad">${count[g.id]} · ${esc(t('needsYou'))}</span>` : ''}</div>
+    <div class="mut">${esc(fmt(g.amount, g.currency))} · ${esc(t(g.freq))} · ${esc(t(g.kind).split(' (')[0])}</div>
+    <div><span class="chip ${g.status === 'active' ? 'ok' : g.status === 'done' ? 'neu' : 'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status === 'active' ? t(m.role) : t(m.status))}</span>${m.hands > 1 ? ` <span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : ''}</div></a>`; }).join('');
+  const pushNudge = pushSupported() && !ls.get('nj.push', false) && !S.offline ? `<div class="note acts" style="align-items:center;margin-bottom:16px"><span style="flex:1 1 200px">${esc(t('notifyOn'))}</span><button class="sun sm" data-a="push">${esc(t('notifyOn').split(' ').slice(0, 3).join(' '))}</button></div>` : '';
+  $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${pushNudge}
+  <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></div>
+  <div class="cards">${cards || `<div class="card"><p class="m0">${esc(t('noGroups'))}</p></div>`}</div>
+  <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
+  <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`; }
+
+function groupForm(g, locked) { g = g || { name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, rules: '' };
+  const dis = locked ? 'disabled' : '';
+  return `<label>${esc(t('gname'))}<input id="g-name" required maxlength="60" value="${esc(g.name)}"></label>
+  <div class="two"><label>${esc(t('kind'))}<select id="g-kind" ${dis}><option value="rotation"${g.kind === 'rotation' ? ' selected' : ''}>${esc(t('rotation'))}</option><option value="bidding"${g.kind === 'bidding' ? ' selected' : ''}>${esc(t('bidding'))}</option></select></label>
+  <label>${esc(t('currency'))}<select id="g-cur" ${dis}>${['XAF', 'CAD', 'EUR', 'USD', 'GBP'].map(c => `<option value="${c}"${g.currency === c ? ' selected' : ''}>${c === 'XAF' ? 'FCFA (XAF)' : c}</option>`).join('')}</select></label>
+  <label>${esc(t('amount'))}<input id="g-amount" type="number" inputmode="numeric" min="1" step="1" required value="${esc(g.amount)}" ${dis}></label>
+  <label>${esc(t('freq'))}<select id="g-freq" ${dis}>${['weekly', 'biweekly', 'monthly'].map(f => `<option value="${f}"${g.freq === f ? ' selected' : ''}>${esc(t(f))}</option>`).join('')}</select></label>
+  <label>${esc(t('start'))}<input id="g-start" type="date" required value="${esc(g.start_date)}" ${dis}></label>
+  <label>${esc(t('lateFine'))}<input id="g-late" type="number" inputmode="numeric" min="0" value="${esc(g.late_fine)}"></label>
+  <label>${esc(t('absFine'))}<input id="g-abs" type="number" inputmode="numeric" min="0" value="${esc(g.absence_fine)}"></label>
+  <label>${esc(t('deposit'))}<input id="g-dep" type="number" inputmode="numeric" min="0" value="${esc(g.deposit)}" ${dis}></label>
+  <label>${esc(t('socialAmt'))}<input id="g-soc" type="number" inputmode="numeric" min="0" value="${esc(g.social_amount || 0)}"></label>
+  <label>${esc(t('loanRate'))}<input id="g-rate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${esc(g.loan_rate)}"></label></div>
+  <label class="chk"><input type="checkbox" id="g-guar" ${g.require_guarantor ? 'checked' : ''} ${dis}>${esc(t('reqG'))}</label>
+  <label class="chk"><input type="checkbox" id="g-loans" ${g.loans_enabled ? 'checked' : ''}>${esc(t('loans'))}</label>
+  <label>${esc(t('rules'))}<textarea id="g-rules" rows="4" maxlength="4000" placeholder="${esc(t('rulesPh'))}">${esc(g.rules)}</textarea></label>`; }
+const readGroup = () => ({ name: $('g-name').value.trim(), kind: $('g-kind').value, currency: $('g-cur').value, amount: +$('g-amount').value, freq: $('g-freq').value, start_date: $('g-start').value, late_fine: +$('g-late').value || 0, absence_fine: +$('g-abs').value || 0, deposit: +$('g-dep').value || 0, social_amount: +$('g-soc').value || 0, require_guarantor: $('g-guar').checked, loans_enabled: $('g-loans').checked, loan_rate: +$('g-rate').value || 0, rules: $('g-rules').value.trim() });
+
+/* ───────────── group data ───────────── */
+async function loadGroup(id) {
+  const q = p => p.then(r => { if (r.error) throw r.error; return r.data; });
+  await sb.rpc('nj_vote_refresh', { g: id });
+  const [g, members, rounds, payments, bids, ledger, meetings, att, loans, reps, social, votes, ballots, fund, socialBal] = await Promise.all([
+    q(sb.from('nj_groups').select('*').eq('id', id).single()),
+    q(sb.from('nj_members').select('*').eq('group_id', id).neq('status', 'removed').order('position', { nullsFirst: false }).order('created_at')),
+    q(sb.from('nj_rounds').select('*').eq('group_id', id).order('cycle').order('idx')),
+    q(sb.from('nj_payments').select('*').eq('group_id', id).neq('status', 'void')),
+    q(sb.from('nj_bids').select('*,nj_rounds!inner(group_id)').eq('nj_rounds.group_id', id).order('amount', { ascending: false })),
+    q(sb.from('nj_ledger').select('*').eq('group_id', id).order('id', { ascending: false }).limit(500)),
+    q(sb.from('nj_meetings').select('*').eq('group_id', id).order('held_on', { ascending: false })),
+    q(sb.from('nj_attendance').select('*,nj_meetings!inner(group_id)').eq('nj_meetings.group_id', id)),
+    q(sb.from('nj_loans').select('*').eq('group_id', id).order('created_at', { ascending: false })),
+    q(sb.from('nj_loan_repayments').select('*,nj_loans!inner(group_id)').eq('nj_loans.group_id', id).neq('status', 'void')),
+    q(sb.from('nj_social').select('*').eq('group_id', id).neq('status', 'void').order('created_at', { ascending: false })),
+    q(sb.from('nj_votes').select('*').eq('group_id', id).order('created_at', { ascending: false })),
+    q(sb.from('nj_ballots').select('*,nj_votes!inner(group_id)').eq('nj_votes.group_id', id)),
+    sb.rpc('nj_group_fund', { g: id }).then(r => r.data || 0),
+    sb.rpc('nj_social_balance', { g: id }).then(r => r.data || 0)]);
+  return { g, members, rounds, payments, bids, ledger, meetings, att, loans, reps, social, votes, ballots, fund, socialBal, uid: S.session.user.id }; }
+function derive(raw) {
+  const G = raw, uid = G.uid; G.me = G.members.find(m => m.user_id === uid) || null;
+  G.active = G.members.filter(m => m.status === 'active');
+  G.hands = G.active.reduce((s, m) => s + (m.hands || 1), 0);
+  G.cur = G.rounds.filter(r => r.cycle === G.g.cycle);
+  G.curRound = G.cur.find(r => r.status !== 'received') || null;
+  G.officer = !!G.me && G.me.status === 'active' && G.me.role !== 'member';
+  G.president = !!G.me && G.me.status === 'active' && G.me.role === 'president';
+  G.officers = G.active.filter(m => m.role !== 'member');
+  return G; }
+const M = id => S.g.members.find(m => m.id === id);
+const byUser = u => S.g.members.find(m => m.user_id === u);
+const color = m => COLORS[Math.max(0, S.g.members.indexOf(m)) % 8];
+function canWitness(memberId, starter) { const G = S.g, me = G.me; if (!me || me.status !== 'active') return false; if (starter && starter === G.uid) return false; if (me.id === memberId) return false; if (me.role !== 'member') return true; const subj = M(memberId); return G.officers.length < 2 && subj && subj.role !== 'member'; }
+function canApprove(r) { const G = S.g, me = G.me; if (!me || me.status !== 'active' || r.recorded_by === G.uid) return false; const others = G.active.filter(o => o.user_id !== r.recorded_by && o.id !== r.beneficiary_id); if (me.id === r.beneficiary_id && others.length) return false; return G.officer || !others.some(o => o.role !== 'member'); }
+
+async function openGroup(id, tab) {
+  S.gid = id; S.tab = ['round', 'members', 'social', 'votes', 'meetings', 'fund', 'dash', 'ledger', 'setup'].includes(tab) ? tab : 'round';
+  try { const raw = await loadGroup(id); ls.set('nj.g.' + id, raw); S.g = derive(raw); S.offline = false; }
+  catch (e) { const raw = ls.get('nj.g.' + id, null); if (!raw || !isNetErr(e)) { toast(errText(e)); location.hash = 'home'; return; } S.g = derive(raw); S.offline = true; }
+  CUR = S.g.g.currency || 'XAF'; if (!S.offline) sub(id); renderGroup(); }
+async function refresh() { if (!S.gid || route().name !== 'group') return route().name === 'home' ? home() : null; try { const raw = await loadGroup(S.gid); ls.set('nj.g.' + S.gid, raw); S.g = derive(raw); S.offline = false; renderGroup(); } catch (e) { if (!isNetErr(e)) toast(errText(e)); } }
+function sub(id) { if (chan && chan.__id === id) return; unsub(); chan = sb.channel('nj-' + id); chan.__id = id;
+  ['nj_payments', 'nj_rounds', 'nj_members', 'nj_ledger', 'nj_groups', 'nj_loans', 'nj_social', 'nj_votes', 'nj_ballots'].forEach(tb => chan.on('postgres_changes', { event: '*', schema: 'public', table: tb, ...(tb === 'nj_ballots' ? {} : { filter: (tb === 'nj_groups' ? 'id=eq.' : 'group_id=eq.') + id }) }, () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => { if (!$('modal').innerHTML) refresh(); }, 700); }));
+  chan.subscribe(); }
+function unsub() { if (chan) { sb.removeChannel(chan); chan = null; } }
+
+/* ───────────── group page ───────────── */
+function needsMe() { const G = S.g, me = G.me, out = []; if (!me) return out;
+  if (me.status === 'active' && me.rules_version < G.g.rules_version) out.push('rules');
+  for (const p of G.payments) { const r = G.rounds.find(x => x.id === p.round_id); if (!r || r.cycle !== G.g.cycle || p.status === 'settled') continue;
+    if (p.member_id === me.id && !p.member_ack_at) out.push('pay'); else if (!p.officer_ack_at && canWitness(p.member_id, p.created_by)) out.push('pay'); }
+  for (const r of G.cur) { if (r.status === 'approved' && r.beneficiary_id === me.id) out.push('recv'); if (r.status === 'recorded' && canApprove(r)) out.push('appr'); }
+  if (G.officer) G.members.filter(m => m.status === 'pending').forEach(() => out.push('join'));
+  G.members.filter(m => m.guarantor_id === me.id && !m.guarantor_ok).forEach(() => out.push('guar'));
+  return out; }
+function socialNeeds() { const G = S.g, me = G.me; if (!me) return 0; return G.social.filter(s => (s.kind === 'in' && s.status === 'pending' && ((s.member_id === me.id && !s.member_ack_at) || (!s.officer_ack_at && canWitness(s.member_id, s.created_by)))) || (s.kind === 'out' && s.status === 'pending' && s.created_by !== G.uid && canWitness(s.member_id, s.created_by)) || (s.kind === 'out' && s.status === 'approved' && s.member_id === me.id)).length; }
+function voteNeeds() { const G = S.g, me = G.me; if (!me || me.status !== 'active') return 0; return G.votes.filter(v => v.status === 'open' && !G.ballots.some(b => b.vote_id === v.id && b.member_id === me.id)).length; }
+function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
+  const badges = { round: needsMe().length, social: act ? socialNeeds() : 0, votes: act ? voteNeeds() : 0 };
+  const tabs = ['round', 'members', ...(act ? ['social', 'votes', 'meetings', 'fund', 'dash'] : []), 'ledger', 'setup'];
+  setTabs(`<a href="#home">←</a>` + tabs.map(k => `<a href="#g/${esc(G.g.id)}/${k}" class="${S.tab === k ? 'on' : ''}">${esc(t(k))}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</a>`).join(''));
+  const head = `<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status === 'active' ? 'ok' : G.g.status === 'done' ? 'neu' : 'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
+  const view = { round: vRound, members: vMembers, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
+  $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view(); }
+function banners() { const G = S.g, me = G.me; if (!me) return ''; let h = '';
+  if (me.status === 'pending') h += `<div class="note mb">${esc(t('pending'))}…</div>`;
+  if (me.status === 'active' && me.rules_version < G.g.rules_version) h += `<div class="note warn stack mb"><b>${esc(t('rulesBanner'))}</b><div class="pre">${esc(G.g.rules || '—')}</div><div><button class="pri" data-a="acceptrules">${esc(t('acceptRules'))}</button></div></div>`;
+  if (me.status === 'active' && G.g.require_guarantor && !me.guarantor_ok) { const opts = G.active.filter(m => m.id !== me.id).map(m => `<option value="${esc(m.id)}"${me.guarantor_id === m.id ? ' selected' : ''}>${esc(m.display_name)}</option>`).join('');
+    h += `<div class="note stack mb"><b>${esc(t('pickG'))}</b>${me.guarantor_id ? `<span class="mut">${esc(M(me.guarantor_id)?.display_name)} · ${esc(t('pending'))}</span>` : ''}<div class="acts nowrap"><select id="pick-g" aria-label="${esc(t('guarantor'))}">${opts}</select><button class="sun" data-a="setguar">${esc(t('choose'))}</button></div></div>`; }
+  G.members.filter(m => m.guarantor_id === me.id && !m.guarantor_ok).forEach(m => { h += `<div class="note acts mb" style="align-items:center"><span style="flex:1 1 200px"><b>${esc(m.display_name)}</b> ${esc(t('gReq'))}</span><button class="pri sm" data-a="guar" data-id="${esc(m.id)}" data-ok="1">${esc(t('accept'))}</button><button class="ghost sm" data-a="guar" data-id="${esc(m.id)}" data-ok="0">${esc(t('decline'))}</button></div>`; });
+  return h; }
+
+/* wheel: one dot per turn (a member with 2 hands has 2 dots) */
+function wheelSvg(slots, pot, label) { const n = slots.length || 1, R = 150;
+  const nodes = slots.map((s, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, x = 200 + R * Math.cos(a), y = 200 + R * Math.sin(a), r = s.cur ? 30 : n > 14 ? 16 : 22;
+    return `<g>${s.cur ? `<circle class="ring" cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffc233" stroke-width="4"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${s.got ? 'var(--leaf)' : s.cur ? '#ffc233' : 'var(--card)'}" stroke="${s.got ? 'var(--leaf)' : s.cur ? '#ffc233' : s.name ? 'var(--red)' : 'var(--line)'}" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${s.cur ? 16 : n > 14 ? 10 : 13}" font-weight="700" fill="${s.got ? '#fff' : s.cur ? '#1d1512' : 'var(--ink)'}">${esc(s.name ? ini(s.name) : '?')}</text>${s.n ? `<text x="${x}" y="${y - r - 6}" text-anchor="middle" font-size="11" fill="var(--mut)">${s.n}</text>` : ''}</g>`; }).join('');
+  return `<svg viewBox="0 0 400 400" role="img" aria-label="Rotation"><circle cx="200" cy="200" r="${R}" fill="none" stroke="var(--line)" stroke-width="10" stroke-dasharray="4 10" stroke-linecap="round"/>
+  <text x="200" y="168" text-anchor="middle" font-size="14" fill="var(--mut)">${esc(t('pot'))}</text>
+  <text x="200" y="206" text-anchor="middle" font-size="30" font-weight="800" font-family="Unbounded,sans-serif" fill="var(--ink)">${esc(num(pot))}</text>
+  <text x="200" y="230" text-anchor="middle" font-size="14" fill="var(--mut)">${esc(CURLBL[CUR])}</text>
+  <text x="200" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">${esc(label || '')}</text>${nodes}</svg>`; }
+function groupWheel(hi) { const G = S.g;
+  const slots = G.cur.length ? G.cur.map(r => ({ name: r.beneficiary_id ? M(r.beneficiary_id)?.display_name : '', got: r.status === 'received', cur: hi && r.id === hi.id, n: r.idx + 1 }))
+    : G.active.flatMap(m => Array.from({ length: m.hands || 1 }, () => ({ name: m.display_name })));
+  const ben = hi && hi.beneficiary_id && M(hi.beneficiary_id);
+  return wheelSvg(slots, G.g.amount * G.hands - (hi ? hi.bid_amount : 0), ben ? t('goesTo') + ' ' + first(ben.display_name) : hi ? t('biddingOpen') : ''); }
+
+function vRound() { const G = S.g, g = G.g;
+  if (g.status === 'forming') return vForming();
+  if (g.status === 'done' || !G.curRound) return `<div class="grid"><div class="card wheel">${groupWheel(null)}</div><div class="card stack"><h2>${esc(t('done'))}</h2><p class="mut m0">${esc(t('newCycleHint'))}</p>${G.president ? `<button class="pri" data-a="newcycle">${esc(t('newCycle'))}</button>` : ''}</div></div>` + vSchedule();
+  const r = G.curRound, ben = r.beneficiary_id && M(r.beneficiary_id), pays = G.payments.filter(p => p.round_id === r.id);
+  const settled = pays.filter(p => p.status === 'settled'), got = settled.reduce((s, p) => s + p.amount, 0), pot = g.amount * G.hands, pct = Math.round(got / Math.max(1, pot) * 100);
+  const rows = G.active.map(m => payRow(m, r, pays.find(p => p.member_id === m.id))).join('');
+  return `<div class="grid"><div class="card wheel">${groupWheel(r)}<p class="mut center">${esc(g.draw_method === 'agreed' ? t('agreed') : t('drawn'))} ${esc(when(g.drawn_at))}</p></div>
+  <div class="card"><div class="mut">${esc(t('round'))} ${r.idx + 1} ${esc(t('of'))} ${G.cur.length} · ${esc(nice(r.due_date))}</div>
+  <div class="big">${esc(fmt(got))}</div><div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="mut">${settled.length}/${G.active.length} ${esc(t('paidOf'))} · ${esc(fmt(Math.max(0, pot - got)))} ${esc(t('owed'))}</div>
+  ${g.kind === 'bidding' && !r.beneficiary_id ? bidPanel(r) : ''}
+  <div class="mt8">${rows}</div>${payoutPanel(r, ben, settled.length)}
+  <a class="btn ghost wfull mt8" target="_blank" rel="noopener" href="${esc(wa('', summary(r)))}">${esc(t('share'))}</a></div></div>` + vSchedule(); }
+function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late = today() > r.due_date, amt = G.g.amount * (m.hands || 1); let chip, acts = '';
+  if (!p) { chip = `<span class="chip ${late ? 'bad' : 'due'}">${esc(late ? t('late') : t('due'))}</span>`;
+    if (isMe) acts += `<button class="sun sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('iPaid'))}</button>`;
+    if (canWitness(m.id)) acts += `<button class="ghost sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('record'))}</button>`;
+    const no = phoneNo(m.phone); if (G.officer && !isMe && no) acts += `<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(wa(no, remindText(m, r)))}">${esc(t('remind'))}</a>`; }
+  else if (p.status === 'settled') chip = `<span class="chip ok">${esc(t('paid'))} · ${esc(t(p.method))}${p.fine ? ' + ' + esc(t('fineLbl')) : ''}${p.provider_confirmed ? ' ✓' : ''}</span>`;
+  else { const disp = p.status === 'disputed';
+    chip = `<span class="chip ${disp ? 'bad' : 'due'}">${esc(disp ? t('disputed') : !p.member_ack_at ? (isMe ? t('waitYou') : t('waitMember')) : t('waitOfficer'))}</span>`;
+    const canMe = isMe && !p.member_ack_at, canOff = !p.officer_ack_at && canWitness(m.id, p.created_by);
+    if (canMe || canOff) acts += `<button class="pri sm" data-a="confirmpay" data-id="${esc(p.id)}">${esc(t('confirm'))}</button>`;
+    if (!disp && (canMe || canOff)) acts += `<button class="ghost sm" data-a="disputepay" data-id="${esc(p.id)}">${esc(t('dispute'))}</button>`;
+    if (G.officer || (p.created_by === G.uid && !disp)) acts += `<button class="ghost sm" data-a="voidpay" data-id="${esc(p.id)}">${esc(t('void'))}</button>`; }
+  const detail = [m.hands > 1 ? `×${m.hands} · ${fmt(amt)}` : '', p && p.reference && ('#' + p.reference), p && p.dispute_reason && ('“' + p.dispute_reason + '”')].filter(Boolean).join(' · ');
+  return `<div class="row"><div class="av" style="background:${color(m)}">${esc(ini(m.display_name))}</div><div class="who"><b>${esc(m.display_name)}${r.beneficiary_id === m.id ? ' ★' : ''}</b><span class="mut">${esc(detail)}${p && p.proof_path ? ` <a href="#" data-a="proof" data-id="${esc(p.proof_path)}">📎</a>` : ''}</span></div>${chip}<div class="acts">${acts}</div></div>`; }
+function bidPanel(r) { const G = S.g, bids = G.bids.filter(b => b.round_id === r.id), me = G.me, wins = me ? G.cur.filter(x => x.beneficiary_id === me.id).length : 0;
+  return `<div class="note stack mt8"><h3>${esc(t('bids'))}</h3>${bids.length ? bids.map(b => `<div class="acts" style="justify-content:space-between"><span>${esc(M(b.member_id)?.display_name)}</span><b>${esc(fmt(b.amount))}</b></div>`).join('') : `<span class="mut">${esc(t('noBids'))}</span>`}
+  ${me && me.status === 'active' && wins < (me.hands || 1) ? `<form id="f-bid" class="acts nowrap"><input id="b-amt" type="number" inputmode="numeric" min="0" required aria-label="${esc(t('yourBid'))}" placeholder="${esc(t('yourBid'))}"><button class="sun" type="submit">${esc(t('placeBid'))}</button></form>` : ''}
+  ${G.officer ? `<button class="pri" data-a="closebid" data-id="${esc(r.id)}">${esc(t('closeBid'))}</button>` : ''}</div>`; }
+function payoutPanel(r, ben, settledN) { const G = S.g; if (!ben) return ''; const who = x => esc(byUser(x)?.display_name || '?'); let h = `<div class="note stack mt8"><h3>${esc(t('payout'))}</h3>`;
+  if (r.status === 'open') h += G.officer ? `<button class="pri" data-a="recpayout" data-id="${esc(r.id)}" data-all="${settledN >= G.active.length ? 1 : 0}">${esc(t('recordPayout'))} ${esc(ben.display_name)}</button>` : `<span class="mut">${esc(t('due'))}</span>`;
+  else { h += `<div>${esc(fmt(r.payout_amount))} → <b>${esc(ben.display_name)}</b></div><div class="mut">${esc(t('recordedBy'))} ${who(r.recorded_by)} · ${esc(when(r.recorded_at))}${r.override_reason ? ` · “${esc(r.override_reason)}”` : ''}</div>`;
+    if (r.approved_by) h += `<div class="mut">${esc(t('approvedBy'))} ${who(r.approved_by)} · ${esc(when(r.approved_at))}</div>`;
+    if (r.status === 'recorded') h += canApprove(r) ? `<button class="pri" data-a="apppayout" data-id="${esc(r.id)}">${esc(t('approvePayout'))}</button>` : `<span class="chip due">${esc(t('waitApprove'))}</span>`;
+    if (r.status === 'approved') h += G.me && G.me.id === r.beneficiary_id ? `<button class="sun" data-a="recvpayout" data-id="${esc(r.id)}">${esc(t('iReceived'))}</button>` : `<span class="chip due">${esc(t('waitReceive'))}</span>`; }
+  return h + '</div>'; }
+function vSchedule() { const G = S.g; if (!G.cur.length) return '';
+  const rows = G.cur.map(r => { const b = r.beneficiary_id && M(r.beneficiary_id), n = G.payments.filter(p => p.round_id === r.id && p.status === 'settled').length;
+    const st = r.status === 'received' ? `<span class="chip ok">${esc(t('payoutDone'))}</span>` : r.status !== 'open' ? `<span class="chip due">${esc(t(r.status === 'recorded' ? 'waitApprove' : 'waitReceive'))}</span>` : r === G.curRound ? `<span class="chip due">${esc(t('round'))}</span>` : '';
+    return `<tr class="${r === G.curRound ? 'now' : ''}"><td>${r.idx + 1}</td><td>${esc(nice(r.due_date))}</td><td><b>${esc(b ? b.display_name : '—')}</b>${r.bid_amount ? ` <span class="mut">(−${esc(num(r.bid_amount))})</span>` : ''}</td><td>${n}/${G.active.length}</td><td>${st}</td></tr>`; }).join('');
+  return `<div class="card mt20 scroll"><table><thead><tr><th>#</th><th>${esc(t('date'))}</th><th>${esc(t('goesTo'))}</th><th>${esc(t('paid'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`; }
+function summary(r) { const G = S.g, ben = r.beneficiary_id && M(r.beneficiary_id), pays = G.payments.filter(p => p.round_id === r.id);
+  return [`*${G.g.name}* — ${t('round')} ${r.idx + 1}/${G.cur.length} (${nice(r.due_date)})`, `${t('pot')}: ${fmt(G.g.amount * G.hands - r.bid_amount)}${ben ? ' → ' + ben.display_name : ''}`, '',
+    ...G.active.map(m => { const p = pays.find(x => x.member_id === m.id); return (p && p.status === 'settled' ? '✅ ' : p ? '🕓 ' : '⏳ ') + m.display_name; }), '', t('publicLink') + ': ' + base() + '#view/' + G.g.share_token].join('\n'); }
+function remindText(m, r) { const G = S.g, ben = r.beneficiary_id && M(r.beneficiary_id), a = fmt(G.g.amount * (m.hands || 1)), link = base() + '#g/' + G.g.id + '/round';
+  if (lang === 'fr') return `Salut ${first(m.display_name)}, petit rappel : ta cotisation de ${a} pour *${G.g.name}* (tour ${r.idx + 1}, ${nice(r.due_date)}) est en attente${ben ? '. La cagnotte va à ' + ben.display_name : ''}. Confirme dans l’appli : ${link}`;
+  if (lang === 'pcm') return `Hello ${first(m.display_name)}, small reminder: ya ${a} for *${G.g.name}* (turn ${r.idx + 1}, ${nice(r.due_date)}) never enter${ben ? '. Pot go to ' + ben.display_name : ''}. Mark am for app: ${link}`;
+  return `Hi ${first(m.display_name)}, friendly reminder: your ${a} for *${G.g.name}* (round ${r.idx + 1}, ${nice(r.due_date)}) is still pending${ben ? '. The pot goes to ' + ben.display_name : ''}. Mark it in the app: ${link}`; }
+
+function vForming() { const G = S.g, g = G.g;
+  const waiting = G.members.filter(m => m.status === 'pending' || m.status === 'invited').length;
+  const ck = [[G.active.length >= 2 && !waiting, t('ckMembers')], [G.active.every(m => m.rules_version >= g.rules_version), t('ckRules')]];
+  if (g.require_guarantor) ck.push([G.active.every(m => m.guarantor_ok), t('ckGuar')]);
+  if (g.deposit) ck.push([G.active.every(m => m.deposit_paid), t('ckDep')]);
+  const ready = ck.every(c => c[0]);
+  return `<div class="grid"><div class="card stack">${inviteCard()}</div>
+  <div class="card stack"><h2>${esc(t('checklist'))}</h2><ul class="plain">${ck.map(c => `<li>${c[0] ? '✅' : '⬜'} ${esc(c[1])}</li>`).join('')}</ul><p class="mut m0">${esc(t('drawHint'))}</p>
+  ${G.president ? `<div class="acts"><button class="pri" data-a="draw" ${ready ? '' : 'disabled'}>${esc(t('drawRandom'))}</button><button class="ghost" data-a="agreed" ${ready ? '' : 'disabled'}>${esc(t('drawAgreed'))}</button></div>` : ''}
+  <div class="wheel">${groupWheel(null)}</div></div></div>`; }
+function inviteCard() { const G = S.g, link = base() + '#join/' + G.g.invite_code;
+  const msg = (lang === 'fr' ? `Rejoins notre njangi *${G.g.name}* (${fmt(G.g.amount)} / ${t(G.g.freq).toLowerCase()}). Code : ${G.g.invite_code}\n` : lang === 'pcm' ? `Join our njangi *${G.g.name}* (${fmt(G.g.amount)}, ${t(G.g.freq).toLowerCase()}). Code: ${G.g.invite_code}\n` : `Join our njangi *${G.g.name}* (${fmt(G.g.amount)}, ${t(G.g.freq).toLowerCase()}). Code: ${G.g.invite_code}\n`) + link;
+  return `<h2>${esc(t('invite'))}</h2><p class="mut m0">${esc(t('inviteHint'))}</p><div class="code">${esc(G.g.invite_code)}</div>
+  <div class="acts"><a class="btn sun" target="_blank" rel="noopener" href="${esc(wa('', msg))}">${esc(t('shareInvite'))}</a><button class="ghost" data-a="copy" data-v="${esc(link)}">${esc(t('copyLink'))}</button></div>
+  ${G.officer ? `<button class="ghost" data-a="invitephone">${esc(t('addByPhone'))}</button>` : ''}`; }
+
+/* ───────────── members ───────────── */
+function vMembers() { const G = S.g, forming = G.g.status === 'forming';
+  const rows = G.members.map(m => { const isMe = G.me && G.me.id === m.id;
+    const tags = [m.status !== 'active' ? `<span class="chip due">${esc(t(m.status))}</span>` : `<span class="chip neu">${esc(t(m.role))}</span>`,
+      m.hands > 1 ? `<span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : '',
+      m.status === 'active' && m.rules_version < G.g.rules_version ? `<span class="chip bad">${esc(t('rulesNo'))}</span>` : '',
+      G.g.deposit && m.status === 'active' ? `<span class="chip ${m.deposit_paid ? 'ok' : 'due'}">${esc(t('depositPaid'))}${m.deposit_paid ? ' ✓' : ''}</span>` : '',
+      m.guarantor_id ? `<span class="chip ${m.guarantor_ok ? 'ok' : 'due'}">${esc(t('guarantor'))}: ${esc(M(m.guarantor_id)?.display_name || '?')}</span>` : ''].join(' ');
+    let acts = '';
+    if (G.officer && m.status === 'pending') acts += `<button class="pri sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="active">${esc(t('approve'))}</button>`;
+    if (G.officer && forming && m.status === 'active') acts += `<label class="inl">${esc(t('hands'))} <select data-hands="${esc(m.id)}" aria-label="${esc(t('hands'))}">${[1, 2, 3, 4, 5].map(h => `<option${(m.hands || 1) === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
+    if (G.officer && forming && m.role !== 'president' && !isMe) acts += `<button class="ghost sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="removed">${esc(t('remove'))}</button>`;
+    if (m.status === 'invited' && G.officer && phoneNo(m.phone)) acts += `<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(wa(phoneNo(m.phone), t('inviteHint') + ' ' + base() + '#join/' + G.g.invite_code))}">WhatsApp</a>`;
+    if (G.president && m.status === 'active' && !isMe) acts += m.role === 'member' ? `<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="treasurer">${esc(t('makeTreasurer'))}</button>` : `<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="member">${esc(t('makeMember'))}</button>`;
+    if (G.president && m.status === 'active' && !isMe) acts += `<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="president">${esc(t('makePresident'))}</button>`;
+    if (G.g.deposit && m.status === 'active' && !m.deposit_paid && canWitness(m.id)) acts += `<button class="ghost sm" data-a="deposit" data-id="${esc(m.id)}">${esc(t('depositMark'))}</button>`;
+    if (m.status === 'active' && G.me && G.me.status === 'active') acts += `<button class="ghost sm" data-a="statement" data-id="${esc(m.id)}">${esc(t('statement'))}</button>`;
+    if (m.user_id && m.status === 'active') acts += `<button class="ghost sm" data-a="track" data-id="${esc(m.user_id)}">${esc(t('track'))}</button>`;
+    return `<div class="row"><div class="av" style="background:${color(m)}">${m.position || esc(ini(m.display_name))}</div><div class="who"><b>${esc(m.display_name)}</b><span>${tags}</span></div><div class="acts">${acts}</div></div>`; }).join('');
+  return `<div class="grid"><div class="card">${forming && G.officer ? `<p class="mut m0">${esc(t('handsHint'))}</p>` : ''}${rows}</div><div class="card stack">${forming ? inviteCard() : `<h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p><div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + G.g.share_token)}">${esc(t('copyLink'))}</button><a class="btn ghost" href="#view/${esc(G.g.share_token)}">${esc(t('readOnly'))}</a></div>`}
+  ${G.me && forming && G.me.role !== 'president' ? `<button class="ghost" data-a="mstatus" data-id="${esc(G.me.id)}" data-s="removed">${esc(t('leave'))}</button>` : ''}</div></div>`; }
+
+/* ───────────── social / emergency fund ───────────── */
+function vSocial() { const G = S.g, me = G.me;
+  const ins = G.social.filter(s => s.kind === 'in'), outs = G.social.filter(s => s.kind === 'out');
+  const inRow = s => { const m = M(s.member_id), can = s.status === 'pending' && ((me && me.id === s.member_id && !s.member_ack_at) || (!s.officer_ack_at && canWitness(s.member_id, s.created_by)));
+    return `<div class="row"><div class="who"><b>${esc(m?.display_name)} · ${esc(fmt(s.amount))}</b><span class="mut">${esc(nice(s.created_at))} · ${esc(t(s.method || 'other'))}${s.reference ? ' #' + esc(s.reference) : ''}</span></div><span class="chip ${s.status === 'settled' ? 'ok' : 'due'}">${esc(s.status === 'settled' ? t('paid') : s.member_ack_at ? t('waitOfficer') : t('waitMember'))}</span>${can ? `<button class="pri sm" data-a="socconfirm" data-id="${esc(s.id)}">${esc(t('confirm'))}</button>` : ''}</div>`; };
+  const outRow = s => { const m = M(s.member_id); let acts = '';
+    if (s.status === 'pending' && s.created_by !== G.uid && canWitness(s.member_id, s.created_by)) acts = `<button class="pri sm" data-a="socdecide" data-id="${esc(s.id)}" data-ok="1">${esc(t('decideYes'))}</button><button class="ghost sm" data-a="socdecide" data-id="${esc(s.id)}" data-ok="0">${esc(t('decideNo'))}</button>`;
+    if (s.status === 'approved' && me && me.id === s.member_id) acts = `<button class="sun sm" data-a="socrecv" data-id="${esc(s.id)}">${esc(t('gotIt'))}</button>`;
+    const st = { pending: ['due', t('requested')], approved: ['due', t('approved')], settled: ['ok', t('received')], rejected: ['bad', t('rejected')] }[s.status] || ['neu', s.status];
+    return `<div class="row"><div class="who"><b>${esc(m?.display_name)} · ${esc(fmt(s.amount))}</b><span class="mut">“${esc(s.reason)}” · ${esc(nice(s.created_at))}</span></div><span class="chip ${st[0]}">${esc(st[1])}</span><div class="acts">${acts}</div></div>`; };
+  return `<div class="grid"><div class="card stack"><div><div class="mut">${esc(t('socialBal'))}</div><div class="big">${esc(fmt(G.socialBal))}</div><p class="mut m0 mt8">${esc(t('socialHint'))}</p></div>
+   <div class="acts"><button class="sun" data-a="soccontrib">${esc(t('contribute'))}${G.g.social_amount ? ' · ' + esc(fmt(G.g.social_amount)) : ''}</button><button class="ghost" data-a="socrequest">${esc(t('requestSupport'))}</button></div>
+   <h3>${esc(t('supportReqs'))}</h3>${outs.map(outRow).join('') || '<p class="mut m0">—</p>'}</div>
+  <div class="card"><h3>${esc(t('contributions'))}</h3>${ins.map(inRow).join('') || '<p class="mut">—</p>'}</div></div>`; }
+
+/* ───────────── votes ───────────── */
+function vVotes() { const G = S.g, me = G.me, n = G.active.length;
+  const cards = G.votes.map(v => { const bs = G.ballots.filter(b => b.vote_id === v.id), yes = bs.filter(b => b.choice).length, no = bs.length - yes, mine = me && bs.find(b => b.member_id === me.id);
+    const st = v.status === 'open' ? `<span class="chip due">${esc(t('open'))} · ${esc(t('closes'))} ${esc(when(v.closes_at))}</span>` : `<span class="chip ${v.status === 'passed' ? 'ok' : 'bad'}">${esc(t(v.status))}</span>`;
+    const who = c => bs.filter(b => b.choice === c).map(b => M(b.member_id)?.display_name).filter(Boolean).join(', ');
+    return `<div class="card stack"><div class="sec m0"><h3 style="margin-right:auto">${esc(v.question)}</h3>${st}</div>${v.details ? `<div class="pre mut">${esc(v.details)}</div>` : ''}
+    <div class="bar dual"><i style="width:${yes / Math.max(1, n) * 100}%"></i><b style="width:${no / Math.max(1, n) * 100}%"></b></div>
+    <div class="mut">${esc(t('yesV'))} ${yes} · ${esc(t('noV'))} ${no} · ${n} ${esc(t('members').toLowerCase())}</div>
+    ${yes ? `<div class="mut">✓ ${esc(who(true))}</div>` : ''}${no ? `<div class="mut">✗ ${esc(who(false))}</div>` : ''}
+    ${v.status === 'open' && me && me.status === 'active' ? `<div class="acts"><button class="${mine && mine.choice ? 'pri' : 'ghost'}" data-a="vote" data-id="${esc(v.id)}" data-c="1">${esc(t('yesV'))}</button><button class="${mine && !mine.choice ? 'pri' : 'ghost'}" data-a="vote" data-id="${esc(v.id)}" data-c="0">${esc(t('noV'))}</button>${mine ? `<span class="mut">${esc(t('yourVote'))}: ${esc(mine.choice ? t('yesV') : t('noV'))}</span>` : ''}</div>` : ''}</div>`; }).join('');
+  return `<div class="stack"><div class="card stack"><div class="sec m0"><h2>${esc(t('votes'))}</h2><button class="sun sm" data-a="newvote">${esc(t('newVote'))}</button></div><p class="mut m0">${esc(t('voteRule'))}</p></div>${cards}</div>`; }
+
+/* ───────────── meetings ───────────── */
+function nextHost() { const G = S.g, held = G.meetings.filter(m => m.host_id); const ord = G.active.slice().sort((a, b) => (a.position || 99) - (b.position || 99)); if (!ord.length) return null; const last = held[0] && ord.findIndex(m => m.id === held[0].host_id); return ord[(last >= 0 ? last + 1 : 0) % ord.length]; }
+function vMeetings() { const G = S.g, me = G.me;
+  const card = mt => { const host = mt.host_id && M(mt.host_id), items = (mt.items || []).map(i => `<li><b>${esc(M(i.member)?.display_name || '?')}</b>: ${esc(i.item)}</li>`).join('');
+    const abs = G.att.filter(a => a.meeting_id === mt.id && !a.present);
+    return `<div class="card stack"><div class="sec m0"><h3 style="margin-right:auto">${esc(nice(mt.held_on))}${mt.location ? ' · ' + esc(mt.location) : ''}</h3><span class="chip ${mt.status === 'planned' ? 'due' : 'ok'}">${esc(mt.status === 'planned' ? t('planned') : '✓')}</span></div>
+     ${host ? `<div class="mut">${esc(t('host'))}: <b>${esc(host.display_name)}</b></div>` : ''}${mt.agenda ? `<div><b>${esc(t('agenda'))}</b><div class="pre">${esc(mt.agenda)}</div></div>` : ''}
+     ${items ? `<ul class="plain">${items}</ul>` : ''}
+     ${mt.status === 'planned' && me && me.status === 'active' ? `<form class="acts nowrap f-bring" data-id="${esc(mt.id)}"><input name="item" maxlength="80" placeholder="${esc(t('bringPh'))}" aria-label="${esc(t('bring'))}"><button class="sun" type="submit">${esc(t('bring'))}</button></form>` : ''}
+     ${mt.status === 'planned' && G.officer ? `<button class="pri" data-a="holdmeeting" data-id="${esc(mt.id)}">${esc(t('holdMeeting'))}</button>` : ''}
+     ${mt.notes ? `<div><b>${esc(t('notes'))}</b><div class="pre">${esc(mt.notes)}</div></div>` : ''}
+     ${abs.length ? `<div><b>${esc(t('absent'))}</b>${abs.map(a => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(M(a.member_id)?.display_name)}${a.fine ? ' · ' + esc(fmt(a.fine)) : ''}</span>${a.fine ? (a.fine_paid ? `<span class="chip ok">${esc(t('finePaid'))}</span>` : canWitness(a.member_id) ? `<button class="ghost sm" data-a="finepaid" data-m="${esc(mt.id)}" data-id="${esc(a.member_id)}">${esc(t('markFinePaid'))}</button>` : '') : ''}</div>`).join('')}</div>` : ''}</div>`; };
+  return `<div class="stack">${G.officer ? `<div class="card acts" style="align-items:center"><h2 style="margin-right:auto">${esc(t('meetings'))}</h2><button class="sun" data-a="planmeeting">${esc(t('planMeeting'))}</button></div>` : ''}${G.meetings.map(card).join('') || '<div class="card"><p class="mut m0">—</p></div>'}</div>`; }
+
+/* ───────────── fund & loans ───────────── */
+function vFund() { const G = S.g, g = G.g;
+  const owed = l => Math.round(l.principal * (1 + Number(l.rate) / 100)), repaid = l => G.reps.filter(x => x.loan_id === l.id && x.status === 'settled').reduce((s, x) => s + x.amount, 0);
+  const loans = G.loans.map(l => { const m = M(l.member_id), isB = G.me && G.me.id === l.member_id; let acts = '';
+    if (l.status === 'requested' && canWitness(l.member_id)) acts += `<button class="pri sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="1">${esc(t('decideYes'))}</button><button class="ghost sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="0">${esc(t('decideNo'))}</button>`;
+    if (l.status === 'approved' && canWitness(l.member_id)) acts += `<button class="pri sm" data-a="loandisb" data-id="${esc(l.id)}">${esc(t('disburse'))}</button>`;
+    if (l.status === 'disbursed' && isB && !l.borrower_ack_at) acts += `<button class="sun sm" data-a="loanack" data-id="${esc(l.id)}">${esc(t('gotLoan'))}</button>`;
+    if (l.status === 'disbursed' && (isB || canWitness(l.member_id))) acts += `<button class="ghost sm" data-a="loanrepay" data-id="${esc(l.id)}">${esc(t('repay'))}</button>`;
+    const pend = G.reps.filter(x => x.loan_id === l.id && x.status === 'pending').map(x => { const can = (isB && !x.member_ack_at) || (!x.officer_ack_at && canWitness(l.member_id, x.created_by)); return `<div class="mut">${esc(fmt(x.amount))} · ${esc(t(x.method))} ${can ? `<button class="pri sm" data-a="repconfirm" data-id="${esc(x.id)}">${esc(t('confirm'))}</button>` : `· ${esc(t('waitOfficer'))}`}</div>`; }).join('');
+    return `<div class="row"><div class="who"><b>${esc(m?.display_name)} · ${esc(fmt(l.principal))}</b><span class="mut">${esc(t(l.status))} · ${esc(t('dueBy'))} ${esc(nice(l.due_date))}${l.purpose ? ' · ' + esc(l.purpose) : ''}${l.status === 'disbursed' ? ` · ${esc(t('owes'))} ${esc(fmt(owed(l) - repaid(l)))}` : ''}</span>${pend}</div><div class="acts">${acts}</div></div>`; }).join('');
+  return `<div class="card stack"><div><div class="mut">${esc(t('fundBal'))}</div><div class="big">${esc(fmt(G.fund))}</div><p class="mut m0 mt8">${esc(t('fundHint'))}</p></div>
+   <div class="sec"><h2>${esc(t('loanList'))}</h2>${g.loans_enabled ? `<button class="sun sm" data-a="askloan">${esc(t('askLoan'))}</button>` : ''}</div>${loans || '<p class="mut m0">—</p>'}</div>`; }
+
+/* ───────────── dashboard, statements, reports ───────────── */
+function stats() { const G = S.g, curIds = new Set(G.cur.map(r => r.id));
+  const settled = G.payments.filter(p => p.status === 'settled');
+  const per = G.active.map(m => { const ps = settled.filter(p => p.member_id === m.id), onT = ps.filter(p => !p.fine).length;
+    const open = G.curRound && G.curRound.due_date <= today() && !G.payments.some(p => p.round_id === G.curRound.id && p.member_id === m.id && p.status !== 'void') ? G.g.amount * (m.hands || 1) : 0;
+    return { m, paid: ps.reduce((s, p) => s + p.amount, 0), fines: ps.reduce((s, p) => s + p.fine, 0), count: ps.length, onTime: onT, turns: G.rounds.filter(r => r.beneficiary_id === m.id && r.status === 'received').reduce((s, r) => s + (r.payout_amount || 0), 0), outstanding: open,
+      social: G.social.filter(s => s.kind === 'in' && s.status === 'settled' && s.member_id === m.id).reduce((s, x) => s + x.amount, 0) }; });
+  return { per, collected: settled.reduce((s, p) => s + p.amount, 0), fines: settled.reduce((s, p) => s + p.fine, 0), paidOut: G.rounds.filter(r => r.status === 'received').reduce((s, r) => s + (r.payout_amount || 0), 0),
+    onTime: settled.length ? Math.round(settled.filter(p => !p.fine).length / settled.length * 100) : 0, outstanding: per.reduce((s, x) => s + x.outstanding, 0), curIds }; }
+function vDash() { const G = S.g, st = stats(); const k = (l, v) => `<div><div class="mut">${esc(l)}</div><div class="kpi">${esc(v)}</div></div>`;
+  const rows = st.per.map(x => `<tr><td><b>${esc(x.m.display_name)}</b>${x.m.hands > 1 ? ` ×${x.m.hands}` : ''}</td><td>${esc(fmt(x.paid))}</td><td>${x.count ? Math.round(x.onTime / x.count * 100) : 0}%</td><td>${esc(fmt(x.fines))}</td><td>${esc(fmt(x.turns))}</td><td>${x.outstanding ? `<span class="chip bad">${esc(fmt(x.outstanding))}</span>` : '—'}</td></tr>`).join('');
+  return `<div class="card stack"><div class="sec m0"><h2>${esc(t('totals'))}</h2><div class="acts"><button class="ghost sm" data-a="report">${esc(t('report'))}</button><button class="ghost sm" data-a="csv">${esc(t('csv'))}</button></div></div>
+  <div class="kpis">${k(t('collected'), fmt(st.collected))}${k(t('paidOut'), fmt(st.paidOut))}${k(t('fundBal'), fmt(G.fund))}${k(t('socialBal'), fmt(G.socialBal))}${k(t('onTimeRate'), st.onTime + '%')}${k(t('outstanding'), fmt(st.outstanding))}</div></div>
+  <div class="card mt20 scroll"><h2>${esc(t('perMember'))}</h2><table><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('contributed'))}</th><th>${esc(t('onTime'))}</th><th>${esc(t('finesT'))}</th><th>${esc(t('turns'))}</th><th>${esc(t('outstanding'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
+function printDoc(html) { $('print').innerHTML = html; setTimeout(() => window.print(), 50); }
+function statementHtml(m) { const G = S.g; const rows = [];
+  for (const r of G.rounds) { const p = G.payments.find(x => x.round_id === r.id && x.member_id === m.id); if (p) rows.push([p.created_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t(p.method)}${p.reference ? ' #' + p.reference : ''}`, -(p.amount + p.fine), p.status === 'settled' ? t('paid') : t('waitOfficer')]);
+    if (r.beneficiary_id === m.id && r.status === 'received') rows.push([r.received_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t('pot')}`, r.payout_amount, t('received')]); }
+  G.social.filter(s => s.member_id === m.id && s.status === 'settled').forEach(s => rows.push([s.created_at, t('socialBal') + (s.reason ? ' · ' + s.reason : ''), s.kind === 'in' ? -s.amount : s.amount, t('settled')]));
+  G.loans.filter(l => l.member_id === m.id && ['disbursed', 'repaid'].includes(l.status)).forEach(l => rows.push([l.disbursed_at, t('loanList') + (l.purpose ? ' · ' + l.purpose : ''), l.principal, t(l.status)]));
+  G.reps.filter(x => G.loans.some(l => l.id === x.loan_id && l.member_id === m.id) && x.status === 'settled').forEach(x => rows.push([x.created_at, t('repay'), -x.amount, t('settled')]));
+  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const out = rows.reduce((s, r) => s + (r[2] < 0 ? -r[2] : 0), 0), inn = rows.reduce((s, r) => s + (r[2] > 0 ? r[2] : 0), 0);
+  return { rows, html: `<h1>${esc(t('statementOf'))} ${esc(m.display_name)}</h1><p>${esc(G.g.name)} · ${esc(t('generated'))} ${esc(when(new Date().toISOString()))}</p>
+  <table><thead><tr><th>${esc(t('date'))}</th><th></th><th>${esc(t('contributed'))}</th><th>${esc(t('received'))}</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(nice(r[0]))}</td><td>${esc(r[1])}</td><td>${r[2] < 0 ? esc(fmt(-r[2])) : ''}</td><td>${r[2] > 0 ? esc(fmt(r[2])) : ''}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><th colspan="2">${esc(t('totals'))}</th><th>${esc(fmt(out))}</th><th>${esc(fmt(inn))}</th><th></th></tr></tfoot></table>` }; }
+function reportHtml() { const G = S.g, st = stats();
+  return `<h1>${esc(t('report'))}: ${esc(G.g.name)}</h1><p>${esc(t('cycle'))} ${G.g.cycle} · ${esc(fmt(G.g.amount))} · ${esc(t(G.g.freq))} · ${esc(t('generated'))} ${esc(when(new Date().toISOString()))}</p>
+  <table><tbody><tr><th>${esc(t('collected'))}</th><td>${esc(fmt(st.collected))}</td></tr><tr><th>${esc(t('paidOut'))}</th><td>${esc(fmt(st.paidOut))}</td></tr><tr><th>${esc(t('finesT'))}</th><td>${esc(fmt(st.fines))}</td></tr><tr><th>${esc(t('fundBal'))}</th><td>${esc(fmt(G.fund))}</td></tr><tr><th>${esc(t('socialBal'))}</th><td>${esc(fmt(G.socialBal))}</td></tr><tr><th>${esc(t('onTimeRate'))}</th><td>${st.onTime}%</td></tr></tbody></table>
+  <h2>${esc(t('perMember'))}</h2><table><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('hands'))}</th><th>${esc(t('contributed'))}</th><th>${esc(t('onTime'))}</th><th>${esc(t('finesT'))}</th><th>${esc(t('turns'))}</th><th>${esc(t('outstanding'))}</th></tr></thead><tbody>${st.per.map(x => `<tr><td>${esc(x.m.display_name)}</td><td>${x.m.hands || 1}</td><td>${esc(fmt(x.paid))}</td><td>${x.count ? Math.round(x.onTime / x.count * 100) : 0}%</td><td>${esc(fmt(x.fines))}</td><td>${esc(fmt(x.turns))}</td><td>${esc(fmt(x.outstanding))}</td></tr>`).join('')}</tbody></table>
+  <h2>${esc(t('ledger'))}</h2><table><tbody>${G.ledger.slice().reverse().map(e => `<tr><td>${esc(when(e.created_at))}</td><td>${esc(ledSentence(e))}</td></tr>`).join('')}</tbody></table>`; }
+
+/* ───────────── history ───────────── */
+function ledSentence(e) { const d = e.detail || {}, a = e.actor ? (byUser(e.actor)?.display_name || '?') : '⚙︎';
+  const v = { ...d, a, amount: d.amount != null ? fmt(d.amount) : '', principal: d.principal != null ? fmt(d.principal) : '', bid: d.bid != null ? fmt(d.bid) : '', method: d.method ? t(d.method) : '', ref: d.reference ? ' #' + d.reference : '', role: d.role ? t(d.role).toLowerCase() : '', order: Array.isArray(d.order) ? d.order.join(' → ') : '', date: d.date ? nice(d.date) : '', why: d.reason ? ` (“${d.reason}”)` : '' };
+  const tpl = (LED[lang] && LED[lang][e.action]) || LED.en[e.action] || e.action; return tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''); }
+function vLedger() { const G = S.g;
+  return `<div class="card"><div class="sec"><h2>${esc(t('ledger'))}</h2><button class="ghost sm" data-a="copyledger">${esc(t('copyLedger'))}</button></div><p class="mut">${esc(t('ledgerHint'))}</p>
+  ${G.ledger.map(e => `<div class="led"><time datetime="${esc(e.created_at)}">${esc(when(e.created_at))}</time><span>${esc(ledSentence(e))}</span></div>`).join('') || '<p class="mut">—</p>'}</div>`; }
+
+/* ───────────── setup ───────────── */
+function vSetup() { const G = S.g, g = G.g, locked = g.status !== 'forming';
+  return `<div class="grid"><form id="f-gset" class="card stack"><h2>${esc(t('settings'))}</h2>${locked ? `<p class="mut m0">${esc(t('lockedHint'))}</p>` : ''}
+   <fieldset class="bare" ${G.officer ? '' : 'disabled'}>${groupForm(g, locked)}</fieldset>${G.officer ? `<button class="pri" type="submit">${esc(t('save'))}</button>` : ''}</form>
+  <div class="card stack"><h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p>
+   <div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + g.share_token)}">${esc(t('copyLink'))}</button>${G.officer ? `<button class="ghost" data-a="resetlink">${esc(t('resetLink'))}</button>` : ''}</div>
+   ${G.president && g.status === 'forming' && !G.rounds.length ? `<button class="ghost" data-a="delgroup">${esc(t('deleteGroup'))}</button>` : ''}</div></div>`; }
+
+/* ───────────── public read-only view ───────────── */
+async function publicView(token) { setTabs(''); unsub(); $('out').hidden = !S.session;
+  const { data, error } = await sb.rpc('nj_public_view', { p_token: token });
+  if (error || !data) { $('view').innerHTML = `<div class="card"><p>${esc(error ? errText(error) : '—')}</p></div>`; return; }
+  CUR = data.currency || 'XAF';
+  const r = data.rounds || [], mem = data.members || [], cur = r.find(x => x.idx === data.current), mby = id => mem.find(m => m.id === id);
+  const slots = r.length ? r.map(x => ({ name: mby(x.beneficiary)?.name || '', got: x.status === 'received', cur: cur && x.idx === cur.idx, n: x.idx + 1 })) : mem.flatMap(m => Array.from({ length: m.hands || 1 }, () => ({ name: m.name })));
+  const ben = cur && mby(cur.beneficiary);
+  const rowsNow = cur ? mem.map((m, i) => { const ok = cur.paid.includes(m.id), cl = cur.claimed.includes(m.id), late = today() > cur.due; return `<div class="row"><div class="av" style="background:${COLORS[i % 8]}">${esc(ini(m.name))}</div><div class="who"><b>${esc(m.name)}${cur.beneficiary === m.id ? ' ★' : ''}</b>${m.hands > 1 ? `<span class="mut">×${m.hands}</span>` : ''}</div><span class="chip ${ok ? 'ok' : cl ? 'due' : late ? 'bad' : 'due'}">${esc(ok ? t('paid') : cl ? t('waitOfficer') : late ? t('late') : t('due'))}</span></div>`; }).join('') : '';
+  const sched = r.map(x => `<tr class="${x.idx === data.current ? 'now' : ''}"><td>${x.idx + 1}</td><td>${esc(nice(x.due))}</td><td><b>${esc(mby(x.beneficiary)?.name || '—')}</b></td><td>${x.paid.length}/${mem.length}</td><td>${x.status === 'received' ? `<span class="chip ok">${esc(t('payoutDone'))}</span>` : ''}</td></tr>`).join('');
+  $('view').innerHTML = `<div class="sec"><h2 style="font-size:26px">${esc(data.name)}</h2><span class="chip neu">${esc(t('readOnly'))}</span></div>
+  <div class="grid"><div class="card wheel">${wheelSvg(slots, (data.pot || 0) - (cur?.bid || 0), ben ? t('goesTo') + ' ' + first(ben.name) : cur ? t('biddingOpen') : '')}
+   ${data.drawn_at ? `<p class="mut center">${esc(data.draw_method === 'agreed' ? t('agreed') : t('drawn'))} ${esc(when(data.drawn_at))}</p>` : ''}</div>
+  <div class="card">${cur ? `<div class="mut">${esc(t('round'))} ${cur.idx + 1} ${esc(t('of'))} ${r.length} · ${esc(nice(cur.due))}</div>` : `<h2>${esc(t(data.status))}</h2>`}
+   ${rowsNow}<p class="mut">${esc(t('fundBal'))}: ${esc(fmt(data.fund))} · ${esc(t('socialBal'))}: ${esc(fmt(data.social || 0))} · ${esc(t('updated'))}: ${esc(when(data.updated))}</p><a class="btn pri wfull" href="#home">${esc(t('signInToAct'))}</a></div></div>
+  ${sched ? `<div class="card mt20 scroll"><table><tbody>${sched}</tbody></table></div>` : ''}`;
+  clearTimeout(publicView.t); publicView.t = setTimeout(() => { if (route().name === 'view') publicView(token); }, 60000); }
+
+/* ───────────── actions ───────────── */
+async function rpc(fn, args, ok) {
+  if (!navigator.onLine) { enqueue(fn, args); modal(''); toast(t('offlineSaved')); return true; }
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) { if (isNetErr(error)) { enqueue(fn, args); modal(''); toast(t('offlineSaved')); return true; } toast(errText(error)); return undefined; }
+  if (ok) toast(ok); modal(''); await refresh(); return data ?? true; }
+function ask(msg, label, fn, withReason) { modal(`<p class="m0" style="font-weight:600">${esc(msg)}</p>${withReason ? `<label>${esc(t('reason'))}<textarea id="ask-r" rows="2" maxlength="300" required></textarea></label>` : ''}<div class="acts"><button class="pri" data-a="askyes">${esc(label)}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`); ask.fn = fn; }
+const methodSel = (id = 'pm-m') => `<select id="${id}">${['momo', 'om', 'cash', 'bank', 'other'].map(k => `<option value="${k}">${esc(t(k))}</option>`).join('')}</select>`;
+const memberSel = (id, sel) => `<select id="${id}">${S.g.active.map(m => `<option value="${esc(m.id)}"${m.id === sel ? ' selected' : ''}>${esc(m.display_name)}</option>`).join('')}</select>`;
+const btns = (submit) => `<div class="acts"><button class="pri" type="submit">${esc(submit)}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div>`;
+
+const A = {
+  close() { modal(''); }, ovclose(el, ev) { if (ev.target === el) modal(''); },
+  askyes() { const r = $('ask-r'); if (r && r.value.trim().length < 3) { toast(errText({ message: 'reason_needed' })); return; } const f = ask.fn; ask.fn = null; f && f(r ? r.value.trim() : null); },
+  authmode() { S.authMode = S.authMode === 'phone' ? 'email' : 'phone'; S.sentTo = null; signIn(); },
+  sendwa() { sendCode('whatsapp'); },
+  push() { enablePush(); },
+  async rmpin() { ls.del(lockKey()); toast('✓'); profileForm(); },
+  async forgotpin() { ls.del(lockKey()); await sb.auth.signOut(); $('lock')?.remove(); location.hash = 'home'; },
+  newgroup() { modal(`<form id="f-newg" class="stack"><h2>${esc(t('create'))}</h2>${groupForm()}${btns(t('createBtn'))}</form>`, true); },
+  copy(el) { copy(el.dataset.v); },
+  copyledger() { copy(S.g.ledger.slice().reverse().map(e => when(e.created_at) + '  ' + ledSentence(e)).join('\n')); },
+  invitephone() { modal(`<form id="f-inv" class="stack"><h3>${esc(t('addByPhone'))}</h3><p class="mut m0">${esc(t('addByPhoneHint'))}</p><label>${esc(t('name'))}<input id="i-name" required maxlength="60"></label><label>${esc(t('wa'))}<input id="i-phone" type="tel" inputmode="tel" required placeholder="677 12 34 56"></label>${btns(t('save'))}</form>`); },
+  acceptrules() { rpc('nj_accept_rules', { g: S.gid }); },
+  setguar() { rpc('nj_set_guarantor', { g: S.gid, p_guarantor: $('pick-g').value }); },
+  guar(el) { rpc('nj_guarantor_respond', { p_member: el.dataset.id, p_ok: el.dataset.ok === '1' }); },
+  mstatus(el) { const go2 = () => rpc('nj_set_member_status', { p_member: el.dataset.id, p_status: el.dataset.s }); el.dataset.s === 'removed' ? ask(t('confirmDel'), t('remove'), go2) : go2(); },
+  role(el) { rpc('nj_set_role', { p_member: el.dataset.id, p_role: el.dataset.r }); },
+  deposit(el) { rpc('nj_mark_deposit', { p_member: el.dataset.id, p_paid: true }); },
+  async track(el) { const { data } = await sb.rpc('nj_reliability', { p_user: el.dataset.id }); const m = S.g.members.find(x => x.user_id === el.dataset.id);
+    modal(`<h3>${esc(t('track'))} · ${esc(m?.display_name)}</h3>${data ? `<div class="two"><div><div class="big">${data.payments ? Math.round(data.on_time / data.payments * 100) : 0}%</div><span class="mut">${esc(t('onTime'))} (${data.on_time}/${data.payments} ${esc(t('payments'))})</span></div><div><div class="big">${data.missed}</div><span class="mut">${esc(t('missed'))}</span></div><div><div class="big">${data.cycles_completed}</div><span class="mut">${esc(t('cyclesDone'))}</span></div><div><div class="big">${data.loans_repaid}</div><span class="mut">${esc(t('loansRepaid'))}</span></div></div>` : `<p class="mut">${esc(t('hidden'))}</p>`}<button class="ghost" data-a="close">OK</button>`); },
+  statement(el) { const m = M(el.dataset.id), s = statementHtml(m); A._st = { m, s };
+    modal(`<div class="doc">${s.html}</div><div class="acts"><button class="pri" data-a="printst">${esc(t('print'))}</button><button class="ghost" data-a="csvst">${esc(t('csv'))}</button><button class="ghost" data-a="close">OK</button></div>`, true); },
+  printst() { printDoc(A._st.s.html); },
+  csvst() { const { m, s } = A._st; download(`statement-${m.display_name.replace(/\W+/g, '-')}.csv`, toCsv([[t('date'), '', t('contributed'), t('received'), ''], ...s.rows.map(r => [String(r[0] || '').slice(0, 10), r[1], r[2] < 0 ? -r[2] : '', r[2] > 0 ? r[2] : '', r[3]])])); },
+  report() { printDoc(reportHtml()); },
+  csv() { const st = stats(); download(`njangi-${S.g.g.name.replace(/\W+/g, '-')}.csv`, toCsv([[t('name'), t('hands'), t('contributed'), t('onTime') + ' %', t('finesT'), t('turns'), t('socialBal'), t('outstanding')], ...st.per.map(x => [x.m.display_name, x.m.hands || 1, x.paid, x.count ? Math.round(x.onTime / x.count * 100) : 0, x.fines, x.turns, x.social, x.outstanding])])); },
+  draw() { ask(t('drawConfirm'), t('drawRandom'), async () => { if (await rpc('nj_draw', { g: S.gid })) confetti(); }); },
+  agreed() { A._order = S.g.active.flatMap(m => Array.from({ length: m.hands || 1 }, () => m.id)); A.renderAgreed(); },
+  renderAgreed() { modal(`<h3>${esc(t('drawAgreed'))}</h3><p class="mut m0">${esc(t('agreedHint'))}</p>${A._order.map((id, i) => `<div class="row"><b style="width:28px">${i + 1}</b><span class="who">${esc(M(id).display_name)}</span><div class="acts"><button class="ghost sm" data-a="mv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="up">↑</button><button class="ghost sm" data-a="mv" data-i="${i}" data-d="1" ${i < A._order.length - 1 ? '' : 'disabled'} aria-label="down">↓</button></div></div>`).join('')}<div class="acts"><button class="pri" data-a="agreedgo">${esc(t('save'))}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`); },
+  mv(el) { const i = +el.dataset.i, j = i + +el.dataset.d, o = A._order; [o[i], o[j]] = [o[j], o[i]]; A.renderAgreed(); },
+  agreedgo() { ask(t('drawConfirm'), t('drawAgreed'), () => rpc('nj_draw', { g: S.gid, p_agreed_order: A._order })); },
+  pay(el) { const m = M(el.dataset.id), isMe = S.g.me && S.g.me.id === m.id;
+    modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount * (m.hands || 1)))}</h3>
+    ${C.payments && isMe ? `<div class="note stack"><label>${esc(t('payPhone'))}<input id="mm-phone" type="tel" inputmode="tel" value="${esc(m.phone || '')}"></label><button type="button" class="sun" data-a="paynow" data-id="${esc(m.id)}">${esc(t('payNow'))}</button></div>` : ''}
+    <label>${esc(t('method'))}${methodSel()}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
+  async paynow(el) { const phone = $('mm-phone').value.trim(); if (!phone) return;
+    const pid = await (async () => { const { data, error } = await sb.rpc('nj_pay', { p_round: S.g.curRound.id, p_member: el.dataset.id, p_method: 'momo', p_reference: null, p_proof: null, p_note: null }); if (error) { toast(errText(error)); return null; } return data; })();
+    if (!pid) return; const { error } = await sb.functions.invoke('nj-payment-start', { body: { payment_id: pid, phone } });
+    modal(''); toast(error ? errText({ message: 'payments_off' }) : t('payPrompt')); refresh(); },
+  confirmpay(el) { rpc('nj_confirm_payment', { p_payment: el.dataset.id }); },
+  disputepay(el) { ask(t('reasonDispute'), t('dispute'), r => rpc('nj_dispute_payment', { p_payment: el.dataset.id, p_reason: r }), true); },
+  voidpay(el) { ask(t('reasonVoid'), t('void'), r => rpc('nj_void_payment', { p_payment: el.dataset.id, p_reason: r }), true); },
+  async proof(el, ev) { ev.preventDefault(); const { data, error } = await sb.storage.from('nj-proofs').createSignedUrl(el.dataset.id, 300); if (error) return toast(error.message); window.open(data.signedUrl, '_blank', 'noopener'); },
+  recpayout(el) { const r = S.g.curRound, ben = M(r.beneficiary_id), go2 = reason => rpc('nj_record_payout', { p_round: el.dataset.id, p_reason: reason || null });
+    el.dataset.all === '1' ? ask(`${t('recordPayout')} ${ben.display_name}?`, t('yes'), () => go2()) : ask(t('unpaidReason'), t('yes'), go2, true); },
+  apppayout(el) { rpc('nj_approve_payout', { p_round: el.dataset.id }); },
+  async recvpayout(el) { if (await rpc('nj_confirm_received', { p_round: el.dataset.id })) confetti(); },
+  closebid(el) { ask(t('closeBid') + '?', t('yes'), () => rpc('nj_close_bidding', { p_round: el.dataset.id })); },
+  newcycle() { ask(t('newCycle') + '?', t('yes'), () => rpc('nj_new_cycle', { g: S.gid })); },
+  resetlink() { ask(t('resetLink') + '?', t('yes'), () => rpc('nj_rotate_share_token', { g: S.gid })); },
+  delgroup() { ask(t('confirmDel'), t('deleteGroup'), async () => { const { error } = await sb.rpc('nj_delete_group', { g: S.gid }); if (error) return toast(errText(error)); modal(''); S.gid = null; location.hash = 'home'; }); },
+  soccontrib() { const me = S.g.me; modal(`<form id="f-soc" class="stack"><h3>${esc(t('contribute'))}</h3><label>${esc(t('forWhom'))}${S.g.officer ? memberSel('sc-m', me.id) : `<input disabled value="${esc(me.display_name)}"><input type="hidden" id="sc-m" value="${esc(me.id)}">`}</label><label>${esc(t('principal'))}<input id="sc-a" type="number" inputmode="numeric" min="1" required value="${esc(S.g.g.social_amount || '')}"></label><label>${esc(t('method'))}${methodSel('sc-meth')}</label><label>${esc(t('ref'))}<input id="sc-r" maxlength="60"></label>${btns(t('send'))}</form>`); },
+  socconfirm(el) { rpc('nj_social_confirm', { p_id: el.dataset.id }); },
+  socrequest() { modal(`<form id="f-socr" class="stack"><h3>${esc(t('requestSupport'))}</h3><label>${esc(t('forWhom'))}${memberSel('sr-m', S.g.me.id)}</label><label>${esc(t('principal'))}<input id="sr-a" type="number" inputmode="numeric" min="1" required></label><label>${esc(t('reason'))}<input id="sr-r" maxlength="300" required></label>${btns(t('send'))}</form>`); },
+  socdecide(el) { rpc('nj_social_decide', { p_id: el.dataset.id, p_approve: el.dataset.ok === '1' }); },
+  socrecv(el) { rpc('nj_social_received', { p_id: el.dataset.id }); },
+  newvote() { modal(`<form id="f-vote" class="stack"><h3>${esc(t('newVote'))}</h3><label>${esc(t('question'))}<input id="v-q" maxlength="300" required></label><label>${esc(t('details'))}<textarea id="v-d" rows="3" maxlength="2000"></textarea></label><label>${esc(t('days'))}<input id="v-n" type="number" min="1" max="14" value="3" required></label>${btns(t('send'))}</form>`); },
+  vote(el) { rpc('nj_vote_cast', { p_vote: el.dataset.id, p_choice: el.dataset.c === '1' }); },
+  planmeeting() { const nh = nextHost(); modal(`<form id="f-plan" class="stack"><h3>${esc(t('planMeeting'))}</h3><label>${esc(t('date'))}<input id="mp-d" type="date" required value="${today()}"></label><label>${esc(t('host'))} <span class="mut">(${esc(t('nextHost'))}: ${esc(nh?.display_name || '—')})</span>${memberSel('mp-h', nh?.id)}</label><label>${esc(t('location'))}<input id="mp-l" maxlength="120"></label><label>${esc(t('agenda'))}<textarea id="mp-a" rows="3" maxlength="2000"></textarea></label>${btns(t('save'))}</form>`); },
+  holdmeeting(el) { modal(`<form id="f-hold" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('holdMeeting'))}</h3><div><b class="small">${esc(t('present'))}</b>${S.g.active.map(m => `<label class="chk"><input type="checkbox" name="pr" value="${esc(m.id)}" checked>${esc(m.display_name)}</label>`).join('')}</div><label>${esc(t('notes'))}<textarea id="mh-n" rows="4" maxlength="4000"></textarea></label>${btns(t('save'))}</form>`); },
+  finepaid(el) { rpc('nj_absence_fine_paid', { p_meeting: el.dataset.m, p_member: el.dataset.id }); },
+  askloan() { const opts = S.g.active.filter(m => m.id !== S.g.me.id).map(m => `<option value="${esc(m.id)}">${esc(m.display_name)}</option>`).join('');
+    modal(`<form id="f-loan" class="stack"><h3>${esc(t('askLoan'))}</h3><p class="mut m0">${esc(t('fundBal'))}: ${esc(fmt(S.g.fund))} · ${esc(S.g.g.loan_rate)}%</p><label>${esc(t('principal'))}<input id="ln-p" type="number" inputmode="numeric" min="1" required></label><label>${esc(t('dueBy'))}<input id="ln-d" type="date" required></label><label>${esc(t('purpose'))}<input id="ln-w" maxlength="200"></label><label>${esc(t('guarantor'))}<select id="ln-g"><option value="">—</option>${opts}</select></label>${btns(t('send'))}</form>`); },
+  loandecide(el) { rpc('nj_loan_decide', { p_loan: el.dataset.id, p_approve: el.dataset.ok === '1' }); },
+  loandisb(el) { rpc('nj_loan_disburse', { p_loan: el.dataset.id }); },
+  loanack(el) { rpc('nj_loan_ack', { p_loan: el.dataset.id }); },
+  loanrepay(el) { modal(`<form id="f-rep" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('repay'))}</h3><label>${esc(t('principal'))}<input id="rp-a" type="number" inputmode="numeric" min="1" required></label><label>${esc(t('method'))}${methodSel()}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60"></label>${btns(t('send'))}</form>`); },
+  repconfirm(el) { rpc('nj_loan_repay_confirm', { p_rep: el.dataset.id }); }
+};
+const ONCE = new Set(['confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
+document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (!f) return; if (el.dataset.a !== 'ovclose' && el.tagName !== 'A') ev.preventDefault();
+  if (ONCE.has(el.dataset.a)) { if (el.disabled) return; el.disabled = true; setTimeout(() => { el.disabled = false; }, 4000); } f(el, ev); });
+document.addEventListener('change', ev => { const h = ev.target.closest('[data-hands]'); if (h) rpc('nj_set_hands', { p_member: h.dataset.hands, p_hands: +h.value }); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('modal').innerHTML) modal(''); });
+
+const FORMS = {
+  'f-send'() { sendCode(); }, 'f-verify': verify,
+  async 'f-unlock'() { const v = $('u-pin').value.trim(); if (await sha(S.session.user.id + ':' + v) === ls.get(lockKey(), null)) $('lock').remove(); else { toast(t('wrongPin')); $('u-pin').value = ''; } },
+  async 'f-pin'() { const v = $('pin-new').value.trim(); if (!/^\d{4,6}$/.test(v)) return toast(t('pin')); ls.set(lockKey(), await sha(S.session.user.id + ':' + v)); toast(t('pinSet')); profileForm(); },
+  async 'f-prof'() { const { error } = await sb.rpc('nj_save_profile', { p_name: $('p-name').value.trim(), p_phone: $('p-phone').value.trim(), p_share: $('p-share').checked, p_email: $('p-email').checked, p_push: $('p-push').checked }); if (error) return toast(errText(error)); sb.rpc('nj_set_lang', { p_lang: lang }); await loadProfile(); location.hash = 'home'; go(); },
+  async 'f-join'() { const c = $('j-code').value.trim(); if (!c) return; const { data, error } = await sb.rpc('nj_join', { p_code: c }); if (error) return toast(errText(error)); location.hash = 'g/' + data + '/members'; },
+  async 'f-newg'() { const { data, error } = await sb.rpc('nj_create_group', { p: readGroup() }); if (error) return toast(errText(error)); modal(''); location.hash = 'g/' + data + '/round'; },
+  'f-gset'() { rpc('nj_update_group', { g: S.gid, p: readGroup() }, '✓'); },
+  'f-inv'() { rpc('nj_invite', { g: S.gid, p_name: $('i-name').value.trim(), p_phone: $('i-phone').value.trim() }); },
+  async 'f-pay'(f) { const btn = f.querySelector('[type=submit]'); btn.disabled = true; let path = null; const file = $('pm-file').files[0];
+    if (file) { if (!navigator.onLine) { btn.disabled = false; return toast(t('offlineSaved')); } path = S.gid + '/' + crypto.randomUUID() + '.' + ((file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')); const up = await sb.storage.from('nj-proofs').upload(path, file, { contentType: file.type }); if (up.error) { btn.disabled = false; return toast(up.error.message); } }
+    await rpc('nj_pay', { p_round: S.g.curRound.id, p_member: f.dataset.id, p_method: $('pm-m').value, p_reference: $('pm-ref').value, p_proof: path, p_note: $('pm-note').value }); btn.disabled = false; },
+  'f-bid'() { rpc('nj_bid', { p_round: S.g.curRound.id, p_amount: +$('b-amt').value }); },
+  'f-soc'() { rpc('nj_social_contribute', { g: S.gid, p_member: $('sc-m').value, p_amount: +$('sc-a').value, p_method: $('sc-meth').value, p_reference: $('sc-r').value }); },
+  'f-socr'() { rpc('nj_social_request', { g: S.gid, p_member: $('sr-m').value, p_amount: +$('sr-a').value, p_reason: $('sr-r').value }); },
+  'f-vote'() { rpc('nj_vote_create', { g: S.gid, p_question: $('v-q').value, p_details: $('v-d').value, p_days: +$('v-n').value }); },
+  'f-plan'() { rpc('nj_plan_meeting', { g: S.gid, p_date: $('mp-d').value, p_host: $('mp-h').value || null, p_location: $('mp-l').value, p_agenda: $('mp-a').value }); },
+  'f-hold'(f) { rpc('nj_hold_meeting', { p_meeting: f.dataset.id, p_notes: $('mh-n').value, p_present: [...f.querySelectorAll('[name=pr]:checked')].map(x => x.value) }); },
+  'f-loan'() { rpc('nj_loan_request', { g: S.gid, p_principal: +$('ln-p').value, p_due: $('ln-d').value, p_purpose: $('ln-w').value, p_guarantor: $('ln-g').value || null }); },
+  'f-rep'(f) { rpc('nj_loan_repay', { p_loan: f.dataset.id, p_amount: +$('rp-a').value, p_method: $('pm-m').value, p_reference: $('pm-ref').value }); }
+};
+document.addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target; if (f.classList.contains('f-bring')) { const v = f.querySelector('[name=item]').value.trim(); if (v) rpc('nj_meeting_bring', { p_meeting: f.dataset.id, p_item: v }); return; } const h = FORMS[f.id]; h && h(f); });
+$('lang').addEventListener('click', () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; ls.set('nj.lang', lang); if (S.session && S.profile) sb.rpc('nj_set_lang', { p_lang: lang }); if (S.g && route().name === 'group') { chrome(); renderGroup(); } else go(); });
+$('out').addEventListener('click', async () => { await sb.auth.signOut(); S.profile = null; S.gid = null; location.hash = 'home'; });
+
+/* ───────────── boot ───────────── */
+sb.auth.onAuthStateChange(async (ev, session) => { const changed = (S.session?.user?.id) !== (session?.user?.id); S.session = session; if (changed) { await loadProfile(); S.sentTo = null; go(); } });
+sb.auth.getSession().then(async ({ data }) => { S.session = data.session; await loadProfile(); go(); flushQueue(); });
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}

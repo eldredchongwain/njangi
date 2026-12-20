@@ -24,25 +24,54 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 ## Features
 
-- Sign in with a one-time code by email. Phone/SMS is ready but switched off until an SMS provider is connected.
-- Create a group as a **rotation** or **bidding** njangi (in bidding, the highest bid takes the pot early and the bid goes into the group fund).
-- Invite people by code, link or WhatsApp. You can also pre-add someone by phone number; they're approved automatically when they sign in with it.
-- Roles: president, treasurer, member. The president can hand over the presidency.
-- Rounds: "I paid" / record / confirm / dispute / cancel, late fines added automatically, WhatsApp reminders and round summaries.
-- Pot handover: record, then approve, then the beneficiary confirms receipt. Then the next cycle starts.
-- **Group fund** (fines, bids, loan interest): meetings with attendance and absence fines, and loans from the fund (request → officer approves → given out → borrower confirms → repayments confirmed by both sides).
-- History tab: a readable sentence for every action, which you can copy out.
-- English and French. Installable as an app (PWA) that loads even on a weak connection.
+**Running a njangi**
+- Sign in with a one-time code by email. Phone and WhatsApp codes are ready but switched off until an SMS provider is connected.
+- **Rotation** or **bidding** groups, in **FCFA, CAD, EUR, USD or GBP** (one currency per group, for diaspora njangis too).
+- **Hands:** a member can hold 1 to 5 shares. They pay that many contributions and receive that many pots. The draw gives them one turn per hand.
+- Invite by code, link or WhatsApp. You can also pre-add someone by phone number, and they're approved automatically when they sign in with it.
+- Rounds: "I paid" / record / confirm / dispute / cancel, with an optional MoMo/OM transaction ID and screenshot, late fines added automatically, WhatsApp reminders and round summaries.
+- Pot handover: record → approve (by a different person) → the beneficiary confirms receipt.
+
+**Money beyond the rotation**
+- **Social fund** for deaths, births, illness and other life events. Contributions are confirmed by both sides. Payouts need a second person's approval, and the person helped confirms they received the money.
+- **Group fund** (fines, bids, loan interest) and **loans** from it (request → approve → give out → borrower confirms → repayments confirmed by both sides).
+- **Meetings:** plan them with a rotating host, place and agenda; members can add what they'll bring; attendance is recorded with absence fines, and you mark each fine paid when it's collected.
+
+**Trust and transparency**
+- **Votes:** one member, one vote. A question passes once more than half of all members vote yes. After the deadline, the majority wins if at least half of members voted.
+- **Statements:** each member gets a statement they can print or save as PDF, or download as CSV.
+- **Dashboard:** totals, on-time rate and what's outstanding, plus a printable group report and a CSV export.
+- History of every action, which can't be edited, and a read-only link for members.
+
+**On the phone**
+- English, French and **Cameroonian Pidgin**.
+- **App lock:** a PIN on this device, asked when the app opens and after 5 minutes in the background.
+- **Weak connection mode:** the last saved copy is shown offline, and actions taken offline are queued and sent when the connection returns.
+- **Reminders:** a daily server job (09:00 Cameroon time) sends push notifications and, optionally, emails for contributions due in 2 days, due today, and 2 or 7 days late, plus "N items waiting for your confirmation".
+- **Android and iOS apps** built from the same code (see below).
 
 ## Setup
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…005` in order (already applied to the BayamShop project).
+1. **Database**: apply `supabase/migrations/001…007` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://eldredchongwain.github.io/njangi/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
 5. **Email volume**: Supabase's built-in email sender is rate-limited and meant for testing. Before a real launch, connect your own SMTP service under Authentication → Emails → SMTP.
+
+### Reminders
+
+- **Push notifications** work now. Each person taps "Turn on reminders" on their profile page. The push keys and the scheduler's password are stored in Supabase Vault (`nj_*` secrets), never in this repo.
+- **Email reminders** (optional): create an API key in Brevo (SMTP & API → API keys), then add two Edge Function secrets in Supabase (Edge Functions → Secrets): `BREVO_API_KEY` (the key) and `BREVO_SENDER` (your verified sender address).
+- The schedule is the `nj-daily-reminders` pg_cron job, which calls the `nj-reminders` edge function.
+
+### Mobile apps (Capacitor)
+
+- **Android:** every push to `main` runs the "Android app" GitHub Action. Open the repo's **Actions** tab, choose the latest run, and download **njangi-android-debug** (an `.apk` you can install on an Android phone for testing). To publish on Google Play, you need a developer account ($25 one-time) and a signed release build.
+- **iOS:** the "iOS app (check)" Action checks that the project builds. Publishing needs an Apple Developer account ($99/year) and signing in Xcode on a Mac, or a paid cloud build service.
+- In the store apps, sign-in uses the 6-digit code. Native push needs Firebase (Android) and APNs (iOS) keys, which are the next step after the developer accounts. Until then, the apps get email reminders.
+- Local build: Node 24+, then `npm install && npm run android && npx cap open android`.
 
 ### Phone sign-in (later)
 
@@ -61,10 +90,16 @@ When a callback succeeds, the payment is marked settled with a "provider" tick a
 ## Files
 
 ```
-index.html                 multi-user app (vanilla JS + supabase-js from jsDelivr)
-config.js                  Supabase URL + publishable key, feature switches
+index.html, app.js         multi-user app (vanilla JS)
+i18n.js                    English, French and Pidgin text
+vendor/                    supabase-js (local copy, so the app opens offline)
+config.js                  Supabase URL + publishable key, push public key, feature switches
+capacitor.config.json, package.json, scripts/, assets/   iOS/Android app packaging
+.github/workflows/         Android build (every push) and iOS check (manual)
 manifest.webmanifest, sw.js, icon.svg
 lite/                      original offline single-phone version
-supabase/migrations/       001 tables & helpers · 002 actions/rules · 003 security, storage, realtime · 004 lockdown · 005 small groups
+supabase/migrations/       001 tables · 002 rules · 003 security · 004 lockdown · 005 small groups · 006 features · 007 reminder schedule
+supabase/functions/nj-reminders/         daily push + email reminders (deployed)
+supabase/functions/nj-payment-start/     starts a MoMo/OM collection (off until configured)
 supabase/functions/nj-payment-webhook/   payment-provider callback (off until configured)
 ```

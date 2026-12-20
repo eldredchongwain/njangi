@@ -1,0 +1,18 @@
+# Checks that the iOS app builds (simulator, unsigned). Publishing to the App Store needs an
+# Apple Developer account: open the project in Xcode on a Mac, or add signing secrets here.
+name: iOS app (check)
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install
+      - run: npm run build:www
+      - run: npx cap add ios
+      - run: npx @capacitor/assets generate --ios --iconBackgroundColor '#b3261e' --splashBackgroundColor '#b3261e'
+      - run: npx cap sync ios
+      - name: Build for simulator
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

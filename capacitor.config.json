@@ -1,0 +1,8 @@
+{
+  "appId": "com.eldredchongwain.njangi",
+  "appName": "Njangi",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#b3261e" },
+  "ios": { "backgroundColor": "#b3261e", "contentInset": "never" }
+}
