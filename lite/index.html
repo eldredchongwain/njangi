@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Njangi</title>
+<meta name="claude:search" content="A njangi tracker for the group's book-keeper. Add members, draw lots for the rotation order, tick off each round's contributions paid in cash, MTN MoMo or Orange Money, and hand over the pot. The rotation is drawn as a bright wheel, with WhatsApp reminders and round summaries, in English or French. Also called a tontine, savings circle or ROSCA.">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--card:light-dark(#ffffff,#211915);--line:light-dark(#ecdfd7,#3b2e28);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6d5f58,#b9a89e);--red:light-dark(#b3261e,#9e2019);--sun:#ffc233;--leaf:light-dark(#0b7a53,#3ccf94);--late:light-dark(#c2410c,#ff8a4c);--soft:light-dark(#fff4d6,#2d2315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Outfit,sans-serif;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--red);border-color:var(--red);color:#fff}.sun{background:var(--sun);border-color:var(--sun);color:#1d1512}.ghost{border-color:var(--line)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:14px 0 0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.logo small{display:block;opacity:.85;font-size:14px}
+header select{width:auto;max-width:220px;background:#fff;color:#1d1512;border-color:#fff}
+header .lang{background:transparent;border-color:#fff;color:#fff}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.85}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><img src="icon.svg" alt="" width="40" height="40"><div><h1>Njangi</h1><small id="tag">Your njangi, sorted.</small></div></div>
+      <select id="grp" aria-label="Choose njangi"></select>
+      <button class="lang" id="lang" type="button">Français</button>
+    </div>
+    <nav id="tabs">
+      <a href="#round" data-v="round">Round</a>
+      <a href="#members" data-v="members">Members</a>
+      <a href="#schedule" data-v="schedule">Schedule</a>
+      <a href="#setup" data-v="setup">Setup</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0 60px}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.wheel svg{width:100%;height:auto;display:block;max-width:460px;margin:0 auto}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:9px;transition:width .5s}
+.big{font-family:Unbounded,sans-serif;font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.05}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:var(--soft);color:var(--ink)}
+.who{flex:1 1 140px}.who b{display:block}
+.chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.c-paid{background:light-dark(#d9f5e8,#123826);color:var(--leaf)}.c-due{background:var(--soft);color:light-dark(#7a5400,#ffc233)}.c-late{background:light-dark(#ffe4d6,#3b1c10);color:var(--late)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button,.acts .btn{min-height:40px;padding:0 12px;font-size:15px}
+.hand{width:100%;margin-top:14px;min-height:52px;font-size:17px}
+.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sec h2{font-size:20px;margin-right:auto}
+@keyframes pulse{0%{r:30;opacity:.8}100%{r:44;opacity:0}}
+.ring{animation:pulse 1.6s ease-out infinite}
+</style>
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,10,6,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal{background:var(--card);border-radius:20px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
+.modal h3{font-size:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:10;max-width:90vw}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:11;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line)}th{font-size:13px;color:var(--mut)}
+tr.now td{background:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<div id="modal"></div>
+
+<script>
+{
+const T={
+en:{tag:'Your njangi, sorted.',round:'Round',members:'Members',schedule:'Schedule',setup:'Setup',of:'of',goesTo:'goes to',collected:'collected',paid:'Paid',due:'Due',late:'Late',remind:'Remind',noPhone:'Add a number to remind',markPaid:'Mark paid',undo:'Undo',cash:'Cash',momo:'MTN MoMo',om:'Orange Money',handOver:'Hand over pot to',share:'Share round on WhatsApp',draw:'Draw lots',drawHint:'Shuffle the rotation order. Only possible before the first pot is handed over.',add:'Add member',name:'Name',phone:'WhatsApp number',amount:'Contribution (FCFA)',freq:'How often',weekly:'Weekly',biweekly:'Every 2 weeks',monthly:'Monthly',start:'First round date',fine:'Late fine (FCFA)',create:'Create njangi',cancel:'Cancel',save:'Save',del:'Delete',delGroup:'Delete this njangi',backup:'Backup',backupHint:'Copy this and keep it safe, for example by sending it to yourself on WhatsApp.',copy:'Copy backup',copied:'Copied',restore:'Restore from a backup',import:'Import',sample:'This is a sample njangi to play with. Make your own with "New njangi" and delete this one in Setup.',newG:'+ New njangi',cycleDone:'Cycle complete. Everyone has had their turn.',newCycle:'Start next cycle',receives:'Receives',status:'Status',date:'Date',now:'This round',upcoming:'Upcoming',done:'Handed over',streak:'× on time',quick:'Members, one per line: Name, number',notAll:'Not everyone has paid yet. Hand over the pot anyway?',confirmDel:'Delete this? It cannot be undone.',up:'Up',down:'Down',edit:'Edit',empty:'Start your first njangi',emptyHint:'Add your members, draw lots for the order and track every round from one phone.',owed:'still owed',fineLbl:'fine',synced:'Saved to your Claude account',local:'Saved on this device',bad:'That backup could not be read.',imported:'Backup imported',got:'Received',pick:'How did they pay?',perF:{weekly:'week',biweekly:'2 weeks',monthly:'month'},members_n:'members',handed:'Pot handed over to',allPaid:'Everyone has paid. Hand over the pot!',pot:'Pot',fines:'Fines',cycle:'Cycle',handBtn:'Hand over',
+ remindMsg:(n,a,g,r,d,b)=>`Hi ${n}, friendly reminder: your ${a} for *${g}* (round ${r}, ${d}) is still pending. This round's pot goes to ${b}. Thank you!`,
+ sumHead:(g,r,t,d)=>`*${g}* — round ${r}/${t} (${d})`},
+fr:{tag:'Ta njangi, bien tenue.',round:'Tour',members:'Membres',schedule:'Calendrier',setup:'Réglages',of:'sur',goesTo:'va à',collected:'collecté',paid:'Payé',due:'À payer',late:'En retard',remind:'Rappeler',noPhone:'Ajoute un numéro pour rappeler',markPaid:'Marquer payé',undo:'Annuler',cash:'Espèces',momo:'MTN MoMo',om:'Orange Money',handOver:'Remettre la cagnotte à',share:'Partager le tour sur WhatsApp',draw:'Tirer au sort',drawHint:"Mélange l'ordre de passage. Possible seulement avant la première remise.",add:'Ajouter un membre',name:'Nom',phone:'Numéro WhatsApp',amount:'Cotisation (FCFA)',freq:'Fréquence',weekly:'Chaque semaine',biweekly:'Toutes les 2 semaines',monthly:'Chaque mois',start:'Date du premier tour',fine:'Amende de retard (FCFA)',create:'Créer la njangi',cancel:'Annuler',save:'Enregistrer',del:'Supprimer',delGroup:'Supprimer cette njangi',backup:'Sauvegarde',backupHint:"Copie ce texte et garde-le en lieu sûr, par exemple en te l'envoyant sur WhatsApp.",copy:'Copier la sauvegarde',copied:'Copié',restore:'Restaurer une sauvegarde',import:'Importer',sample:'Ceci est une njangi exemple pour essayer. Crée la tienne avec « Nouvelle njangi » et supprime celle-ci dans Réglages.',newG:'+ Nouvelle njangi',cycleDone:'Cycle terminé. Tout le monde a bouffé.',newCycle:'Lancer le cycle suivant',receives:'Bénéficiaire',status:'Statut',date:'Date',now:'Ce tour',upcoming:'À venir',done:'Remise faite',streak:'× à l’heure',quick:'Membres, un par ligne : Nom, numéro',notAll:"Tout le monde n'a pas encore payé. Remettre la cagnotte quand même ?",confirmDel:'Supprimer ? Impossible de revenir en arrière.',up:'Monter',down:'Descendre',edit:'Modifier',empty:'Lance ta première njangi',emptyHint:"Ajoute tes membres, tire l'ordre au sort et suis chaque tour depuis un seul téléphone.",owed:'restant',fineLbl:'amende',synced:'Enregistré sur ton compte Claude',local:'Enregistré sur cet appareil',bad:'Impossible de lire cette sauvegarde.',imported:'Sauvegarde importée',got:'A reçu',pick:'Comment a-t-il payé ?',perF:{weekly:'semaine',biweekly:'2 semaines',monthly:'mois'},members_n:'membres',handed:'Cagnotte remise à',allPaid:'Tout le monde a payé. Remets la cagnotte !',pot:'Cagnotte',fines:'Amendes',cycle:'Cycle',handBtn:'Remettre',
+ remindMsg:(n,a,g,r,d,b)=>`Salut ${n}, petit rappel : ta cotisation de ${a} pour *${g}* (tour ${r}, ${d}) est encore en attente. La cagnotte de ce tour va à ${b}. Merci !`,
+ sumHead:(g,r,t,d)=>`*${g}* — tour ${r}/${t} (${d})`}
+};
+const KEY='njangi.v1';
+const VIEWS=['round','members','schedule','setup'];
+const COLORS=['#ffc233','#ff7a59','#3ccf94','#59a8ff','#c77dff','#ff5c8a','#9ad94f','#ffa133'];
+let S={lang:'en',active:null,groups:[]};
+let cloud=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const t=k=>T[S.lang][k]??T.en[k]??k;
+const loc=()=>S.lang==='fr'?'fr-FR':'en-GB';
+const fmt=n=>new Intl.NumberFormat(loc()).format(n||0)+' FCFA';
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ds(new Date());
+const nice=s=>pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
+const ini=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?';
+const G=()=>S.groups.find(g=>g.id===S.active)||S.groups[0]||null;
+const mem=(g,id)=>g.members.find(m=>m.id===id);
+const rr=(g,i)=>g.rounds[i]||{pay:{},out:null};
+const ensure=(g,i)=>g.rounds[i]||(g.rounds[i]={pay:{},out:null});
+function rDate(g,i){const d=pd(g.start);if(g.freq==='monthly'){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()+i*(g.freq==='weekly'?7:14));return ds(d)}
+const cur=g=>{for(let i=0;i<g.order.length;i++)if(!rr(g,i).out)return i;return -1};
+const outCount=g=>g.order.filter((_,i)=>rr(g,i).out).length;
+function status(g,i,mid){if(rr(g,i).pay[mid])return 'paid';return today()>rDate(g,i)?'late':'due'}
+function totals(g,i){const p=rr(g,i).pay;let n=0,f=0;for(const k in p){if(mem(g,k)){n++;f+=+p[k].f||0}}return{n,f,sum:n*g.amount+f,exp:g.members.length*g.amount}}
+function streak(g,mid){const c=cur(g),end=c<0?g.order.length-1:c;let s=0;for(let i=end;i>=0;i--){const p=rr(g,i).pay[mid];if(!p){if(i===c)continue;break}if(+p.f)break;s++}return s}
+const phoneNo=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===9)d='237'+d;return d.length>=8?d:''};
+const wa=(num,txt)=>'https://wa.me/'+(num||'')+'?text='+encodeURIComponent(txt);
+const clean=g=>JSON.parse(JSON.stringify(g));
+
+/* storage */
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.groups))return v}catch(e){}return null}
+function persist(g){saveLocal();if(cloud&&g)cloud.put(g)}
+function drop(id){saveLocal();if(cloud)cloud.del(id)}
+
+/* sample */
+function sample(){const names=['Ngozi Tanyi','Brenda Ayuk','Kevin Fon','Mireille Ndongo','Arnaud Mbappe','Sandrine Ewane','Junior Nkeng','Prisca Abena'];
+ const members=names.map(n=>({id:uid(),name:n,phone:''}));const d=new Date();d.setMonth(d.getMonth()-3);d.setDate(d.getDate()+4);
+ const g={id:uid(),name:'Mile 4 Squad',amount:10000,freq:'monthly',start:ds(d),fine:1000,members,order:members.map(m=>m.id),rounds:{},cycle:1,sample:true};
+ const meth=['momo','om','cash','momo'];
+ for(let i=0;i<3;i++){const r=ensure(g,i);members.forEach((m,j)=>{r.pay[m.id]={m:meth[(i+j)%4],d:rDate(g,i),f:(i===1&&j===4)?1000:0}});r.out=rDate(g,i)}
+ const r=ensure(g,3);[0,1,3,5].forEach((j,k)=>r.pay[members[j].id]={m:meth[k],d:today(),f:0});return g}
+
+/* ui helpers */
+function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2400)}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDelay=Math.random()*.6+'s';e.style.borderRadius=i%3?'2px':'50%';document.body.append(e);setTimeout(()=>e.remove(),2600)}}
+function modal(html){$('modal').innerHTML=html?`<div class="ov" data-a="close-ov"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`:'';const f=$('modal').querySelector('input,button.pri,button');f&&f.focus()}
+function confirmDo(msg,label,fn){modal(`<p style="margin:0;font-weight:600">${esc(msg)}</p><div class="acts"><button class="pri" data-a="ask-yes">${esc(label)}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`);confirmDo.fn=fn}
+
+/* render */
+const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'round';
+function render(){
+ document.documentElement.lang=S.lang;$('tag').textContent=t('tag');$('lang').textContent=S.lang==='en'?'Français':'English';
+ document.querySelectorAll('#tabs a').forEach(a=>{a.textContent=t(a.dataset.v);a.classList.toggle('on',a.dataset.v===view())});
+ const g=G();
+ $('grp').innerHTML=S.groups.map(x=>`<option value="${esc(x.id)}"${g&&x.id===g.id?' selected':''}>${esc(x.name)}</option>`).join('')+`<option value="__new">${esc(t('newG'))}</option>`;
+ if(!g){$('view').innerHTML=`<div class="card" style="text-align:center;padding:40px 18px"><h2 style="font-size:28px">${esc(t('empty'))}</h2><p class="mut" style="font-size:16px">${esc(t('emptyHint'))}</p><button class="pri" data-a="new">${esc(t('newG'))}</button></div>`;return}
+ const v=view();
+ const top=(g.sample?`<div class="note">${esc(t('sample'))}</div>`:'');
+ $('view').innerHTML=top+({round:vRound,members:vMembers,schedule:vSchedule,setup:vSetup}[v])(g)+`<p class="mut" style="margin-top:24px">${esc(cloud?t('synced'):t('local'))}</p>`;
+}
+function wheel(g,hi){
+ const n=g.order.length,c=cur(g),R=150,cx=200,cy=200;
+ const nodes=g.order.map((id,i)=>{const m=mem(g,id);if(!m)return'';const a=(-90+i*360/n)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+  const got=!!rr(g,i).out,isC=i===(hi??c),r=isC?30:22;
+  return `<g>${isC?`<circle class="ring" cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffc233" stroke-width="4"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${got?'var(--leaf)':isC?'#ffc233':'var(--card)'}" stroke="${got?'var(--leaf)':isC?'#ffc233':'var(--red)'}" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${isC?16:13}" font-weight="700" fill="${got?'#fff':isC?'#1d1512':'var(--ink)'}">${esc(ini(m.name))}</text><text x="${x}" y="${y-r-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${i+1}</text></g>`}).join('');
+ const ben=c>=0?mem(g,g.order[hi??c]):null;
+ return `<svg viewBox="0 0 400 400" role="img" aria-label="Rotation wheel"><circle cx="200" cy="200" r="${R}" fill="none" stroke="var(--line)" stroke-width="10" stroke-dasharray="4 10" stroke-linecap="round"/>
+ <text x="200" y="168" text-anchor="middle" font-size="14" fill="var(--mut)">${esc(t('pot'))}</text>
+ <text x="200" y="206" text-anchor="middle" font-size="30" font-weight="800" font-family="Unbounded,sans-serif" fill="var(--ink)">${esc(new Intl.NumberFormat(loc()).format(g.amount*g.members.length))}</text>
+ <text x="200" y="230" text-anchor="middle" font-size="14" fill="var(--mut)">FCFA</text>
+ <text x="200" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">${ben?esc(t('goesTo')+' '+ben.name.split(' ')[0]):''}</text>${nodes}</svg>`}
+function vRound(g){
+ const c=cur(g),n=g.order.length;
+ if(!n)return `<div class="card"><h2>${esc(g.name)}</h2><p class="mut">${esc(t('emptyHint'))}</p><a class="btn pri" href="#members">${esc(t('add'))}</a></div>`;
+ if(c<0)return `<div class="grid"><div class="card wheel">${wheel(g)}</div><div class="card"><h2 style="font-size:26px">${esc(t('cycleDone'))}</h2><p class="mut">${esc(t('cycle'))} ${g.cycle||1}</p><button class="pri hand" data-a="cycle">${esc(t('newCycle'))}</button></div></div>`;
+ const ben=mem(g,g.order[c]),tt=totals(g,c),pct=Math.min(100,Math.round(tt.n/Math.max(1,g.members.length)*100));
+ const rows=g.members.map(m=>{const st=status(g,c,m.id),p=rr(g,c).pay[m.id],num=phoneNo(m.phone),s=streak(g,m.id);
+  const chip=st==='paid'?`<span class="chip c-paid">${esc(t('paid'))} · ${esc(t(p.m))}${+p.f?' + '+esc(t('fineLbl')):''}</span>`:`<span class="chip c-${st}">${esc(t(st))}</span>`;
+  const acts=st==='paid'?`<button class="ghost" data-a="unpay" data-id="${esc(m.id)}">${esc(t('undo'))}</button>`:
+   `<button class="sun" data-a="pay" data-id="${esc(m.id)}">${esc(t('markPaid'))}</button>`+(num?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(wa(num,t('remindMsg')(m.name.split(' ')[0],fmt(g.amount),g.name,c+1,nice(rDate(g,c)),ben.name)))}">${esc(t('remind'))}</a>`:'');
+  return `<div class="row"><div class="av" style="background:${COLORS[g.members.indexOf(m)%COLORS.length]};color:#1d1512">${esc(ini(m.name))}</div><div class="who"><b>${esc(m.name)}${m.id===ben.id?' ★':''}</b><span class="mut">${s>1?esc(s+t('streak')):(num?'':esc(t('noPhone')))}</span></div>${chip}<div class="acts">${acts}</div></div>`}).join('');
+ const all=tt.n>=g.members.length;
+ return `<div class="grid"><div class="card wheel">${wheel(g)}</div>
+ <div class="card"><div class="mut">${esc(t('round'))} ${c+1} ${esc(t('of'))} ${n} · ${esc(nice(rDate(g,c)))}</div>
+ <div class="big">${esc(fmt(tt.sum))}</div><div class="bar"><i style="width:${pct}%"></i></div>
+ <div class="mut">${tt.n}/${g.members.length} ${esc(t('paid').toLowerCase())} · ${esc(fmt(Math.max(0,tt.exp-tt.n*g.amount)))} ${esc(t('owed'))}${tt.f?' · '+esc(t('fines'))+' '+esc(fmt(tt.f)):''}</div>
+ ${all?`<div class="note" style="margin:12px 0 0">${esc(t('allPaid'))}</div>`:''}
+ <div style="margin-top:10px">${rows}</div>
+ <button class="pri hand" data-a="out">${esc(t('handOver'))} ${esc(ben.name)}</button>
+ <a class="btn ghost hand" target="_blank" rel="noopener" href="${esc(wa('',summary(g,c)))}">${esc(t('share'))}</a></div></div>`}
+function summary(g,c){const ben=mem(g,g.order[c]),tt=totals(g,c);
+ return [t('sumHead')(g.name,c+1,g.order.length,nice(rDate(g,c))),`${t('pot')}: ${fmt(tt.exp)} → ${ben.name}`,'',...g.members.map(m=>{const p=rr(g,c).pay[m.id];return (p?'✅ ':'⏳ ')+m.name+(p?` (${t(p.m)})`:'')}),'',`${t('collected')}: ${fmt(tt.sum)} / ${fmt(tt.exp)}`].join('\n')}
+function vMembers(g){
+ const locked=outCount(g),c=cur(g);
+ const list=g.order.map((id,i)=>{const m=mem(g,id);if(!m)return'';const got=!!rr(g,i).out;
+  return `<div class="row"><div class="av" style="background:${COLORS[g.members.indexOf(m)%COLORS.length]};color:#1d1512">${i+1}</div><div class="who"><b>${esc(m.name)}</b><span class="mut">${esc(m.phone||t('noPhone'))}${got?' · '+esc(t('got'))+' '+esc(nice(rr(g,i).out)):''}${i===c?' · '+esc(t('now')):''}</span></div>
+  <div class="acts"><button class="ghost" data-a="up" data-i="${i}" ${i<=locked?'disabled':''} aria-label="${esc(t('up'))}">↑</button><button class="ghost" data-a="down" data-i="${i}" ${i<locked||i>=g.order.length-1?'disabled':''} aria-label="${esc(t('down'))}">↓</button><button class="ghost" data-a="editm" data-id="${esc(m.id)}">${esc(t('edit'))}</button></div></div>`}).join('');
+ return `<div class="grid"><div class="card wheel" id="wh">${wheel(g)}<div style="text-align:center;margin-top:10px"><button class="sun" data-a="draw" ${locked?'disabled':''}>${esc(t('draw'))}</button><p class="mut">${esc(t('drawHint'))}</p></div></div>
+ <div class="card"><div class="sec"><h2>${g.members.length} ${esc(t('members_n'))}</h2><button class="pri" data-a="addm">${esc(t('add'))}</button></div>${list}</div></div>`}
+function vSchedule(g){const c=cur(g);
+ const rows=g.order.map((id,i)=>{const m=mem(g,id),r=rr(g,i),tt=totals(g,i);
+  const st=r.out?`<span class="chip c-paid">${esc(t('done'))} ${esc(nice(r.out))}</span>`:i===c?`<span class="chip c-due">${esc(t('now'))}</span>`:`<span class="mut">${esc(t('upcoming'))}</span>`;
+  return `<tr class="${i===c?'now':''}"><td>${i+1}</td><td>${esc(nice(rDate(g,i)))}</td><td><b>${esc(m?m.name:'?')}</b></td><td>${tt.n}/${g.members.length} · ${esc(fmt(tt.sum))}</td><td>${st}</td></tr>`}).join('');
+ const perF=t('perF')[g.freq];
+ return `<div class="card"><div class="sec"><h2>${esc(g.name)}</h2><span class="mut">${esc(fmt(g.amount))} / ${esc(perF)} · ${esc(t('cycle'))} ${g.cycle||1}</span></div>
+ <table class="stack"><thead><tr><th>#</th><th>${esc(t('date'))}</th><th>${esc(t('receives'))}</th><th>${esc(t('collected'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function vSetup(g){
+ return `<div class="grid"><form class="card" id="gform" style="display:grid;gap:12px"><h2>${esc(t('setup'))}</h2>${groupFields(g)}<div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button><button class="ghost" type="button" data-a="delg">${esc(t('delGroup'))}</button></div></form>
+ <div class="card" style="display:grid;gap:12px"><h2>${esc(t('backup'))}</h2><p class="mut" style="margin:0">${esc(t('backupHint'))}</p><textarea id="bk" rows="4" readonly>${esc(JSON.stringify({njangi:1,groups:S.groups}))}</textarea><button data-a="copy">${esc(t('copy'))}</button>
+ <label>${esc(t('restore'))}<textarea id="rs" rows="3"></textarea></label><button class="ghost" data-a="import">${esc(t('import'))}</button></div></div>`}
+function groupFields(g,P='f'){g=g||{name:'',amount:10000,freq:'monthly',start:today(),fine:500};
+ return `<label>${esc(t('name'))}<input id="${P}_name" required maxlength="40" value="${esc(g.name)}"></label>
+ <div class="two"><label>${esc(t('amount'))}<input id="${P}_amount" type="number" inputmode="numeric" min="100" step="100" required value="${esc(g.amount)}"></label>
+ <label>${esc(t('freq'))}<select id="${P}_freq">${['weekly','biweekly','monthly'].map(f=>`<option value="${f}"${g.freq===f?' selected':''}>${esc(t(f))}</option>`).join('')}</select></label>
+ <label>${esc(t('start'))}<input id="${P}_start" type="date" required value="${esc(g.start)}"></label>
+ <label>${esc(t('fine'))}<input id="${P}_fine" type="number" inputmode="numeric" min="0" step="100" value="${esc(g.fine)}"></label></div>`}
+const readG=(P='f')=>({name:$(P+'_name').value.trim()||'Njangi',amount:Math.max(0,+$(P+'_amount').value||0),freq:$(P+'_freq').value,start:$(P+'_start').value||today(),fine:Math.max(0,+$(P+'_fine').value||0)});
+function parseMembers(txt){return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[n,...p]=l.split(',');return{id:uid(),name:n.trim().slice(0,40),phone:p.join(',').trim()}}).filter(m=>m.name)}
+
+/* actions */
+const A={
+ new(){modal(`<form id="nform" style="display:grid;gap:12px"><h3>${esc(t('newG').replace('+ ',''))}</h3>${groupFields(null,'n')}<label>${esc(t('quick'))}<textarea id="f_mem" rows="5" placeholder="Brenda Ayuk, 677 12 34 56"></textarea></label><div class="acts"><button class="pri" type="submit">${esc(t('create'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ pay(id){const m=mem(G(),id);modal(`<h3>${esc(m.name)}</h3><p class="mut" style="margin:0">${esc(t('pick'))}</p><div class="acts">${['momo','om','cash'].map(k=>`<button class="${k==='momo'?'sun':k==='om'?'pri':''}" data-a="paywith" data-id="${esc(id)}" data-m="${k}">${esc(t(k))}</button>`).join('')}</div><button class="ghost" data-a="close">${esc(t('cancel'))}</button>`)},
+ paywith(id,el){const g=G(),c=cur(g),late=today()>rDate(g,c);ensure(g,c).pay[id]={m:el.dataset.m,d:today(),f:late?g.fine:0};modal('');persist(g);render();if(totals(g,c).n>=g.members.length){toast(t('allPaid'));confetti()}},
+ unpay(id){const g=G(),c=cur(g);delete ensure(g,c).pay[id];persist(g);render()},
+ out(){const g=G(),c=cur(g),go=()=>{ensure(g,c).out=today();modal('');persist(g);render();confetti();toast(t('handed')+' '+mem(g,g.order[c]).name)};
+  if(totals(g,c).n<g.members.length)confirmDo(t('notAll'),t('handBtn'),go);else go()},
+ cycle(){const g=G();g.start=rDate(g,g.order.length);g.rounds={};g.cycle=(g.cycle||1)+1;persist(g);render()},
+ draw(){const g=G(),o=g.order;let k=0;const tick=setInterval(()=>{for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}const w=$('wh');if(w)w.querySelector('svg').outerHTML=wheel(g);if(++k>=14){clearInterval(tick);persist(g);render();confetti()}},90)},
+ up(_,el){const g=G(),i=+el.dataset.i;[g.order[i-1],g.order[i]]=[g.order[i],g.order[i-1]];persist(g);render()},
+ down(_,el){const g=G(),i=+el.dataset.i;[g.order[i+1],g.order[i]]=[g.order[i],g.order[i+1]];persist(g);render()},
+ addm(){A.editm(null)},
+ editm(id){const m=id?mem(G(),id):{name:'',phone:''};modal(`<form id="mform" data-id="${esc(id||'')}" style="display:grid;gap:12px"><h3>${esc(id?t('edit'):t('add'))}</h3><label>${esc(t('name'))}<input id="m_name" required maxlength="40" value="${esc(m.name)}"></label><label>${esc(t('phone'))}<input id="m_phone" type="tel" inputmode="tel" placeholder="677 12 34 56" value="${esc(m.phone)}"></label><div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${id?`<button class="ghost" type="button" data-a="delm" data-id="${esc(id)}">${esc(t('del'))}</button>`:''}<button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ delm(id){const g=G(),i=g.order.indexOf(id);if(i>=0&&rr(g,i).out){toast(t('got'));return}confirmDo(t('confirmDel'),t('del'),()=>{g.members=g.members.filter(m=>m.id!==id);g.order=g.order.filter(x=>x!==id);for(const k in g.rounds)delete g.rounds[k].pay[id];modal('');persist(g);render()})},
+ delg(){const g=G();confirmDo(t('confirmDel'),t('del'),()=>{S.groups=S.groups.filter(x=>x.id!==g.id);S.active=S.groups[0]?.id||null;modal('');drop(g.id);render()})},
+ copy(_,el){const v=$('bk').value;$('bk').select();(navigator.clipboard?.writeText(v)||Promise.reject()).then(()=>toast(t('copied'))).catch(()=>{try{document.execCommand('copy');toast(t('copied'))}catch(e){}})},
+ import(){try{const d=JSON.parse($('rs').value);if(!d||!Array.isArray(d.groups))throw 0;d.groups.forEach(g=>{if(!g.id||!Array.isArray(g.members)||!Array.isArray(g.order))throw 0;g.rounds=g.rounds||{};S.groups=S.groups.filter(x=>x.id!==g.id);S.groups.push(g);persist(g)});S.active=d.groups[0]?.id||S.active;saveLocal();toast(t('imported'));render()}catch(e){toast(t('bad'))}},
+ close(){modal('')},
+ 'close-ov'(_,el,ev){if(ev.target===el)modal('')},
+ 'ask-yes'(){const f=confirmDo.fn;confirmDo.fn=null;f&&f()}
+};
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=A[el.dataset.a];if(!a)return;if(el.dataset.a!=='close-ov')ev.preventDefault();a(el.dataset.id,el,ev)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('modal').innerHTML)modal('')});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
+ if(f.id==='nform'){const g={id:uid(),...readG('n'),members:parseMembers($('f_mem').value),rounds:{},cycle:1};g.order=g.members.map(m=>m.id);S.groups.push(g);S.active=g.id;modal('');persist(g);location.hash='members';render()}
+ if(f.id==='gform'){const g=G();Object.assign(g,readG());persist(g);toast(t('save')+' ✓');render()}
+ if(f.id==='mform'){const g=G(),id=f.dataset.id,name=$('m_name').value.trim().slice(0,40),phone=$('m_phone').value.trim();if(!name)return;
+  if(id){Object.assign(mem(g,id),{name,phone})}else{const m={id:uid(),name,phone};g.members.push(m);g.order.push(m.id)}modal('');persist(g);render()}});
+$('grp').addEventListener('change',e=>{if(e.target.value==='__new'){render();A.new()}else{S.active=e.target.value;saveLocal();render()}});
+$('lang').addEventListener('click',()=>{S.lang=S.lang==='en'?'fr':'en';saveLocal();render()});
+addEventListener('hashchange',render);
+
+/* boot */
+const saved=loadLocal();
+if(saved)S=Object.assign(S,saved);else{S.lang=(navigator.language||'').startsWith('fr')?'fr':'en';const s=sample();S.groups=[s];S.active=s.id}
+render();
+
+/* Claude account sync (only inside Claude; the standalone app keeps data on the device) */
+(async()=>{try{
+ if(!window.claude?.use)return;
+ const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;
+ const me=await user.id();if(!me)return;const base='data/users/'+me;
+ const snap=await db.collection(base).get();
+ const docs=snap.docs.map(d=>d.data()).filter(g=>g&&g.id&&Array.isArray(g.members)).map(clean);
+ cloud={put:g=>db.doc(base+'/'+g.id).set(clean(g)).catch(()=>{}),del:id=>db.doc(base+'/'+id).delete().catch(()=>{})};
+ if(docs.length){S.groups=docs;if(!docs.some(g=>g.id===S.active))S.active=docs[0].id;saveLocal()}
+ else if(!snap.metadata?.fromCache&&saved){S.groups.filter(g=>!g.sample).forEach(g=>cloud.put(g))}
+ render();
+}catch(e){}})();
+
+/* offline install for the standalone version */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

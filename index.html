@@ -4,26 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Njangi</title>
-<meta name="claude:search" content="A njangi tracker for the group's book-keeper. Add members, draw lots for the rotation order, tick off each round's contributions paid in cash, MTN MoMo or Orange Money, and hand over the pot. The rotation is drawn as a bright wheel, with WhatsApp reminders and round summaries, in English or French. Also called a tontine, savings circle or ROSCA.">
+<meta name="description" content="Run your njangi together: members sign in, every contribution and payout is confirmed by two people, the draw is fair and the history can't be edited.">
 <meta name="theme-color" content="#b3261e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--card:light-dark(#ffffff,#211915);--line:light-dark(#ecdfd7,#3b2e28);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6d5f58,#b9a89e);--red:light-dark(#b3261e,#9e2019);--sun:#ffc233;--leaf:light-dark(#0b7a53,#3ccf94);--late:light-dark(#c2410c,#ff8a4c);--soft:light-dark(#fff4d6,#2d2315)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--card:light-dark(#fff,#211915);--line:light-dark(#ecdfd7,#3b2e28);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6d5f58,#b9a89e);--red:light-dark(#b3261e,#9e2019);--sun:#ffc233;--leaf:light-dark(#0b7a53,#3ccf94);--late:light-dark(#c2410c,#ff8a4c);--soft:light-dark(#fff4d6,#2d2315);--okbg:light-dark(#d9f5e8,#123826);--latebg:light-dark(#ffe4d6,#3b1c10)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Unbounded,Outfit,sans-serif;line-height:1.1;margin:0}
+h2{font-size:20px}h3{font-size:17px}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
-button,.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+button,.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
 button:disabled{opacity:.45;cursor:not-allowed}
 .pri{background:var(--red);border-color:var(--red);color:#fff}.sun{background:var(--sun);border-color:var(--sun);color:#1d1512}.ghost{border-color:var(--line)}
+.sm{min-height:38px;padding:0 12px;font-size:15px}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--red)}
 label{display:grid;gap:4px;font-weight:600;font-size:14px}
+label.chk{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.stack{display:grid;gap:14px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.mut{color:var(--mut);font-size:14px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.note.warn{background:var(--latebg)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:#1d1512}
+.who{flex:1 1 150px}.who b{display:block}
+.chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block}
+.ok{background:var(--okbg);color:var(--leaf)}.due{background:var(--soft);color:light-dark(#7a5400,#ffc233)}.bad{background:var(--latebg);color:var(--late)}.neu{background:var(--line);color:var(--ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.big{font-family:Unbounded,sans-serif;font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.05}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.sec h2{margin-right:auto}
+.wheel svg{width:100%;height:auto;display:block;max-width:440px;margin:0 auto}
+.code{font-family:Unbounded,sans-serif;font-size:28px;font-weight:800;letter-spacing:3px}
+@keyframes pulse{0%{r:30;opacity:.8}100%{r:44;opacity:0}}.ring{animation:pulse 1.6s ease-out infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,255 +55,516 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 
 <style>
 header{background:var(--red);color:#fff;padding:14px 0 0}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
-.logo h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
-.logo small{display:block;opacity:.85;font-size:14px}
-header select{width:auto;max-width:220px;background:#fff;color:#1d1512;border-color:#fff}
-header .lang{background:transparent;border-color:#fff;color:#fff}
-nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;color:#fff;text-decoration:none}
+.logo h1{font-size:26px;font-weight:800}.logo small{display:block;opacity:.85;font-size:14px}
+header .hb{background:transparent;border-color:#fff;color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.85}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+.badge{background:var(--sun);color:#1d1512;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
 </style>
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="logo"><img src="icon.svg" alt="" width="40" height="40"><div><h1>Njangi</h1><small id="tag">Your njangi, sorted.</small></div></div>
-      <select id="grp" aria-label="Choose njangi"></select>
-      <button class="lang" id="lang" type="button">Français</button>
+      <a class="logo" href="#home"><img src="icon.svg" alt="" width="40" height="40"><div><h1>Njangi</h1><small id="tag">Your njangi, together.</small></div></a>
+      <button class="hb" id="lang" type="button">Français</button>
+      <button class="hb" id="out" type="button" hidden>Sign out</button>
     </div>
-    <nav id="tabs">
-      <a href="#round" data-v="round">Round</a>
-      <a href="#members" data-v="members">Members</a>
-      <a href="#schedule" data-v="schedule">Schedule</a>
-      <a href="#setup" data-v="setup">Setup</a>
-    </nav>
+    <nav id="tabs"></nav>
   </div>
 </header>
 
 <style>
 main{padding:20px 0 60px}
-.note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
-.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
-.wheel svg{width:100%;height:auto;display:block;max-width:460px;margin:0 auto}
-.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}
-.bar i{display:block;height:100%;background:var(--leaf);border-radius:9px;transition:width .5s}
-.big{font-family:Unbounded,sans-serif;font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.05}
-.mut{color:var(--mut);font-size:14px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:var(--soft);color:var(--ink)}
-.who{flex:1 1 140px}.who b{display:block}
-.chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
-.c-paid{background:light-dark(#d9f5e8,#123826);color:var(--leaf)}.c-due{background:var(--soft);color:light-dark(#7a5400,#ffc233)}.c-late{background:light-dark(#ffe4d6,#3b1c10);color:var(--late)}
-.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button,.acts .btn{min-height:40px;padding:0 12px;font-size:15px}
-.hand{width:100%;margin-top:14px;min-height:52px;font-size:17px}
-.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sec h2{font-size:20px;margin-right:auto}
-@keyframes pulse{0%{r:30;opacity:.8}100%{r:44;opacity:0}}
-.ring{animation:pulse 1.6s ease-out infinite}
-</style>
-<main class="wrap" id="view" aria-live="polite"></main>
-
-<style>
 .ov{position:fixed;inset:0;background:rgba(20,10,6,.55);display:grid;place-items:center;padding:16px;z-index:9}
-.modal{background:var(--card);border-radius:20px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
-.modal h3{font-size:20px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.modal{background:var(--card);border-radius:20px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:10;max-width:90vw}
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:11;pointer-events:none;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line)}th{font-size:13px;color:var(--mut)}
+.led{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.led time{color:var(--mut);font-size:13px;white-space:nowrap}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
 tr.now td{background:var(--soft)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.chk-list li{margin:6px 0}.chk-list{padding-left:20px;margin:6px 0}
 </style>
+<main class="wrap" id="view" aria-live="polite"><p class="mut">Loading…</p></main>
 <div id="modal"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 {
-const T={
-en:{tag:'Your njangi, sorted.',round:'Round',members:'Members',schedule:'Schedule',setup:'Setup',of:'of',goesTo:'goes to',collected:'collected',paid:'Paid',due:'Due',late:'Late',remind:'Remind',noPhone:'Add a number to remind',markPaid:'Mark paid',undo:'Undo',cash:'Cash',momo:'MTN MoMo',om:'Orange Money',handOver:'Hand over pot to',share:'Share round on WhatsApp',draw:'Draw lots',drawHint:'Shuffle the rotation order. Only possible before the first pot is handed over.',add:'Add member',name:'Name',phone:'WhatsApp number',amount:'Contribution (FCFA)',freq:'How often',weekly:'Weekly',biweekly:'Every 2 weeks',monthly:'Monthly',start:'First round date',fine:'Late fine (FCFA)',create:'Create njangi',cancel:'Cancel',save:'Save',del:'Delete',delGroup:'Delete this njangi',backup:'Backup',backupHint:'Copy this and keep it safe, for example by sending it to yourself on WhatsApp.',copy:'Copy backup',copied:'Copied',restore:'Restore from a backup',import:'Import',sample:'This is a sample njangi to play with. Make your own with "New njangi" and delete this one in Setup.',newG:'+ New njangi',cycleDone:'Cycle complete. Everyone has had their turn.',newCycle:'Start next cycle',receives:'Receives',status:'Status',date:'Date',now:'This round',upcoming:'Upcoming',done:'Handed over',streak:'× on time',quick:'Members, one per line: Name, number',notAll:'Not everyone has paid yet. Hand over the pot anyway?',confirmDel:'Delete this? It cannot be undone.',up:'Up',down:'Down',edit:'Edit',empty:'Start your first njangi',emptyHint:'Add your members, draw lots for the order and track every round from one phone.',owed:'still owed',fineLbl:'fine',synced:'Saved to your Claude account',local:'Saved on this device',bad:'That backup could not be read.',imported:'Backup imported',got:'Received',pick:'How did they pay?',perF:{weekly:'week',biweekly:'2 weeks',monthly:'month'},members_n:'members',handed:'Pot handed over to',allPaid:'Everyone has paid. Hand over the pot!',pot:'Pot',fines:'Fines',cycle:'Cycle',handBtn:'Hand over',
- remindMsg:(n,a,g,r,d,b)=>`Hi ${n}, friendly reminder: your ${a} for *${g}* (round ${r}, ${d}) is still pending. This round's pot goes to ${b}. Thank you!`,
- sumHead:(g,r,t,d)=>`*${g}* — round ${r}/${t} (${d})`},
-fr:{tag:'Ta njangi, bien tenue.',round:'Tour',members:'Membres',schedule:'Calendrier',setup:'Réglages',of:'sur',goesTo:'va à',collected:'collecté',paid:'Payé',due:'À payer',late:'En retard',remind:'Rappeler',noPhone:'Ajoute un numéro pour rappeler',markPaid:'Marquer payé',undo:'Annuler',cash:'Espèces',momo:'MTN MoMo',om:'Orange Money',handOver:'Remettre la cagnotte à',share:'Partager le tour sur WhatsApp',draw:'Tirer au sort',drawHint:"Mélange l'ordre de passage. Possible seulement avant la première remise.",add:'Ajouter un membre',name:'Nom',phone:'Numéro WhatsApp',amount:'Cotisation (FCFA)',freq:'Fréquence',weekly:'Chaque semaine',biweekly:'Toutes les 2 semaines',monthly:'Chaque mois',start:'Date du premier tour',fine:'Amende de retard (FCFA)',create:'Créer la njangi',cancel:'Annuler',save:'Enregistrer',del:'Supprimer',delGroup:'Supprimer cette njangi',backup:'Sauvegarde',backupHint:"Copie ce texte et garde-le en lieu sûr, par exemple en te l'envoyant sur WhatsApp.",copy:'Copier la sauvegarde',copied:'Copié',restore:'Restaurer une sauvegarde',import:'Importer',sample:'Ceci est une njangi exemple pour essayer. Crée la tienne avec « Nouvelle njangi » et supprime celle-ci dans Réglages.',newG:'+ Nouvelle njangi',cycleDone:'Cycle terminé. Tout le monde a bouffé.',newCycle:'Lancer le cycle suivant',receives:'Bénéficiaire',status:'Statut',date:'Date',now:'Ce tour',upcoming:'À venir',done:'Remise faite',streak:'× à l’heure',quick:'Membres, un par ligne : Nom, numéro',notAll:"Tout le monde n'a pas encore payé. Remettre la cagnotte quand même ?",confirmDel:'Supprimer ? Impossible de revenir en arrière.',up:'Monter',down:'Descendre',edit:'Modifier',empty:'Lance ta première njangi',emptyHint:"Ajoute tes membres, tire l'ordre au sort et suis chaque tour depuis un seul téléphone.",owed:'restant',fineLbl:'amende',synced:'Enregistré sur ton compte Claude',local:'Enregistré sur cet appareil',bad:'Impossible de lire cette sauvegarde.',imported:'Sauvegarde importée',got:'A reçu',pick:'Comment a-t-il payé ?',perF:{weekly:'semaine',biweekly:'2 semaines',monthly:'mois'},members_n:'membres',handed:'Cagnotte remise à',allPaid:'Tout le monde a payé. Remets la cagnotte !',pot:'Cagnotte',fines:'Amendes',cycle:'Cycle',handBtn:'Remettre',
- remindMsg:(n,a,g,r,d,b)=>`Salut ${n}, petit rappel : ta cotisation de ${a} pour *${g}* (tour ${r}, ${d}) est encore en attente. La cagnotte de ce tour va à ${b}. Merci !`,
- sumHead:(g,r,t,d)=>`*${g}* — tour ${r}/${t} (${d})`}
-};
-const KEY='njangi.v1';
-const VIEWS=['round','members','schedule','setup'];
+/* ───────────── text (EN / FR) ───────────── */
+const T={en:{
+tag:'Your njangi, together.',out:'Sign out',home:'My njangis',round:'Round',members:'Members',ledger:'History',fund:'Fund & loans',setup:'Setup',
+signin:'Sign in',signinHint:'We send you a 6-digit code. No password to remember.',email:'Email',phone:'Phone number',sendCode:'Send code',code:'Code from the message',verify:'Sign in',useEmail:'Use email',usePhone:'Use phone',codeSent:'Code sent. Check your messages (and spam). You can also tap the link in the email.',
+profile:'About you',profileHint:'Your name is what your group sees. Your WhatsApp number lets officers invite you and remind you.',name:'Full name',wa:'WhatsApp number',shareRel:'Let groups I am in see my payment track record',save:'Save',
+create:'New njangi',join:'Join with a code',joinCode:'Invite code',joinBtn:'Join',noGroups:'You are not in a njangi yet. Start one, or join with the code your group shared.',
+gname:'Njangi name',kind:'Type',rotation:'Rotation (fixed order)',bidding:'Bidding (highest bid takes the pot)',amount:'Contribution (FCFA)',freq:'How often',weekly:'Weekly',biweekly:'Every 2 weeks',monthly:'Monthly',start:'First round date',lateFine:'Late fine (FCFA)',absFine:'Absence fine (FCFA)',deposit:'Deposit to join (FCFA, 0 for none)',reqG:'Each member needs a guarantor',loans:'Group fund lends to members',loanRate:'Loan interest per loan (%)',rules:'Group rules everyone accepts',rulesPh:'e.g. Contributions due by 6 pm on the round date. A member who misses two rounds is replaced, and their guarantor covers what is owed.',createBtn:'Create',cancel:'Cancel',
+forming:'Getting ready',active:'Running',done:'Cycle complete',cycle:'Cycle',of:'of',pot:'Pot',goesTo:'goes to',biddingOpen:'Bidding open',
+invite:'Invite people',inviteHint:'Share this code or link in your group chat. People sign in, ask to join, and you approve them.',shareInvite:'Share invite on WhatsApp',copyLink:'Copy link',copied:'Copied',addByPhone:'Add someone by number',addByPhoneHint:'They are approved automatically when they sign in with this number.',
+pending:'Waiting for approval',invited:'Invited, not signed in yet',approve:'Approve',remove:'Remove',leave:'Leave this njangi',
+checklist:'Before the draw',ckMembers:'At least 2 approved members, nobody waiting',ckRules:'Everyone accepted the current rules',ckGuar:'Every member has a guarantor who accepted',ckDep:'Every deposit received',
+drawRandom:'Draw lots now',drawAgreed:'Use an agreed order',drawHint:'The server shuffles the order once, at random, and records it. Nobody, not even the president, can redraw.',drawConfirm:'Draw the order now? This happens once and cannot be redone.',agreedHint:'Put members in the order the group agreed. Everyone will see that the order was agreed, not drawn.',drawn:'Order drawn at random on',agreed:'Order agreed by the group on',
+rulesBanner:'The group rules changed. Read and accept them to take part.',acceptRules:'I accept these rules',
+pickG:'Choose a guarantor: a member who covers you if you default.',choose:'Choose',gReq:'asked you to be their guarantor.',accept:'Accept',decline:'Decline',
+paid:'Paid',due:'Due',late:'Late',waitOfficer:'Waiting for an officer to confirm',waitMember:'Waiting for them to confirm',waitYou:'Confirm this payment',disputed:'Disputed',
+iPaid:'I paid',record:'Record payment',confirm:'Confirm',dispute:'Dispute',void:'Cancel entry',remind:'Remind',
+method:'How',momo:'MTN MoMo',om:'Orange Money',cash:'Cash',bank:'Bank',other:'Other',ref:'Transaction ID (from the MoMo/OM message)',proof:'Screenshot (optional)',note:'Note (optional)',send:'Send',
+reason:'Reason',reasonDispute:'What is wrong with this entry?',reasonVoid:'Why cancel this entry?',
+payout:'Pot handover',recordPayout:'Record handover to',approvePayout:'Approve handover',iReceived:'I received the pot',unpaidReason:'Not everyone has paid. Explain why the pot is handed over anyway (the group will see this).',
+recordedBy:'Recorded by',approvedBy:'Approved by',received:'Received',waitApprove:'Waiting for a second person to approve',waitReceive:'Waiting for the beneficiary to confirm',payoutDone:'Handed over',
+share:'Share round on WhatsApp',publicLink:'Read-only link for members',publicHint:'Anyone with this link can see the round status without signing in. No phone numbers are shown.',resetLink:'Make a new link (old one stops working)',
+bids:'Bids',yourBid:'Your bid (FCFA you give up from the pot)',placeBid:'Place bid',closeBid:'Close bidding',noBids:'No bids yet. If nobody bids, the next person in the drawn order takes the pot.',
+newCycle:'Start next cycle',newCycleHint:'Everyone has had their turn. Start a new cycle: people can join or leave, then draw again.',
+role:'Role',president:'President',treasurer:'Treasurer',member:'Member',makeTreasurer:'Make treasurer',makeMember:'Make member',makePresident:'Hand over presidency',guarantor:'Guarantor',depositPaid:'Deposit received',depositMark:'Mark deposit received',rulesOk:'Accepted rules',rulesNo:'Has not accepted rules',
+track:'Track record',payments:'payments',onTime:'on time',missed:'missed',cyclesDone:'pots received',loansRepaid:'loans repaid',hidden:'Not shared',
+fundBal:'Group fund',fundHint:'Fines, bids and loan interest collect here.',meetings:'Meetings',newMeeting:'Record a meeting',present:'Who came?',notes:'Notes',absent:'Absent',
+loanList:'Loans',askLoan:'Ask for a loan',principal:'Amount (FCFA)',dueBy:'Repay by',purpose:'What for',requested:'Requested',approved:'Approved',rejected:'Rejected',disbursed:'Given out',repaid:'Repaid',decideYes:'Approve',decideNo:'Reject',disburse:'Mark as given out',gotLoan:'I received it',repay:'Record repayment',owes:'Owes',
+ledgerHint:'Every action is recorded here with who did it and when. Nothing can be edited or deleted, only corrected by a new entry.',copyLedger:'Copy history',
+settings:'Settings',lockedHint:'Amount, frequency, type and start date are locked once the order is drawn.',deleteGroup:'Delete njangi',confirmDel:'Delete this njangi? This cannot be undone.',
+needsYou:'Needs you',readOnly:'Read-only view',updated:'Last activity',signInToAct:'Members sign in to confirm payments',
+fineLbl:'fine',paidOf:'paid',owed:'still owed',yes:'Yes',
+err:{not_signed_in:'Please sign in again.',no_profile:'Save your name first.',not_officer:'Only the president or treasurer can do that.',not_president:'Only the president can do that.',not_member:'You are not an active member of this njangi.',bad_code:'That invite code does not exist.',not_forming:'This njangi has already started. New members can join at the next cycle.',bad_phone:'Check the phone number.',phone_exists:'Someone with this number is already in the group.',president_stays:'The president cannot leave or step down. Hand over the presidency first.',bad_role:'That role change is not possible.',rules_not_accepted:'Not everyone has accepted the current rules.',need_two:'You need at least 2 approved members.',pending_members:'Approve or remove everyone who is waiting first.',guarantors_missing:'Some members have no accepted guarantor yet.',deposits_missing:'Some deposits have not been received.',already_drawn:'The order has already been drawn.',bad_order:'The order must include every member once.',round_closed:'This round is closed.',already_recorded:'A payment is already recorded for this member. Confirm or cancel it.',cannot_confirm:'You cannot confirm this. Someone else has to (never the person who entered it).',not_pending:'This entry is no longer waiting.',reason_needed:'Please give a reason.',unpaid_reason_needed:'Not everyone has paid. Give a reason to hand over anyway.',no_beneficiary:'Close bidding first.',earlier_round_open:'Finish the earlier round first.',not_recorded:'The handover has not been recorded yet.',second_person:'A different person must approve: not the one who recorded it, and not the beneficiary.',not_beneficiary:'Only the beneficiary can confirm receiving the pot.',not_approved:'The handover has not been approved yet.',cycle_not_done:'The cycle is not finished.',not_bidding:'This is not a bidding njangi.',bidding_closed:'Bidding is closed.',already_won:'You already took a pot this cycle.',bad_bid:'Bids go from 0 up to half the pot.',loans_off:'Loans are switched off for this njangi.',bad_date:'Choose a date in the future.',bad_guarantor:'Choose another active member.',not_guarantor:'You are not their guarantor.',fund_too_low:'The group fund is too small for this loan.',not_disbursed:'This loan has not been given out yet.',locked_after_draw:'That setting is locked once the order is drawn.',cannot_delete_started:'A njangi that has started cannot be deleted.',bad_status:'Not possible.'}
+},
+fr:{
+tag:'Ta njangi, ensemble.',out:'Se déconnecter',home:'Mes njangis',round:'Tour',members:'Membres',ledger:'Historique',fund:'Caisse & prêts',setup:'Réglages',
+signin:'Connexion',signinHint:'On t’envoie un code à 6 chiffres. Aucun mot de passe à retenir.',email:'E-mail',phone:'Numéro de téléphone',sendCode:'Envoyer le code',code:'Code reçu',verify:'Se connecter',useEmail:'Utiliser l’e-mail',usePhone:'Utiliser le téléphone',codeSent:'Code envoyé. Regarde tes messages (et les spams). Tu peux aussi toucher le lien dans l’e-mail.',
+profile:'À propos de toi',profileHint:'Ton groupe voit ton nom. Ton numéro WhatsApp permet aux responsables de t’inviter et de te rappeler.',name:'Nom complet',wa:'Numéro WhatsApp',shareRel:'Montrer mon historique de paiements aux groupes dont je suis membre',save:'Enregistrer',
+create:'Nouvelle njangi',join:'Rejoindre avec un code',joinCode:'Code d’invitation',joinBtn:'Rejoindre',noGroups:'Tu n’es dans aucune njangi. Crée-en une, ou rejoins-en une avec le code partagé par ton groupe.',
+gname:'Nom de la njangi',kind:'Type',rotation:'Tour fixe',bidding:'Aux enchères (la plus forte offre prend la cagnotte)',amount:'Cotisation (FCFA)',freq:'Fréquence',weekly:'Chaque semaine',biweekly:'Toutes les 2 semaines',monthly:'Chaque mois',start:'Date du premier tour',lateFine:'Amende de retard (FCFA)',absFine:'Amende d’absence (FCFA)',deposit:'Caution d’entrée (FCFA, 0 si aucune)',reqG:'Chaque membre doit avoir un garant',loans:'La caisse prête aux membres',loanRate:'Intérêt par prêt (%)',rules:'Règlement accepté par tous',rulesPh:'ex. Cotisation avant 18 h le jour du tour. Un membre qui rate deux tours est remplacé et son garant paie ce qui est dû.',createBtn:'Créer',cancel:'Annuler',
+forming:'En préparation',active:'En cours',done:'Cycle terminé',cycle:'Cycle',of:'sur',pot:'Cagnotte',goesTo:'va à',biddingOpen:'Enchères ouvertes',
+invite:'Inviter',inviteHint:'Partage ce code ou ce lien dans le groupe. Les gens se connectent, demandent à rejoindre, et tu les acceptes.',shareInvite:'Partager l’invitation sur WhatsApp',copyLink:'Copier le lien',copied:'Copié',addByPhone:'Ajouter quelqu’un par son numéro',addByPhoneHint:'Il est accepté automatiquement quand il se connecte avec ce numéro.',
+pending:'En attente d’acceptation',invited:'Invité, pas encore connecté',approve:'Accepter',remove:'Retirer',leave:'Quitter cette njangi',
+checklist:'Avant le tirage',ckMembers:'Au moins 2 membres acceptés, personne en attente',ckRules:'Tout le monde a accepté le règlement actuel',ckGuar:'Chaque membre a un garant qui a accepté',ckDep:'Toutes les cautions reçues',
+drawRandom:'Tirer au sort maintenant',drawAgreed:'Utiliser un ordre convenu',drawHint:'Le serveur mélange l’ordre une seule fois, au hasard, et l’enregistre. Personne, pas même le président, ne peut refaire le tirage.',drawConfirm:'Tirer l’ordre maintenant ? Cela se fait une seule fois.',agreedHint:'Place les membres dans l’ordre convenu. Tout le monde verra que l’ordre a été convenu, pas tiré.',drawn:'Ordre tiré au sort le',agreed:'Ordre convenu par le groupe le',
+rulesBanner:'Le règlement a changé. Lis-le et accepte-le pour participer.',acceptRules:'J’accepte ce règlement',
+pickG:'Choisis un garant : un membre qui paie pour toi si tu fais défaut.',choose:'Choisir',gReq:'te demande d’être son garant.',accept:'Accepter',decline:'Refuser',
+paid:'Payé',due:'À payer',late:'En retard',waitOfficer:'En attente de confirmation par un responsable',waitMember:'En attente de sa confirmation',waitYou:'Confirme ce paiement',disputed:'Contesté',
+iPaid:'J’ai payé',record:'Enregistrer un paiement',confirm:'Confirmer',dispute:'Contester',void:'Annuler l’entrée',remind:'Rappeler',
+method:'Moyen',momo:'MTN MoMo',om:'Orange Money',cash:'Espèces',bank:'Banque',other:'Autre',ref:'ID de transaction (dans le SMS MoMo/OM)',proof:'Capture d’écran (facultatif)',note:'Note (facultatif)',send:'Envoyer',
+reason:'Raison',reasonDispute:'Qu’est-ce qui ne va pas ?',reasonVoid:'Pourquoi annuler cette entrée ?',
+payout:'Remise de la cagnotte',recordPayout:'Enregistrer la remise à',approvePayout:'Approuver la remise',iReceived:'J’ai reçu la cagnotte',unpaidReason:'Tout le monde n’a pas payé. Explique pourquoi la cagnotte est remise quand même (le groupe le verra).',
+recordedBy:'Enregistré par',approvedBy:'Approuvé par',received:'Reçu',waitApprove:'En attente d’approbation par une deuxième personne',waitReceive:'En attente de confirmation du bénéficiaire',payoutDone:'Remise faite',
+share:'Partager le tour sur WhatsApp',publicLink:'Lien en lecture seule pour les membres',publicHint:'Toute personne avec ce lien voit l’état du tour sans se connecter. Aucun numéro n’est affiché.',resetLink:'Créer un nouveau lien (l’ancien ne marchera plus)',
+bids:'Enchères',yourBid:'Ton offre (FCFA que tu laisses de la cagnotte)',placeBid:'Faire une offre',closeBid:'Clôturer les enchères',noBids:'Pas encore d’offre. Sans offre, le suivant dans l’ordre tiré prend la cagnotte.',
+newCycle:'Lancer le cycle suivant',newCycleHint:'Tout le monde a bouffé. Lance un nouveau cycle : on peut entrer ou sortir, puis on refait le tirage.',
+role:'Rôle',president:'Président',treasurer:'Trésorier',member:'Membre',makeTreasurer:'Nommer trésorier',makeMember:'Remettre membre',makePresident:'Passer la présidence',guarantor:'Garant',depositPaid:'Caution reçue',depositMark:'Marquer la caution reçue',rulesOk:'Règlement accepté',rulesNo:'Règlement pas encore accepté',
+track:'Historique',payments:'paiements',onTime:'à l’heure',missed:'manqués',cyclesDone:'cagnottes reçues',loansRepaid:'prêts remboursés',hidden:'Non partagé',
+fundBal:'Caisse du groupe',fundHint:'Les amendes, les enchères et les intérêts y sont versés.',meetings:'Réunions',newMeeting:'Enregistrer une réunion',present:'Qui était là ?',notes:'Notes',absent:'Absents',
+loanList:'Prêts',askLoan:'Demander un prêt',principal:'Montant (FCFA)',dueBy:'Rembourser avant le',purpose:'Pour quoi',requested:'Demandé',approved:'Approuvé',rejected:'Refusé',disbursed:'Versé',repaid:'Remboursé',decideYes:'Approuver',decideNo:'Refuser',disburse:'Marquer comme versé',gotLoan:'Je l’ai reçu',repay:'Enregistrer un remboursement',owes:'Doit',
+ledgerHint:'Chaque action est enregistrée ici avec son auteur et l’heure. Rien ne peut être modifié ni supprimé, seulement corrigé par une nouvelle entrée.',copyLedger:'Copier l’historique',
+settings:'Paramètres',lockedHint:'Montant, fréquence, type et date de début sont bloqués après le tirage.',deleteGroup:'Supprimer la njangi',confirmDel:'Supprimer cette njangi ? Impossible de revenir en arrière.',
+needsYou:'À faire',readOnly:'Lecture seule',updated:'Dernière activité',signInToAct:'Les membres se connectent pour confirmer les paiements',
+fineLbl:'amende',paidOf:'payé',owed:'restant',yes:'Oui',
+err:{not_signed_in:'Reconnecte-toi.',no_profile:'Enregistre d’abord ton nom.',not_officer:'Seul le président ou le trésorier peut faire ça.',not_president:'Seul le président peut faire ça.',not_member:'Tu n’es pas membre actif de cette njangi.',bad_code:'Ce code d’invitation n’existe pas.',not_forming:'Cette njangi a déjà commencé. On peut entrer au prochain cycle.',bad_phone:'Vérifie le numéro.',phone_exists:'Ce numéro est déjà dans le groupe.',president_stays:'Le président ne peut pas partir ni démissionner. Passe d’abord la présidence.',bad_role:'Changement de rôle impossible.',rules_not_accepted:'Tout le monde n’a pas accepté le règlement actuel.',need_two:'Il faut au moins 2 membres acceptés.',pending_members:'Accepte ou retire d’abord les personnes en attente.',guarantors_missing:'Certains membres n’ont pas encore de garant.',deposits_missing:'Certaines cautions ne sont pas reçues.',already_drawn:'L’ordre a déjà été tiré.',bad_order:'L’ordre doit contenir chaque membre une fois.',round_closed:'Ce tour est fermé.',already_recorded:'Un paiement est déjà enregistré pour ce membre. Confirme-le ou annule-le.',cannot_confirm:'Tu ne peux pas confirmer ceci. Une autre personne doit le faire (jamais celle qui l’a saisi).',not_pending:'Cette entrée n’est plus en attente.',reason_needed:'Donne une raison.',unpaid_reason_needed:'Tout le monde n’a pas payé. Donne une raison pour remettre quand même.',no_beneficiary:'Clôture d’abord les enchères.',earlier_round_open:'Termine d’abord le tour précédent.',not_recorded:'La remise n’est pas encore enregistrée.',second_person:'Une autre personne doit approuver : ni celle qui a enregistré, ni le bénéficiaire.',not_beneficiary:'Seul le bénéficiaire confirme la réception.',not_approved:'La remise n’est pas encore approuvée.',cycle_not_done:'Le cycle n’est pas terminé.',not_bidding:'Ce n’est pas une njangi aux enchères.',bidding_closed:'Les enchères sont closes.',already_won:'Tu as déjà pris une cagnotte ce cycle.',bad_bid:'Les offres vont de 0 à la moitié de la cagnotte.',loans_off:'Les prêts sont désactivés.',bad_date:'Choisis une date future.',bad_guarantor:'Choisis un autre membre actif.',not_guarantor:'Tu n’es pas son garant.',fund_too_low:'La caisse est trop petite pour ce prêt.',not_disbursed:'Ce prêt n’a pas encore été versé.',locked_after_draw:'Ce paramètre est bloqué après le tirage.',cannot_delete_started:'Une njangi commencée ne peut pas être supprimée.',bad_status:'Impossible.'}
+}};
+/* ledger sentences: {a}=who did it, other fields from the entry */
+const LED={en:{group_created:'{a} created the njangi',member_invited:'{a} invited {name}',invite_claimed:'{name} signed in and took their invited seat',join_requested:'{name} asked to join',member_approved:'{a} approved {name}',member_removed:'{a} removed {name}',role_changed:'{a} made {name} {role}',rules_accepted:'{a} accepted rules v{version}',rules_changed:'{a} changed the rules',group_updated:'{a} changed settings',share_link_reset:'{a} reset the read-only link',guarantor_requested:'{a} asked {guarantor_name} to be guarantor',guarantor_accepted:'{a} agreed to guarantee {name}',guarantor_declined:'{a} declined to guarantee {name}',deposit_received:'{a} marked {name}’s deposit received',deposit_unmarked:'{a} unmarked {name}’s deposit',draw_random:'{a} drew the order at random: {order}',draw_agreed:'{a} set the agreed order: {order}',payment_claimed:'{a} says they paid round {round} ({method}{ref})',payment_recorded:'{a} recorded {name}’s payment for round {round} ({method}{ref})',payment_confirmed:'{a} confirmed {name}’s payment',payment_disputed:'{a} disputed {name}’s payment: “{reason}”',payment_voided:'{a} cancelled {name}’s payment entry: “{reason}”',payment_provider_confirmed:'Payment provider confirmed {name}’s payment ({reference})',payout_recorded:'{a} recorded the round {round} pot ({amount}) for {to}{why}',payout_approved:'{a} approved the round {round} handover to {to}',payout_received:'{name} confirmed receiving the round {round} pot ({amount})',cycle_completed:'Cycle {cycle} complete',cycle_started:'{a} started cycle {cycle}',bid_placed:'{name} bid {amount} for round {round}',bidding_closed:'{a} closed bidding for round {round}: {winner} wins with {bid}',meeting_recorded:'{a} recorded a meeting on {date}',loan_requested:'{name} asked for a loan of {principal}',loan_approved:'{a} approved {name}’s loan of {principal}',loan_rejected:'{a} rejected {name}’s loan of {principal}',loan_disbursed:'{a} gave out {name}’s loan of {principal}',loan_received:'{name} confirmed receiving their loan',loan_repayment_recorded:'{a} recorded a repayment of {amount} by {name}',loan_repayment_confirmed:'{a} confirmed {name}’s repayment',loan_repaid:'{name} repaid their loan in full',group_deleted:'{a} deleted the njangi'},
+fr:{group_created:'{a} a créé la njangi',member_invited:'{a} a invité {name}',invite_claimed:'{name} s’est connecté et a pris sa place',join_requested:'{name} a demandé à rejoindre',member_approved:'{a} a accepté {name}',member_removed:'{a} a retiré {name}',role_changed:'{a} a nommé {name} {role}',rules_accepted:'{a} a accepté le règlement v{version}',rules_changed:'{a} a modifié le règlement',group_updated:'{a} a modifié les paramètres',share_link_reset:'{a} a renouvelé le lien en lecture seule',guarantor_requested:'{a} a demandé à {guarantor_name} d’être garant',guarantor_accepted:'{a} accepte de garantir {name}',guarantor_declined:'{a} refuse de garantir {name}',deposit_received:'{a} a marqué la caution de {name} reçue',deposit_unmarked:'{a} a retiré la caution de {name}',draw_random:'{a} a tiré l’ordre au sort : {order}',draw_agreed:'{a} a fixé l’ordre convenu : {order}',payment_claimed:'{a} dit avoir payé le tour {round} ({method}{ref})',payment_recorded:'{a} a enregistré le paiement de {name} pour le tour {round} ({method}{ref})',payment_confirmed:'{a} a confirmé le paiement de {name}',payment_disputed:'{a} conteste le paiement de {name} : « {reason} »',payment_voided:'{a} a annulé l’entrée de {name} : « {reason} »',payment_provider_confirmed:'Le prestataire a confirmé le paiement de {name} ({reference})',payout_recorded:'{a} a enregistré la cagnotte du tour {round} ({amount}) pour {to}{why}',payout_approved:'{a} a approuvé la remise du tour {round} à {to}',payout_received:'{name} confirme avoir reçu la cagnotte du tour {round} ({amount})',cycle_completed:'Cycle {cycle} terminé',cycle_started:'{a} a lancé le cycle {cycle}',bid_placed:'{name} offre {amount} pour le tour {round}',bidding_closed:'{a} a clôturé les enchères du tour {round} : {winner} gagne avec {bid}',meeting_recorded:'{a} a enregistré une réunion le {date}',loan_requested:'{name} demande un prêt de {principal}',loan_approved:'{a} a approuvé le prêt de {principal} de {name}',loan_rejected:'{a} a refusé le prêt de {principal} de {name}',loan_disbursed:'{a} a versé le prêt de {principal} à {name}',loan_received:'{name} confirme avoir reçu son prêt',loan_repayment_recorded:'{a} a enregistré un remboursement de {amount} de {name}',loan_repayment_confirmed:'{a} a confirmé le remboursement de {name}',loan_repaid:'{name} a tout remboursé',group_deleted:'{a} a supprimé la njangi'}};
+
+/* ───────────── basics ───────────── */
+const C=window.NJ_CONFIG||{};
+const sb=window.supabase.createClient(C.url,C.key);
 const COLORS=['#ffc233','#ff7a59','#3ccf94','#59a8ff','#c77dff','#ff5c8a','#9ad94f','#ffa133'];
-let S={lang:'en',active:null,groups:[]};
-let cloud=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Math.random().toString(36).slice(2,10);
-const t=k=>T[S.lang][k]??T.en[k]??k;
-const loc=()=>S.lang==='fr'?'fr-FR':'en-GB';
-const fmt=n=>new Intl.NumberFormat(loc()).format(n||0)+' FCFA';
-const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+let lang=(()=>{try{return localStorage.getItem('nj.lang')}catch(e){}})()||((navigator.language||'').startsWith('fr')?'fr':'en');
+const t=k=>T[lang][k]??T.en[k]??k;
+const loc=()=>lang==='fr'?'fr-FR':'en-GB';
+const num=n=>new Intl.NumberFormat(loc()).format(n||0);
+const fmt=n=>num(n)+' FCFA';
+const pd=s=>{const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today=()=>ds(new Date());
-const nice=s=>pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});
-const ini=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'?';
-const G=()=>S.groups.find(g=>g.id===S.active)||S.groups[0]||null;
-const mem=(g,id)=>g.members.find(m=>m.id===id);
-const rr=(g,i)=>g.rounds[i]||{pay:{},out:null};
-const ensure=(g,i)=>g.rounds[i]||(g.rounds[i]={pay:{},out:null});
-function rDate(g,i){const d=pd(g.start);if(g.freq==='monthly'){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()+i*(g.freq==='weekly'?7:14));return ds(d)}
-const cur=g=>{for(let i=0;i<g.order.length;i++)if(!rr(g,i).out)return i;return -1};
-const outCount=g=>g.order.filter((_,i)=>rr(g,i).out).length;
-function status(g,i,mid){if(rr(g,i).pay[mid])return 'paid';return today()>rDate(g,i)?'late':'due'}
-function totals(g,i){const p=rr(g,i).pay;let n=0,f=0;for(const k in p){if(mem(g,k)){n++;f+=+p[k].f||0}}return{n,f,sum:n*g.amount+f,exp:g.members.length*g.amount}}
-function streak(g,mid){const c=cur(g),end=c<0?g.order.length-1:c;let s=0;for(let i=end;i>=0;i--){const p=rr(g,i).pay[mid];if(!p){if(i===c)continue;break}if(+p.f)break;s++}return s}
+const nice=s=>s?pd(s).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):'';
+const when=s=>s?new Date(s).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase();
+const first=n=>String(n||'').split(' ')[0];
 const phoneNo=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===9)d='237'+d;return d.length>=8?d:''};
-const wa=(num,txt)=>'https://wa.me/'+(num||'')+'?text='+encodeURIComponent(txt);
-const clean=g=>JSON.parse(JSON.stringify(g));
+const wa=(n,txt)=>'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(txt);
+const base=()=>location.origin+location.pathname;
+const errText=e=>{const m=(e&&(e.message||e.error_description))||String(e);return T[lang].err[m]||T.en.err[m]||m};
 
-/* storage */
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function loadLocal(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.groups))return v}catch(e){}return null}
-function persist(g){saveLocal();if(cloud&&g)cloud.put(g)}
-function drop(id){saveLocal();if(cloud)cloud.del(id)}
+let S={session:null,profile:null,groups:[],g:null,gid:null,tab:'round',authMode:'email',sentTo:null,inbox:{}};
+let chan=null,reloadTimer=null;
 
-/* sample */
-function sample(){const names=['Ngozi Tanyi','Brenda Ayuk','Kevin Fon','Mireille Ndongo','Arnaud Mbappe','Sandrine Ewane','Junior Nkeng','Prisca Abena'];
- const members=names.map(n=>({id:uid(),name:n,phone:''}));const d=new Date();d.setMonth(d.getMonth()-3);d.setDate(d.getDate()+4);
- const g={id:uid(),name:'Mile 4 Squad',amount:10000,freq:'monthly',start:ds(d),fine:1000,members,order:members.map(m=>m.id),rounds:{},cycle:1,sample:true};
- const meth=['momo','om','cash','momo'];
- for(let i=0;i<3;i++){const r=ensure(g,i);members.forEach((m,j)=>{r.pay[m.id]={m:meth[(i+j)%4],d:rDate(g,i),f:(i===1&&j===4)?1000:0}});r.out=rDate(g,i)}
- const r=ensure(g,3);[0,1,3,5].forEach((j,k)=>r.pay[members[j].id]={m:meth[k],d:today(),f:0});return g}
+function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2800)}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%8];e.style.animationDelay=Math.random()*.6+'s';document.body.append(e);setTimeout(()=>e.remove(),2600)}}
+function modal(html){$('modal').innerHTML=html?`<div class="ov" data-a="ovclose"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`:'';const f=$('modal').querySelector('input:not([type=checkbox]),textarea,select,button.pri');f&&f.focus()}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast(t('copied'))}catch(e){toast(text)}}
 
-/* ui helpers */
-function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2400)}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=COLORS[i%COLORS.length];e.style.animationDelay=Math.random()*.6+'s';e.style.borderRadius=i%3?'2px':'50%';document.body.append(e);setTimeout(()=>e.remove(),2600)}}
-function modal(html){$('modal').innerHTML=html?`<div class="ov" data-a="close-ov"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`:'';const f=$('modal').querySelector('input,button.pri,button');f&&f.focus()}
-function confirmDo(msg,label,fn){modal(`<p style="margin:0;font-weight:600">${esc(msg)}</p><div class="acts"><button class="pri" data-a="ask-yes">${esc(label)}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`);confirmDo.fn=fn}
+/* ───────────── routing ───────────── */
+function route(){const h=location.hash.slice(1);const p=h.split('/');
+  if(p[0]==='view')return{name:'view',token:p[1]};
+  if(p[0]==='join')return{name:'join',code:p[1]};
+  if(p[0]==='g')return{name:'group',id:p[1],tab:p[2]||'round'};
+  return{name:'home'}}
+addEventListener('hashchange',go);
 
-/* render */
-const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'round';
-function render(){
- document.documentElement.lang=S.lang;$('tag').textContent=t('tag');$('lang').textContent=S.lang==='en'?'Français':'English';
- document.querySelectorAll('#tabs a').forEach(a=>{a.textContent=t(a.dataset.v);a.classList.toggle('on',a.dataset.v===view())});
- const g=G();
- $('grp').innerHTML=S.groups.map(x=>`<option value="${esc(x.id)}"${g&&x.id===g.id?' selected':''}>${esc(x.name)}</option>`).join('')+`<option value="__new">${esc(t('newG'))}</option>`;
- if(!g){$('view').innerHTML=`<div class="card" style="text-align:center;padding:40px 18px"><h2 style="font-size:28px">${esc(t('empty'))}</h2><p class="mut" style="font-size:16px">${esc(t('emptyHint'))}</p><button class="pri" data-a="new">${esc(t('newG'))}</button></div>`;return}
- const v=view();
- const top=(g.sample?`<div class="note">${esc(t('sample'))}</div>`:'');
- $('view').innerHTML=top+({round:vRound,members:vMembers,schedule:vSchedule,setup:vSetup}[v])(g)+`<p class="mut" style="margin-top:24px">${esc(cloud?t('synced'):t('local'))}</p>`;
-}
-function wheel(g,hi){
- const n=g.order.length,c=cur(g),R=150,cx=200,cy=200;
- const nodes=g.order.map((id,i)=>{const m=mem(g,id);if(!m)return'';const a=(-90+i*360/n)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
-  const got=!!rr(g,i).out,isC=i===(hi??c),r=isC?30:22;
-  return `<g>${isC?`<circle class="ring" cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffc233" stroke-width="4"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${got?'var(--leaf)':isC?'#ffc233':'var(--card)'}" stroke="${got?'var(--leaf)':isC?'#ffc233':'var(--red)'}" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${isC?16:13}" font-weight="700" fill="${got?'#fff':isC?'#1d1512':'var(--ink)'}">${esc(ini(m.name))}</text><text x="${x}" y="${y-r-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${i+1}</text></g>`}).join('');
- const ben=c>=0?mem(g,g.order[hi??c]):null;
- return `<svg viewBox="0 0 400 400" role="img" aria-label="Rotation wheel"><circle cx="200" cy="200" r="${R}" fill="none" stroke="var(--line)" stroke-width="10" stroke-dasharray="4 10" stroke-linecap="round"/>
- <text x="200" y="168" text-anchor="middle" font-size="14" fill="var(--mut)">${esc(t('pot'))}</text>
- <text x="200" y="206" text-anchor="middle" font-size="30" font-weight="800" font-family="Unbounded,sans-serif" fill="var(--ink)">${esc(new Intl.NumberFormat(loc()).format(g.amount*g.members.length))}</text>
- <text x="200" y="230" text-anchor="middle" font-size="14" fill="var(--mut)">FCFA</text>
- <text x="200" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">${ben?esc(t('goesTo')+' '+ben.name.split(' ')[0]):''}</text>${nodes}</svg>`}
-function vRound(g){
- const c=cur(g),n=g.order.length;
- if(!n)return `<div class="card"><h2>${esc(g.name)}</h2><p class="mut">${esc(t('emptyHint'))}</p><a class="btn pri" href="#members">${esc(t('add'))}</a></div>`;
- if(c<0)return `<div class="grid"><div class="card wheel">${wheel(g)}</div><div class="card"><h2 style="font-size:26px">${esc(t('cycleDone'))}</h2><p class="mut">${esc(t('cycle'))} ${g.cycle||1}</p><button class="pri hand" data-a="cycle">${esc(t('newCycle'))}</button></div></div>`;
- const ben=mem(g,g.order[c]),tt=totals(g,c),pct=Math.min(100,Math.round(tt.n/Math.max(1,g.members.length)*100));
- const rows=g.members.map(m=>{const st=status(g,c,m.id),p=rr(g,c).pay[m.id],num=phoneNo(m.phone),s=streak(g,m.id);
-  const chip=st==='paid'?`<span class="chip c-paid">${esc(t('paid'))} · ${esc(t(p.m))}${+p.f?' + '+esc(t('fineLbl')):''}</span>`:`<span class="chip c-${st}">${esc(t(st))}</span>`;
-  const acts=st==='paid'?`<button class="ghost" data-a="unpay" data-id="${esc(m.id)}">${esc(t('undo'))}</button>`:
-   `<button class="sun" data-a="pay" data-id="${esc(m.id)}">${esc(t('markPaid'))}</button>`+(num?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(wa(num,t('remindMsg')(m.name.split(' ')[0],fmt(g.amount),g.name,c+1,nice(rDate(g,c)),ben.name)))}">${esc(t('remind'))}</a>`:'');
-  return `<div class="row"><div class="av" style="background:${COLORS[g.members.indexOf(m)%COLORS.length]};color:#1d1512">${esc(ini(m.name))}</div><div class="who"><b>${esc(m.name)}${m.id===ben.id?' ★':''}</b><span class="mut">${s>1?esc(s+t('streak')):(num?'':esc(t('noPhone')))}</span></div>${chip}<div class="acts">${acts}</div></div>`}).join('');
- const all=tt.n>=g.members.length;
- return `<div class="grid"><div class="card wheel">${wheel(g)}</div>
- <div class="card"><div class="mut">${esc(t('round'))} ${c+1} ${esc(t('of'))} ${n} · ${esc(nice(rDate(g,c)))}</div>
- <div class="big">${esc(fmt(tt.sum))}</div><div class="bar"><i style="width:${pct}%"></i></div>
- <div class="mut">${tt.n}/${g.members.length} ${esc(t('paid').toLowerCase())} · ${esc(fmt(Math.max(0,tt.exp-tt.n*g.amount)))} ${esc(t('owed'))}${tt.f?' · '+esc(t('fines'))+' '+esc(fmt(tt.f)):''}</div>
- ${all?`<div class="note" style="margin:12px 0 0">${esc(t('allPaid'))}</div>`:''}
- <div style="margin-top:10px">${rows}</div>
- <button class="pri hand" data-a="out">${esc(t('handOver'))} ${esc(ben.name)}</button>
- <a class="btn ghost hand" target="_blank" rel="noopener" href="${esc(wa('',summary(g,c)))}">${esc(t('share'))}</a></div></div>`}
-function summary(g,c){const ben=mem(g,g.order[c]),tt=totals(g,c);
- return [t('sumHead')(g.name,c+1,g.order.length,nice(rDate(g,c))),`${t('pot')}: ${fmt(tt.exp)} → ${ben.name}`,'',...g.members.map(m=>{const p=rr(g,c).pay[m.id];return (p?'✅ ':'⏳ ')+m.name+(p?` (${t(p.m)})`:'')}),'',`${t('collected')}: ${fmt(tt.sum)} / ${fmt(tt.exp)}`].join('\n')}
-function vMembers(g){
- const locked=outCount(g),c=cur(g);
- const list=g.order.map((id,i)=>{const m=mem(g,id);if(!m)return'';const got=!!rr(g,i).out;
-  return `<div class="row"><div class="av" style="background:${COLORS[g.members.indexOf(m)%COLORS.length]};color:#1d1512">${i+1}</div><div class="who"><b>${esc(m.name)}</b><span class="mut">${esc(m.phone||t('noPhone'))}${got?' · '+esc(t('got'))+' '+esc(nice(rr(g,i).out)):''}${i===c?' · '+esc(t('now')):''}</span></div>
-  <div class="acts"><button class="ghost" data-a="up" data-i="${i}" ${i<=locked?'disabled':''} aria-label="${esc(t('up'))}">↑</button><button class="ghost" data-a="down" data-i="${i}" ${i<locked||i>=g.order.length-1?'disabled':''} aria-label="${esc(t('down'))}">↓</button><button class="ghost" data-a="editm" data-id="${esc(m.id)}">${esc(t('edit'))}</button></div></div>`}).join('');
- return `<div class="grid"><div class="card wheel" id="wh">${wheel(g)}<div style="text-align:center;margin-top:10px"><button class="sun" data-a="draw" ${locked?'disabled':''}>${esc(t('draw'))}</button><p class="mut">${esc(t('drawHint'))}</p></div></div>
- <div class="card"><div class="sec"><h2>${g.members.length} ${esc(t('members_n'))}</h2><button class="pri" data-a="addm">${esc(t('add'))}</button></div>${list}</div></div>`}
-function vSchedule(g){const c=cur(g);
- const rows=g.order.map((id,i)=>{const m=mem(g,id),r=rr(g,i),tt=totals(g,i);
-  const st=r.out?`<span class="chip c-paid">${esc(t('done'))} ${esc(nice(r.out))}</span>`:i===c?`<span class="chip c-due">${esc(t('now'))}</span>`:`<span class="mut">${esc(t('upcoming'))}</span>`;
-  return `<tr class="${i===c?'now':''}"><td>${i+1}</td><td>${esc(nice(rDate(g,i)))}</td><td><b>${esc(m?m.name:'?')}</b></td><td>${tt.n}/${g.members.length} · ${esc(fmt(tt.sum))}</td><td>${st}</td></tr>`}).join('');
- const perF=t('perF')[g.freq];
- return `<div class="card"><div class="sec"><h2>${esc(g.name)}</h2><span class="mut">${esc(fmt(g.amount))} / ${esc(perF)} · ${esc(t('cycle'))} ${g.cycle||1}</span></div>
- <table class="stack"><thead><tr><th>#</th><th>${esc(t('date'))}</th><th>${esc(t('receives'))}</th><th>${esc(t('collected'))}</th><th>${esc(t('status'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-function vSetup(g){
- return `<div class="grid"><form class="card" id="gform" style="display:grid;gap:12px"><h2>${esc(t('setup'))}</h2>${groupFields(g)}<div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button><button class="ghost" type="button" data-a="delg">${esc(t('delGroup'))}</button></div></form>
- <div class="card" style="display:grid;gap:12px"><h2>${esc(t('backup'))}</h2><p class="mut" style="margin:0">${esc(t('backupHint'))}</p><textarea id="bk" rows="4" readonly>${esc(JSON.stringify({njangi:1,groups:S.groups}))}</textarea><button data-a="copy">${esc(t('copy'))}</button>
- <label>${esc(t('restore'))}<textarea id="rs" rows="3"></textarea></label><button class="ghost" data-a="import">${esc(t('import'))}</button></div></div>`}
-function groupFields(g,P='f'){g=g||{name:'',amount:10000,freq:'monthly',start:today(),fine:500};
- return `<label>${esc(t('name'))}<input id="${P}_name" required maxlength="40" value="${esc(g.name)}"></label>
- <div class="two"><label>${esc(t('amount'))}<input id="${P}_amount" type="number" inputmode="numeric" min="100" step="100" required value="${esc(g.amount)}"></label>
- <label>${esc(t('freq'))}<select id="${P}_freq">${['weekly','biweekly','monthly'].map(f=>`<option value="${f}"${g.freq===f?' selected':''}>${esc(t(f))}</option>`).join('')}</select></label>
- <label>${esc(t('start'))}<input id="${P}_start" type="date" required value="${esc(g.start)}"></label>
- <label>${esc(t('fine'))}<input id="${P}_fine" type="number" inputmode="numeric" min="0" step="100" value="${esc(g.fine)}"></label></div>`}
-const readG=(P='f')=>({name:$(P+'_name').value.trim()||'Njangi',amount:Math.max(0,+$(P+'_amount').value||0),freq:$(P+'_freq').value,start:$(P+'_start').value||today(),fine:Math.max(0,+$(P+'_fine').value||0)});
-function parseMembers(txt){return txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[n,...p]=l.split(',');return{id:uid(),name:n.trim().slice(0,40),phone:p.join(',').trim()}}).filter(m=>m.name)}
+async function go(){
+  const r=route();
+  $('lang').textContent=lang==='en'?'Français':'English';$('tag').textContent=t('tag');$('out').textContent=t('out');document.documentElement.lang=lang;
+  if(r.name==='view')return publicView(r.token);
+  $('out').hidden=!S.session;
+  if(!S.session){if(r.name==='join')try{sessionStorage.setItem('nj.join',r.code)}catch(e){}return signIn()}
+  if(!S.profile)return profileForm();
+  const pending=(()=>{try{return sessionStorage.getItem('nj.join')}catch(e){}})();
+  if(r.name==='join'||pending){const code=r.name==='join'?r.code:pending;try{sessionStorage.removeItem('nj.join')}catch(e){}
+    const {data,error}=await sb.rpc('nj_join',{p_code:code});if(error){toast(errText(error));location.hash='home';return}location.hash='g/'+data+'/members';return}
+  if(r.name==='group')return openGroup(r.id,r.tab);
+  return home()}
 
-/* actions */
+/* ───────────── auth ───────────── */
+function setTabs(html){$('tabs').innerHTML=html||''}
+function signIn(){
+  setTabs('');
+  const ph=S.authMode==='phone';
+  $('view').innerHTML=`<div class="card stack" style="max-width:460px;margin:20px auto"><h2>${esc(t('signin'))}</h2><p class="mut" style="margin:0">${esc(t('signinHint'))}</p>
+  <form id="f-send" class="stack"><label>${esc(ph?t('phone'):t('email'))}<input id="a-to" ${ph?'type="tel" inputmode="tel" placeholder="677 12 34 56"':'type="email" autocomplete="email"'} required value="${esc(S.sentTo||'')}"></label><button class="pri" type="submit">${esc(t('sendCode'))}</button></form>
+  ${S.sentTo?`<div class="note">${esc(t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>`:''}
+  ${C.phoneAuth?`<button class="ghost" data-a="authmode">${esc(ph?t('useEmail'):t('usePhone'))}</button>`:''}</div>`}
+async function sendCode(){const v=$('a-to').value.trim();let r;
+  if(S.authMode==='phone'){const p='+'+phoneNo(v);r=await sb.auth.signInWithOtp({phone:p});S.sentTo=v;S.sentNorm=p}
+  else{r=await sb.auth.signInWithOtp({email:v,options:{emailRedirectTo:base()+location.hash}});S.sentTo=v;S.sentNorm=v}
+  if(r.error)return toast(r.error.message);signIn()}
+async function verify(){const token=$('a-code').value.trim();
+  const r=S.authMode==='phone'?await sb.auth.verifyOtp({phone:S.sentNorm,token,type:'sms'}):await sb.auth.verifyOtp({email:S.sentNorm,token,type:'email'});
+  if(r.error)return toast(r.error.message)}
+async function loadProfile(){if(!S.session){S.profile=null;return}const {data}=await sb.from('nj_profiles').select('*').eq('id',S.session.user.id).maybeSingle();S.profile=data}
+function profileForm(){setTabs('');const p=S.profile||{};
+  $('view').innerHTML=`<form id="f-prof" class="card stack" style="max-width:460px;margin:20px auto"><h2>${esc(t('profile'))}</h2><p class="mut" style="margin:0">${esc(t('profileHint'))}</p>
+  <label>${esc(t('name'))}<input id="p-name" required maxlength="60" autocomplete="name" value="${esc(p.full_name||'')}"></label>
+  <label>${esc(t('wa'))}<input id="p-phone" type="tel" inputmode="tel" placeholder="677 12 34 56" value="${esc(p.phone||S.session?.user?.phone||'')}"></label>
+  <label class="chk"><input type="checkbox" id="p-share" ${p.share_reliability?'checked':''}>${esc(t('shareRel'))}</label>
+  <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${S.profile?`<a class="btn ghost" href="#home">${esc(t('cancel'))}</a>`:''}</div></form>`}
+
+/* ───────────── home ───────────── */
+async function home(){
+  setTabs(`<a class="on" href="#home">${esc(t('home'))}</a>`);unsub();
+  const uid=S.session.user.id;
+  const [{data:mine},{data:pays},{data:rounds}]=await Promise.all([
+    sb.from('nj_members').select('id,role,status,group_id,nj_groups(*)').eq('user_id',uid).neq('status','removed'),
+    sb.from('nj_payments').select('id,group_id,member_id,member_ack_at,officer_ack_at,created_by,status').in('status',['pending','disputed']),
+    sb.from('nj_rounds').select('id,group_id,status,beneficiary_id,recorded_by').in('status',['recorded','approved'])]);
+  S.groups=(mine||[]).filter(m=>m.nj_groups);
+  const count={};
+  for(const m of S.groups){const g=m.group_id,off=m.role!=='member'&&m.status==='active';let c=0;
+    for(const p of (pays||[]).filter(p=>p.group_id===g)){if(p.member_id===m.id&&!p.member_ack_at)c++;else if(off&&p.member_id!==m.id&&!p.officer_ack_at&&p.created_by!==uid)c++}
+    for(const r of (rounds||[]).filter(r=>r.group_id===g)){if(r.status==='approved'&&r.beneficiary_id===m.id)c++;if(r.status==='recorded'&&off&&r.recorded_by!==uid&&r.beneficiary_id!==m.id)c++}
+    count[g]=c}
+  const cards=S.groups.map(m=>{const g=m.nj_groups;return `<a class="card" href="#g/${esc(g.id)}/round" style="text-decoration:none;color:inherit;display:grid;gap:6px">
+    <div class="sec" style="margin:0"><h2>${esc(g.name)}</h2>${count[g.id]?`<span class="chip bad">${count[g.id]} · ${esc(t('needsYou'))}</span>`:''}</div>
+    <div class="mut">${esc(fmt(g.amount))} · ${esc(t(g.freq))} · ${esc(t(g.kind==='bidding'?'bidding':'rotation').split(' (')[0])}</div>
+    <div><span class="chip ${g.status==='active'?'ok':g.status==='done'?'neu':'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status==='active'?t(m.role):t(m.status))}</span></div></a>`}).join('');
+  $('view').innerHTML=`<div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><a class="btn ghost sm" href="#" data-a="editprof">${esc(S.profile.full_name)}</a></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${cards||`<div class="card"><p style="margin:0">${esc(t('noGroups'))}</p></div>`}</div>
+  <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
+  <form id="f-join" class="acts" style="flex-wrap:nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`}
+
+function groupForm(g,locked){g=g||{name:'',kind:'rotation',amount:10000,freq:'monthly',start_date:today(),late_fine:500,absence_fine:0,deposit:0,require_guarantor:false,loans_enabled:false,loan_rate:5,rules:''};
+  const dis=locked?'disabled':'';
+  return `<label>${esc(t('gname'))}<input id="g-name" required maxlength="60" value="${esc(g.name)}"></label>
+  <label>${esc(t('kind'))}<select id="g-kind" ${dis}><option value="rotation"${g.kind==='rotation'?' selected':''}>${esc(t('rotation'))}</option><option value="bidding"${g.kind==='bidding'?' selected':''}>${esc(t('bidding'))}</option></select></label>
+  <div class="two"><label>${esc(t('amount'))}<input id="g-amount" type="number" inputmode="numeric" min="100" step="100" required value="${esc(g.amount)}" ${dis}></label>
+  <label>${esc(t('freq'))}<select id="g-freq" ${dis}>${['weekly','biweekly','monthly'].map(f=>`<option value="${f}"${g.freq===f?' selected':''}>${esc(t(f))}</option>`).join('')}</select></label>
+  <label>${esc(t('start'))}<input id="g-start" type="date" required value="${esc(g.start_date)}" ${dis}></label>
+  <label>${esc(t('lateFine'))}<input id="g-late" type="number" inputmode="numeric" min="0" step="100" value="${esc(g.late_fine)}"></label>
+  <label>${esc(t('absFine'))}<input id="g-abs" type="number" inputmode="numeric" min="0" step="100" value="${esc(g.absence_fine)}"></label>
+  <label>${esc(t('deposit'))}<input id="g-dep" type="number" inputmode="numeric" min="0" step="100" value="${esc(g.deposit)}" ${dis}></label></div>
+  <label class="chk"><input type="checkbox" id="g-guar" ${g.require_guarantor?'checked':''} ${dis}>${esc(t('reqG'))}</label>
+  <label class="chk"><input type="checkbox" id="g-loans" ${g.loans_enabled?'checked':''}>${esc(t('loans'))}</label>
+  <label>${esc(t('loanRate'))}<input id="g-rate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${esc(g.loan_rate)}"></label>
+  <label>${esc(t('rules'))}<textarea id="g-rules" rows="4" maxlength="4000" placeholder="${esc(t('rulesPh'))}">${esc(g.rules)}</textarea></label>`}
+const readGroup=()=>({name:$('g-name').value.trim(),kind:$('g-kind').value,amount:+$('g-amount').value,freq:$('g-freq').value,start_date:$('g-start').value,late_fine:+$('g-late').value||0,absence_fine:+$('g-abs').value||0,deposit:+$('g-dep').value||0,require_guarantor:$('g-guar').checked,loans_enabled:$('g-loans').checked,loan_rate:+$('g-rate').value||0,rules:$('g-rules').value.trim()});
+
+/* ───────────── group data ───────────── */
+async function loadGroup(id){
+  const q=(p)=>p.then(r=>{if(r.error)throw r.error;return r.data});
+  const [g,members,rounds,payments,bids,ledger,meetings,att,loans,reps,fund]=await Promise.all([
+    q(sb.from('nj_groups').select('*').eq('id',id).single()),
+    q(sb.from('nj_members').select('*').eq('group_id',id).neq('status','removed').order('position',{nullsFirst:false}).order('created_at')),
+    q(sb.from('nj_rounds').select('*').eq('group_id',id).order('cycle').order('idx')),
+    q(sb.from('nj_payments').select('*').eq('group_id',id).neq('status','void')),
+    q(sb.from('nj_bids').select('*,nj_rounds!inner(group_id)').eq('nj_rounds.group_id',id).order('amount',{ascending:false})),
+    q(sb.from('nj_ledger').select('*').eq('group_id',id).order('id',{ascending:false}).limit(400)),
+    q(sb.from('nj_meetings').select('*').eq('group_id',id).order('held_on',{ascending:false})),
+    q(sb.from('nj_attendance').select('*,nj_meetings!inner(group_id)').eq('nj_meetings.group_id',id)),
+    q(sb.from('nj_loans').select('*').eq('group_id',id).order('created_at',{ascending:false})),
+    q(sb.from('nj_loan_repayments').select('*,nj_loans!inner(group_id)').eq('nj_loans.group_id',id).neq('status','void')),
+    sb.rpc('nj_fund',{g:id}).then(r=>r.data||0)]);
+  const uid=S.session.user.id;
+  const me=members.find(m=>m.user_id===uid)||null;
+  const active=members.filter(m=>m.status==='active');
+  const cur=rounds.filter(r=>r.cycle===g.cycle);
+  const curRound=cur.find(r=>r.status!=='received')||null;
+  return {g,members,active,rounds,cur,curRound,payments,bids,ledger,meetings,att,loans,reps,fund,me,uid,
+    officer:!!me&&me.status==='active'&&me.role!=='member',president:!!me&&me.status==='active'&&me.role==='president',
+    officers:active.filter(m=>m.role!=='member')}}
+const M=(id)=>S.g.members.find(m=>m.id===id);
+const byUser=(u)=>S.g.members.find(m=>m.user_id===u);
+const color=(m)=>COLORS[Math.max(0,S.g.members.indexOf(m))%8];
+/* client mirror of nj_can_witness (the server checks again) */
+function canWitness(memberId,starter){const G=S.g,me=G.me;if(!me||me.status!=='active')return false;if(starter&&starter===G.uid)return false;if(me.id===memberId)return false;if(me.role!=='member')return true;const subj=M(memberId);return G.officers.length<2&&subj&&subj.role!=='member'}
+
+async function openGroup(id,tab){
+  S.gid=id;S.tab=['round','members','ledger','fund','setup'].includes(tab)?tab:'round';
+  try{S.g=await loadGroup(id)}catch(e){toast(errText(e));location.hash='home';return}
+  sub(id);renderGroup()}
+async function refresh(){if(!S.gid)return home();try{S.g=await loadGroup(S.gid);renderGroup()}catch(e){toast(errText(e))}}
+function sub(id){if(chan&&chan.__id===id)return;unsub();chan=sb.channel('nj-'+id);chan.__id=id;
+  ['nj_payments','nj_rounds','nj_members','nj_ledger','nj_groups','nj_loans'].forEach(tb=>chan.on('postgres_changes',{event:'*',schema:'public',table:tb,filter:(tb==='nj_groups'?'id=eq.':'group_id=eq.')+id},()=>{clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>{if(!$('modal').innerHTML)refresh()},600)}));
+  chan.subscribe()}
+function unsub(){if(chan){sb.removeChannel(chan);chan=null}}
+
+/* ───────────── group page ───────────── */
+function needsMe(){const G=S.g,me=G.me,out=[];if(!me)return out;
+  if(me.status==='active'&&me.rules_version<G.g.rules_version)out.push('rules');
+  for(const p of G.payments){const r=G.rounds.find(x=>x.id===p.round_id);if(!r||r.cycle!==G.g.cycle||p.status==='settled')continue;
+    if(p.member_id===me.id&&!p.member_ack_at)out.push('pay');else if(!p.officer_ack_at&&canWitness(p.member_id,p.created_by))out.push('pay')}
+  for(const r of G.cur){if(r.status==='approved'&&r.beneficiary_id===me.id)out.push('recv');if(r.status==='recorded'&&r.recorded_by!==G.uid&&r.beneficiary_id!==me.id&&(G.officer||!G.officers.some(o=>o.user_id!==r.recorded_by&&o.id!==r.beneficiary_id)))out.push('appr')}
+  if(G.officer)G.members.filter(m=>m.status==='pending').forEach(()=>out.push('join'));
+  G.members.filter(m=>m.guarantor_id===me.id&&!m.guarantor_ok).forEach(()=>out.push('guar'));
+  return out}
+function renderGroup(){const G=S.g,n=needsMe().length;
+  const tabs=['round','members','ledger',...(G.me&&G.me.status==='active'?['fund']:[]),'setup'];
+  setTabs(`<a href="#home">←</a>`+tabs.map(k=>`<a href="#g/${esc(G.g.id)}/${k}" class="${S.tab===k?'on':''}">${esc(t(k))}${k==='round'&&n?`<span class="badge">${n}</span>`:''}</a>`).join(''));
+  const head=`<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status==='active'?'ok':G.g.status==='done'?'neu':'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
+  $('view').innerHTML=head+banners()+({round:vRound,members:vMembers,ledger:vLedger,fund:vFund,setup:vSetup}[S.tab]||vRound)()}
+function banners(){const G=S.g,me=G.me;if(!me)return '';let h='';
+  if(me.status==='pending')h+=`<div class="note" style="margin-bottom:14px">${esc(t('pending'))}…</div>`;
+  if(me.status==='active'&&me.rules_version<G.g.rules_version)h+=`<div class="note warn stack" style="margin-bottom:14px"><b>${esc(t('rulesBanner'))}</b><div style="white-space:pre-wrap">${esc(G.g.rules||'—')}</div><div><button class="pri" data-a="acceptrules">${esc(t('acceptRules'))}</button></div></div>`;
+  if(me.status==='active'&&G.g.require_guarantor&&!me.guarantor_ok){const opts=G.active.filter(m=>m.id!==me.id).map(m=>`<option value="${esc(m.id)}"${me.guarantor_id===m.id?' selected':''}>${esc(m.display_name)}</option>`).join('');
+    h+=`<div class="note stack" style="margin-bottom:14px"><b>${esc(t('pickG'))}</b>${me.guarantor_id?`<span class="mut">${esc(M(me.guarantor_id)?.display_name)} · ${esc(t('pending'))}</span>`:''}<div class="acts" style="flex-wrap:nowrap"><select id="pick-g" aria-label="${esc(t('guarantor'))}">${opts}</select><button class="sun" data-a="setguar">${esc(t('choose'))}</button></div></div>`}
+  G.members.filter(m=>m.guarantor_id===me.id&&!m.guarantor_ok).forEach(m=>{h+=`<div class="note acts" style="margin-bottom:14px;align-items:center"><span style="flex:1 1 200px"><b>${esc(m.display_name)}</b> ${esc(t('gReq'))}</span><button class="pri sm" data-a="guar" data-id="${esc(m.id)}" data-ok="1">${esc(t('accept'))}</button><button class="ghost sm" data-a="guar" data-id="${esc(m.id)}" data-ok="0">${esc(t('decline'))}</button></div>`});
+  return h}
+
+function wheel(members,rounds,hiIdx,pot){
+  const ord=members.filter(m=>m.position).sort((a,b)=>a.position-b.position);const list=ord.length?ord:members;const n=list.length||1,R=150;
+  const nodes=list.map((m,i)=>{const a=(-90+i*360/n)*Math.PI/180,x=200+R*Math.cos(a),y=200+R*Math.sin(a);
+    const got=rounds.some(r=>r.beneficiary_id===m.id&&r.status==='received');const ben=rounds.find(r=>r.idx===hiIdx);const isC=ben&&ben.beneficiary_id===m.id;const r=isC?30:22;
+    return `<g>${isC?`<circle class="ring" cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffc233" stroke-width="4"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${got?'var(--leaf)':isC?'#ffc233':'var(--card)'}" stroke="${got?'var(--leaf)':isC?'#ffc233':'var(--red)'}" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${isC?16:13}" font-weight="700" fill="${got?'#fff':isC?'#1d1512':'var(--ink)'}">${esc(ini(m.name||m.display_name))}</text>${m.position?`<text x="${x}" y="${y-r-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${m.position}</text>`:''}</g>`}).join('');
+  const benR=rounds.find(r=>r.idx===hiIdx);const ben=benR&&list.find(m=>m.id===benR.beneficiary_id);
+  return `<svg viewBox="0 0 400 400" role="img" aria-label="Rotation"><circle cx="200" cy="200" r="${R}" fill="none" stroke="var(--line)" stroke-width="10" stroke-dasharray="4 10" stroke-linecap="round"/>
+  <text x="200" y="168" text-anchor="middle" font-size="14" fill="var(--mut)">${esc(t('pot'))}</text>
+  <text x="200" y="206" text-anchor="middle" font-size="30" font-weight="800" font-family="Unbounded,sans-serif" fill="var(--ink)">${esc(num(pot))}</text>
+  <text x="200" y="230" text-anchor="middle" font-size="14" fill="var(--mut)">FCFA</text>
+  <text x="200" y="258" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">${ben?esc(t('goesTo')+' '+first(ben.name||ben.display_name)):benR?esc(t('biddingOpen')):''}</text>${nodes}</svg>`}
+
+function vRound(){const G=S.g,g=G.g;
+  if(g.status==='forming')return vForming();
+  if(g.status==='done'||!G.curRound)return `<div class="grid"><div class="card wheel">${wheel(G.active,G.cur,-1,g.amount*G.active.length)}</div><div class="card stack"><h2>${esc(t('done'))}</h2><p class="mut" style="margin:0">${esc(t('newCycleHint'))}</p>${G.president?`<button class="pri" data-a="newcycle">${esc(t('newCycle'))}</button>`:''}</div></div>`+vSchedule();
+  const r=G.curRound,ben=r.beneficiary_id&&M(r.beneficiary_id),pays=G.payments.filter(p=>p.round_id===r.id);
+  const settled=pays.filter(p=>p.status==='settled'),pot=g.amount*G.active.length,pct=Math.round(settled.length/Math.max(1,G.active.length)*100);
+  const rows=G.active.map(m=>payRow(m,r,pays.find(p=>p.member_id===m.id))).join('');
+  return `<div class="grid"><div class="card wheel">${wheel(G.active,G.cur,r.idx,pot-r.bid_amount)}
+  <p class="mut" style="text-align:center">${esc(g.draw_method==='agreed'?t('agreed'):t('drawn'))} ${esc(when(g.drawn_at))}</p></div>
+  <div class="card"><div class="mut">${esc(t('round'))} ${r.idx+1} ${esc(t('of'))} ${G.cur.length} · ${esc(nice(r.due_date))}</div>
+  <div class="big">${esc(fmt(settled.length*g.amount))}</div><div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="mut">${settled.length}/${G.active.length} ${esc(t('paidOf'))} · ${esc(fmt((G.active.length-settled.length)*g.amount))} ${esc(t('owed'))}</div>
+  ${g.kind==='bidding'&&!r.beneficiary_id?bidPanel(r):''}
+  <div style="margin-top:8px">${rows}</div>
+  ${payoutPanel(r,ben,settled.length)}
+  <a class="btn ghost" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${esc(wa('',summary(r)))}">${esc(t('share'))}</a></div></div>`+vSchedule()}
+function payRow(m,r,p){const G=S.g,isMe=G.me&&G.me.id===m.id,late=today()>r.due_date;let chip,acts='';
+  if(!p){chip=`<span class="chip ${late?'bad':'due'}">${esc(late?t('late'):t('due'))}</span>`;
+    if(isMe)acts+=`<button class="sun sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('iPaid'))}</button>`;
+    if(canWitness(m.id))acts+=`<button class="ghost sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('record'))}</button>`;
+    const no=phoneNo(m.phone);if(G.officer&&!isMe&&no)acts+=`<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(wa(no,remindText(m,r)))}">${esc(t('remind'))}</a>`}
+  else if(p.status==='settled'){chip=`<span class="chip ok">${esc(t('paid'))} · ${esc(t(p.method))}${p.fine?' + '+esc(t('fineLbl')):''}</span>`}
+  else{const disp=p.status==='disputed';
+    chip=`<span class="chip ${disp?'bad':'due'}">${esc(disp?t('disputed'):!p.member_ack_at?(isMe?t('waitYou'):t('waitMember')):t('waitOfficer'))}</span>`;
+    const canMe=isMe&&!p.member_ack_at,canOff=!p.officer_ack_at&&canWitness(m.id,p.created_by);
+    if(canMe||canOff)acts+=`<button class="pri sm" data-a="confirmpay" data-id="${esc(p.id)}">${esc(t('confirm'))}</button>`;
+    if(!disp&&(isMe||G.officer)&&(canMe||canOff))acts+=`<button class="ghost sm" data-a="disputepay" data-id="${esc(p.id)}">${esc(t('dispute'))}</button>`;
+    if(G.officer||(p.created_by===G.uid&&!disp))acts+=`<button class="ghost sm" data-a="voidpay" data-id="${esc(p.id)}">${esc(t('void'))}</button>`}
+  const detail=p?[p.reference&&('#'+p.reference),p.dispute_reason&&('“'+p.dispute_reason+'”'),p.provider_confirmed&&'✓ provider'].filter(Boolean).join(' · '):'';
+  return `<div class="row"><div class="av" style="background:${color(m)}">${esc(ini(m.display_name))}</div><div class="who"><b>${esc(m.display_name)}${r.beneficiary_id===m.id?' ★':''}</b><span class="mut">${esc(detail)}${p&&p.proof_path?` <a href="#" data-a="proof" data-id="${esc(p.proof_path)}">📎</a>`:''}</span></div>${chip}<div class="acts">${acts}</div></div>`}
+function bidPanel(r){const G=S.g,bids=G.bids.filter(b=>b.round_id===r.id),won=G.cur.some(x=>x.beneficiary_id===G.me?.id);
+  return `<div class="note stack" style="margin:12px 0"><h3>${esc(t('bids'))}</h3>${bids.length?bids.map(b=>`<div class="acts" style="justify-content:space-between"><span>${esc(M(b.member_id)?.display_name)}</span><b>${esc(fmt(b.amount))}</b></div>`).join(''):`<span class="mut">${esc(t('noBids'))}</span>`}
+  ${G.me&&G.me.status==='active'&&!won?`<form id="f-bid" class="acts" style="flex-wrap:nowrap"><input id="b-amt" type="number" inputmode="numeric" min="0" step="100" required aria-label="${esc(t('yourBid'))}" placeholder="${esc(t('yourBid'))}"><button class="sun" type="submit">${esc(t('placeBid'))}</button></form>`:''}
+  ${G.officer?`<button class="pri" data-a="closebid" data-id="${esc(r.id)}">${esc(t('closeBid'))}</button>`:''}</div>`}
+function payoutPanel(r,ben,settledN){const G=S.g;if(!ben)return '';const who=x=>esc(byUser(x)?.display_name||'?');let h=`<div class="note stack" style="margin-top:14px"><h3>${esc(t('payout'))}</h3>`;
+  if(r.status==='open'){h+=G.officer?`<button class="pri" data-a="recpayout" data-id="${esc(r.id)}" data-all="${settledN>=G.active.length?1:0}">${esc(t('recordPayout'))} ${esc(ben.display_name)}</button>`:`<span class="mut">${esc(t('due'))}</span>`}
+  else{h+=`<div>${esc(fmt(r.payout_amount))} → <b>${esc(ben.display_name)}</b></div><div class="mut">${esc(t('recordedBy'))} ${who(r.recorded_by)} · ${esc(when(r.recorded_at))}${r.override_reason?` · “${esc(r.override_reason)}”`:''}</div>`;
+    if(r.approved_by)h+=`<div class="mut">${esc(t('approvedBy'))} ${who(r.approved_by)} · ${esc(when(r.approved_at))}</div>`;
+    if(r.status==='recorded'){const can=G.me&&G.me.status==='active'&&r.recorded_by!==G.uid&&r.beneficiary_id!==G.me.id&&(G.officer||!G.officers.some(o=>o.user_id!==r.recorded_by&&o.id!==r.beneficiary_id));h+=can?`<button class="pri" data-a="apppayout" data-id="${esc(r.id)}">${esc(t('approvePayout'))}</button>`:`<span class="chip due">${esc(t('waitApprove'))}</span>`}
+    if(r.status==='approved')h+=G.me&&G.me.id===r.beneficiary_id?`<button class="sun" data-a="recvpayout" data-id="${esc(r.id)}">${esc(t('iReceived'))}</button>`:`<span class="chip due">${esc(t('waitReceive'))}</span>`}
+  return h+'</div>'}
+function vSchedule(){const G=S.g;if(!G.cur.length)return '';
+  const rows=G.cur.map(r=>{const b=r.beneficiary_id&&M(r.beneficiary_id),n=G.payments.filter(p=>p.round_id===r.id&&p.status==='settled').length;
+    const st=r.status==='received'?`<span class="chip ok">${esc(t('payoutDone'))}</span>`:r.status!=='open'?`<span class="chip due">${esc(t(r.status==='recorded'?'waitApprove':'waitReceive'))}</span>`:r===G.curRound?`<span class="chip due">${esc(t('round'))}</span>`:'';
+    return `<tr class="${r===G.curRound?'now':''}"><td>${r.idx+1}</td><td>${esc(nice(r.due_date))}</td><td><b>${esc(b?b.display_name:'—')}</b>${r.bid_amount?` <span class="mut">(−${esc(num(r.bid_amount))})</span>`:''}</td><td>${n}/${G.active.length}</td><td>${st}</td></tr>`}).join('');
+  return `<div class="card" style="margin-top:20px;overflow-x:auto"><table><thead><tr><th>#</th><th>Date</th><th>${esc(t('goesTo'))}</th><th>${esc(t('paid'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function summary(r){const G=S.g,ben=r.beneficiary_id&&M(r.beneficiary_id),pays=G.payments.filter(p=>p.round_id===r.id);
+  return [`*${G.g.name}* — ${t('round')} ${r.idx+1}/${G.cur.length} (${nice(r.due_date)})`,`${t('pot')}: ${fmt(G.g.amount*G.active.length-r.bid_amount)}${ben?' → '+ben.display_name:''}`,'',
+    ...G.active.map(m=>{const p=pays.find(x=>x.member_id===m.id);return (p&&p.status==='settled'?'✅ ':p?'🕓 ':'⏳ ')+m.display_name}),'',t('publicLink')+': '+base()+'#view/'+G.g.share_token].join('\n')}
+function remindText(m,r){const G=S.g,ben=r.beneficiary_id&&M(r.beneficiary_id);
+  return lang==='fr'?`Salut ${first(m.display_name)}, petit rappel : ta cotisation de ${fmt(G.g.amount)} pour *${G.g.name}* (tour ${r.idx+1}, ${nice(r.due_date)}) est en attente${ben?'. La cagnotte va à '+ben.display_name:''}. Confirme dans l’appli : ${base()}#g/${G.g.id}/round`
+   :`Hi ${first(m.display_name)}, friendly reminder: your ${fmt(G.g.amount)} for *${G.g.name}* (round ${r.idx+1}, ${nice(r.due_date)}) is still pending${ben?'. The pot goes to '+ben.display_name:''}. Mark it in the app: ${base()}#g/${G.g.id}/round`}
+
+function vForming(){const G=S.g,g=G.g;
+  const waiting=G.members.filter(m=>m.status==='pending'||m.status==='invited').length;
+  const ck=[[G.active.length>=2&&!waiting,t('ckMembers')],[G.active.every(m=>m.rules_version>=g.rules_version),t('ckRules')]];
+  if(g.require_guarantor)ck.push([G.active.every(m=>m.guarantor_ok),t('ckGuar')]);
+  if(g.deposit)ck.push([G.active.every(m=>m.deposit_paid),t('ckDep')]);
+  const ready=ck.every(c=>c[0]);
+  return `<div class="grid"><div class="card stack">${inviteCard()}</div>
+  <div class="card stack"><h2>${esc(t('checklist'))}</h2><ul class="chk-list" style="list-style:none;padding:0">${ck.map(c=>`<li>${c[0]?'✅':'⬜'} ${esc(c[1])}</li>`).join('')}</ul>
+  <p class="mut" style="margin:0">${esc(t('drawHint'))}</p>
+  ${G.president?`<div class="acts"><button class="pri" data-a="draw" ${ready?'':'disabled'}>${esc(t('drawRandom'))}</button><button class="ghost" data-a="agreed" ${ready?'':'disabled'}>${esc(t('drawAgreed'))}</button></div>`:''}
+  <div class="wheel">${wheel(G.active,[],-1,g.amount*G.active.length)}</div></div></div>`}
+function inviteCard(){const G=S.g,link=base()+'#join/'+G.g.invite_code;
+  const msg=(lang==='fr'?`Rejoins notre njangi *${G.g.name}* (${fmt(G.g.amount)} / ${t(G.g.freq).toLowerCase()}). Code : ${G.g.invite_code}\n`:`Join our njangi *${G.g.name}* (${fmt(G.g.amount)}, ${t(G.g.freq).toLowerCase()}). Code: ${G.g.invite_code}\n`)+link;
+  return `<h2>${esc(t('invite'))}</h2><p class="mut" style="margin:0">${esc(t('inviteHint'))}</p><div class="code">${esc(G.g.invite_code)}</div>
+  <div class="acts"><a class="btn sun" target="_blank" rel="noopener" href="${esc(wa('',msg))}">${esc(t('shareInvite'))}</a><button class="ghost" data-a="copy" data-v="${esc(link)}">${esc(t('copyLink'))}</button></div>
+  ${G.officer?`<button class="ghost" data-a="invitephone">${esc(t('addByPhone'))}</button>`:''}`}
+
+/* members */
+function vMembers(){const G=S.g;
+  const rows=G.members.map(m=>{const isMe=G.me&&G.me.id===m.id;
+    const tags=[m.status!=='active'?`<span class="chip due">${esc(t(m.status))}</span>`:`<span class="chip neu">${esc(t(m.role))}</span>`,
+      m.status==='active'&&m.rules_version<G.g.rules_version?`<span class="chip bad">${esc(t('rulesNo'))}</span>`:'',
+      G.g.deposit&&m.status==='active'?`<span class="chip ${m.deposit_paid?'ok':'due'}">${esc(t('depositPaid'))}${m.deposit_paid?' ✓':''}</span>`:'',
+      m.guarantor_id?`<span class="chip ${m.guarantor_ok?'ok':'due'}">${esc(t('guarantor'))}: ${esc(M(m.guarantor_id)?.display_name||'?')}</span>`:''].join(' ');
+    let acts='';
+    if(G.officer&&m.status==='pending')acts+=`<button class="pri sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="active">${esc(t('approve'))}</button>`;
+    if(G.officer&&G.g.status==='forming'&&m.role!=='president'&&!isMe)acts+=`<button class="ghost sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="removed">${esc(t('remove'))}</button>`;
+    if(m.status==='invited'&&G.officer&&phoneNo(m.phone))acts+=`<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(wa(phoneNo(m.phone),(lang==='fr'?'Rejoins notre njangi ':'Join our njangi ')+G.g.name+': '+base()+'#join/'+G.g.invite_code))}">WhatsApp</a>`;
+    if(G.president&&m.status==='active'&&!isMe)acts+=m.role==='member'?`<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="treasurer">${esc(t('makeTreasurer'))}</button>`:`<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="member">${esc(t('makeMember'))}</button>`;
+    if(G.president&&m.status==='active'&&!isMe)acts+=`<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="president">${esc(t('makePresident'))}</button>`;
+    if(G.g.deposit&&m.status==='active'&&!m.deposit_paid&&canWitness(m.id))acts+=`<button class="ghost sm" data-a="deposit" data-id="${esc(m.id)}">${esc(t('depositMark'))}</button>`;
+    if(m.user_id&&m.status==='active')acts+=`<button class="ghost sm" data-a="track" data-id="${esc(m.user_id)}">${esc(t('track'))}</button>`;
+    return `<div class="row"><div class="av" style="background:${color(m)}">${m.position||esc(ini(m.display_name))}</div><div class="who"><b>${esc(m.display_name)}${isMe?' ·':''}</b><span>${tags}</span></div><div class="acts">${acts}</div></div>`}).join('');
+  return `<div class="grid"><div class="card">${rows}</div><div class="card stack">${G.g.status==='forming'?inviteCard():`<h2>${esc(t('publicLink'))}</h2><p class="mut" style="margin:0">${esc(t('publicHint'))}</p><div class="acts"><button class="sun" data-a="copy" data-v="${esc(base()+'#view/'+G.g.share_token)}">${esc(t('copyLink'))}</button><a class="btn ghost" href="#view/${esc(G.g.share_token)}">${esc(t('readOnly'))}</a></div>`}
+  ${G.me&&G.g.status==='forming'&&G.me.role!=='president'?`<button class="ghost" data-a="mstatus" data-id="${esc(G.me.id)}" data-s="removed">${esc(t('leave'))}</button>`:''}</div></div>`}
+
+/* ledger */
+function ledSentence(e){const d=e.detail||{},a=e.actor?(byUser(e.actor)?.display_name||'?'):'⚙︎';
+  const v={...d,a,amount:d.amount!=null?fmt(d.amount):'',principal:d.principal!=null?fmt(d.principal):'',bid:d.bid!=null?fmt(d.bid):'',method:d.method?t(d.method):'',ref:d.reference?' #'+d.reference:'',role:d.role?t(d.role).toLowerCase():'',order:Array.isArray(d.order)?d.order.join(' → '):'',date:d.date?nice(d.date):'',why:d.reason?` (“${d.reason}”)`:''};
+  const tpl=LED[lang][e.action]||LED.en[e.action]||e.action;return tpl.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'')}
+function vLedger(){const G=S.g;
+  return `<div class="card"><div class="sec"><h2>${esc(t('ledger'))}</h2><button class="ghost sm" data-a="copyledger">${esc(t('copyLedger'))}</button></div><p class="mut">${esc(t('ledgerHint'))}</p>
+  ${G.ledger.map(e=>`<div class="led"><time datetime="${esc(e.created_at)}">${esc(when(e.created_at))}</time><span>${esc(ledSentence(e))}</span></div>`).join('')||'<p class="mut">—</p>'}</div>`}
+
+/* fund, meetings, loans */
+function vFund(){const G=S.g,g=G.g;
+  const owed=l=>Math.round(l.principal*(1+Number(l.rate)/100));const repaid=l=>G.reps.filter(x=>x.loan_id===l.id&&x.status==='settled').reduce((s,x)=>s+x.amount,0);
+  const loans=G.loans.map(l=>{const m=M(l.member_id),isB=G.me&&G.me.id===l.member_id;let acts='';
+    if(l.status==='requested'&&canWitness(l.member_id))acts+=`<button class="pri sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="1">${esc(t('decideYes'))}</button><button class="ghost sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="0">${esc(t('decideNo'))}</button>`;
+    if(l.status==='approved'&&canWitness(l.member_id))acts+=`<button class="pri sm" data-a="loandisb" data-id="${esc(l.id)}">${esc(t('disburse'))}</button>`;
+    if(l.status==='disbursed'&&isB&&!l.borrower_ack_at)acts+=`<button class="sun sm" data-a="loanack" data-id="${esc(l.id)}">${esc(t('gotLoan'))}</button>`;
+    if(l.status==='disbursed'&&(isB||canWitness(l.member_id)))acts+=`<button class="ghost sm" data-a="loanrepay" data-id="${esc(l.id)}">${esc(t('repay'))}</button>`;
+    const pend=G.reps.filter(x=>x.loan_id===l.id&&x.status==='pending').map(x=>{const can=(isB&&!x.member_ack_at)||(!x.officer_ack_at&&canWitness(l.member_id,x.created_by));return `<div class="mut">${esc(fmt(x.amount))} · ${esc(t(x.method))} ${can?`<button class="pri sm" data-a="repconfirm" data-id="${esc(x.id)}">${esc(t('confirm'))}</button>`:`· ${esc(t('waitOfficer'))}`}</div>`}).join('');
+    return `<div class="row"><div class="who"><b>${esc(m?.display_name)} · ${esc(fmt(l.principal))}</b><span class="mut">${esc(t(l.status))} · ${esc(t('dueBy'))} ${esc(nice(l.due_date))}${l.purpose?' · '+esc(l.purpose):''}${l.status==='disbursed'?` · ${esc(t('owes'))} ${esc(fmt(owed(l)-repaid(l)))}`:''}</span>${pend}</div><div class="acts">${acts}</div></div>`}).join('');
+  const meets=G.meetings.map(mt=>{const ab=G.att.filter(a=>a.meeting_id===mt.id&&!a.present).map(a=>M(a.member_id)?.display_name).filter(Boolean);
+    return `<div class="row"><div class="who"><b>${esc(nice(mt.held_on))}</b><span class="mut">${ab.length?esc(t('absent'))+': '+esc(ab.join(', ')):'✓'}</span>${mt.notes?`<div style="white-space:pre-wrap;font-size:15px">${esc(mt.notes)}</div>`:''}</div></div>`}).join('');
+  return `<div class="grid"><div class="card stack"><div><div class="mut">${esc(t('fundBal'))}</div><div class="big">${esc(fmt(G.fund))}</div><p class="mut" style="margin:4px 0 0">${esc(t('fundHint'))}</p></div>
+   <div class="sec"><h2>${esc(t('loanList'))}</h2>${g.loans_enabled?`<button class="sun sm" data-a="askloan">${esc(t('askLoan'))}</button>`:''}</div>${loans||'<p class="mut">—</p>'}</div>
+  <div class="card"><div class="sec"><h2>${esc(t('meetings'))}</h2>${G.officer?`<button class="ghost sm" data-a="meeting">${esc(t('newMeeting'))}</button>`:''}</div>${meets||'<p class="mut">—</p>'}</div></div>`}
+
+/* setup */
+function vSetup(){const G=S.g,g=G.g,locked=g.status!=='forming';
+  return `<div class="grid"><form id="f-gset" class="card stack"><h2>${esc(t('settings'))}</h2>${locked?`<p class="mut" style="margin:0">${esc(t('lockedHint'))}</p>`:''}
+   <fieldset style="border:0;padding:0;margin:0;display:grid;gap:12px" ${G.officer?'':'disabled'}>${groupForm(g,locked)}</fieldset>
+   ${G.officer?`<button class="pri" type="submit">${esc(t('save'))}</button>`:''}</form>
+  <div class="card stack"><h2>${esc(t('publicLink'))}</h2><p class="mut" style="margin:0">${esc(t('publicHint'))}</p>
+   <div class="acts"><button class="sun" data-a="copy" data-v="${esc(base()+'#view/'+g.share_token)}">${esc(t('copyLink'))}</button>${G.officer?`<button class="ghost" data-a="resetlink">${esc(t('resetLink'))}</button>`:''}</div>
+   ${G.president&&g.status==='forming'&&!G.rounds.length?`<button class="ghost" data-a="delgroup">${esc(t('deleteGroup'))}</button>`:''}</div></div>`}
+
+/* public read-only view */
+async function publicView(token){setTabs('');unsub();$('out').hidden=!S.session;
+  const {data,error}=await sb.rpc('nj_public_view',{p_token:token});
+  if(error||!data){$('view').innerHTML=`<div class="card"><p>${esc(error?errText(error):'—')}</p></div>`;return}
+  const r=data.rounds||[],mem=(data.members||[]).map(m=>({...m,display_name:m.name})),cur=r.find(x=>x.idx===data.current);
+  const mby=id=>mem.find(m=>m.id===id);
+  const rowsNow=cur?mem.map(m=>{const ok=cur.paid.includes(m.id),cl=cur.claimed.includes(m.id),late=today()>cur.due;return `<div class="row"><div class="av" style="background:${COLORS[mem.indexOf(m)%8]}">${esc(ini(m.name))}</div><div class="who"><b>${esc(m.name)}${cur.beneficiary===m.id?' ★':''}</b></div><span class="chip ${ok?'ok':cl?'due':late?'bad':'due'}">${esc(ok?t('paid'):cl?t('waitOfficer'):late?t('late'):t('due'))}</span></div>`}).join(''):'';
+  const sched=r.map(x=>`<tr class="${x.idx===data.current?'now':''}"><td>${x.idx+1}</td><td>${esc(nice(x.due))}</td><td><b>${esc(mby(x.beneficiary)?.name||'—')}</b></td><td>${x.paid.length}/${mem.length}</td><td>${x.status==='received'?`<span class="chip ok">${esc(t('payoutDone'))}</span>`:''}</td></tr>`).join('');
+  $('view').innerHTML=`<div class="sec"><h2 style="font-size:26px">${esc(data.name)}</h2><span class="chip neu">${esc(t('readOnly'))}</span></div>
+  <div class="grid"><div class="card wheel">${wheel(mem,r.map(x=>({...x,beneficiary_id:x.beneficiary})),cur?cur.idx:-1,data.amount*mem.length-(cur?.bid||0))}
+   ${data.drawn_at?`<p class="mut" style="text-align:center">${esc(data.draw_method==='agreed'?t('agreed'):t('drawn'))} ${esc(when(data.drawn_at))}</p>`:''}</div>
+  <div class="card">${cur?`<div class="mut">${esc(t('round'))} ${cur.idx+1} ${esc(t('of'))} ${r.length} · ${esc(nice(cur.due))}</div><div class="big">${esc(fmt(cur.paid.length*data.amount))}</div>`:`<h2>${esc(t(data.status))}</h2>`}
+   ${rowsNow}<p class="mut">${esc(t('fundBal'))}: ${esc(fmt(data.fund))} · ${esc(t('updated'))}: ${esc(when(data.updated))}</p><a class="btn pri" href="#home" style="width:100%">${esc(t('signInToAct'))}</a></div></div>
+  ${sched?`<div class="card" style="margin-top:20px;overflow-x:auto"><table><tbody>${sched}</tbody></table></div>`:''}`;
+  clearTimeout(publicView.t);publicView.t=setTimeout(()=>{if(route().name==='view')publicView(token)},60000)}
+
+/* ───────────── actions ───────────── */
+async function rpc(fn,args,ok){const {data,error}=await sb.rpc(fn,args);if(error){toast(errText(error));return undefined}if(ok)toast(ok);modal('');await refresh();return data??true}
+function ask(msg,label,fn,withReason){modal(`<p style="margin:0;font-weight:600">${esc(msg)}</p>${withReason?`<label>${esc(t('reason'))}<textarea id="ask-r" rows="2" maxlength="300" required></textarea></label>`:''}<div class="acts"><button class="pri" data-a="askyes">${esc(label)}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`);ask.fn=fn}
+const methodSel=`<select id="pm-m">${['momo','om','cash','bank','other'].map(k=>`<option value="${k}">${esc(t(k))}</option>`).join('')}</select>`;
+
 const A={
- new(){modal(`<form id="nform" style="display:grid;gap:12px"><h3>${esc(t('newG').replace('+ ',''))}</h3>${groupFields(null,'n')}<label>${esc(t('quick'))}<textarea id="f_mem" rows="5" placeholder="Brenda Ayuk, 677 12 34 56"></textarea></label><div class="acts"><button class="pri" type="submit">${esc(t('create'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
- pay(id){const m=mem(G(),id);modal(`<h3>${esc(m.name)}</h3><p class="mut" style="margin:0">${esc(t('pick'))}</p><div class="acts">${['momo','om','cash'].map(k=>`<button class="${k==='momo'?'sun':k==='om'?'pri':''}" data-a="paywith" data-id="${esc(id)}" data-m="${k}">${esc(t(k))}</button>`).join('')}</div><button class="ghost" data-a="close">${esc(t('cancel'))}</button>`)},
- paywith(id,el){const g=G(),c=cur(g),late=today()>rDate(g,c);ensure(g,c).pay[id]={m:el.dataset.m,d:today(),f:late?g.fine:0};modal('');persist(g);render();if(totals(g,c).n>=g.members.length){toast(t('allPaid'));confetti()}},
- unpay(id){const g=G(),c=cur(g);delete ensure(g,c).pay[id];persist(g);render()},
- out(){const g=G(),c=cur(g),go=()=>{ensure(g,c).out=today();modal('');persist(g);render();confetti();toast(t('handed')+' '+mem(g,g.order[c]).name)};
-  if(totals(g,c).n<g.members.length)confirmDo(t('notAll'),t('handBtn'),go);else go()},
- cycle(){const g=G();g.start=rDate(g,g.order.length);g.rounds={};g.cycle=(g.cycle||1)+1;persist(g);render()},
- draw(){const g=G(),o=g.order;let k=0;const tick=setInterval(()=>{for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}const w=$('wh');if(w)w.querySelector('svg').outerHTML=wheel(g);if(++k>=14){clearInterval(tick);persist(g);render();confetti()}},90)},
- up(_,el){const g=G(),i=+el.dataset.i;[g.order[i-1],g.order[i]]=[g.order[i],g.order[i-1]];persist(g);render()},
- down(_,el){const g=G(),i=+el.dataset.i;[g.order[i+1],g.order[i]]=[g.order[i],g.order[i+1]];persist(g);render()},
- addm(){A.editm(null)},
- editm(id){const m=id?mem(G(),id):{name:'',phone:''};modal(`<form id="mform" data-id="${esc(id||'')}" style="display:grid;gap:12px"><h3>${esc(id?t('edit'):t('add'))}</h3><label>${esc(t('name'))}<input id="m_name" required maxlength="40" value="${esc(m.name)}"></label><label>${esc(t('phone'))}<input id="m_phone" type="tel" inputmode="tel" placeholder="677 12 34 56" value="${esc(m.phone)}"></label><div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${id?`<button class="ghost" type="button" data-a="delm" data-id="${esc(id)}">${esc(t('del'))}</button>`:''}<button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
- delm(id){const g=G(),i=g.order.indexOf(id);if(i>=0&&rr(g,i).out){toast(t('got'));return}confirmDo(t('confirmDel'),t('del'),()=>{g.members=g.members.filter(m=>m.id!==id);g.order=g.order.filter(x=>x!==id);for(const k in g.rounds)delete g.rounds[k].pay[id];modal('');persist(g);render()})},
- delg(){const g=G();confirmDo(t('confirmDel'),t('del'),()=>{S.groups=S.groups.filter(x=>x.id!==g.id);S.active=S.groups[0]?.id||null;modal('');drop(g.id);render()})},
- copy(_,el){const v=$('bk').value;$('bk').select();(navigator.clipboard?.writeText(v)||Promise.reject()).then(()=>toast(t('copied'))).catch(()=>{try{document.execCommand('copy');toast(t('copied'))}catch(e){}})},
- import(){try{const d=JSON.parse($('rs').value);if(!d||!Array.isArray(d.groups))throw 0;d.groups.forEach(g=>{if(!g.id||!Array.isArray(g.members)||!Array.isArray(g.order))throw 0;g.rounds=g.rounds||{};S.groups=S.groups.filter(x=>x.id!==g.id);S.groups.push(g);persist(g)});S.active=d.groups[0]?.id||S.active;saveLocal();toast(t('imported'));render()}catch(e){toast(t('bad'))}},
  close(){modal('')},
- 'close-ov'(_,el,ev){if(ev.target===el)modal('')},
- 'ask-yes'(){const f=confirmDo.fn;confirmDo.fn=null;f&&f()}
+ ovclose(el,ev){if(ev.target===el)modal('')},
+ askyes(){const r=$('ask-r');if(r&&r.value.trim().length<3){toast(t('err').reason_needed);return}const f=ask.fn;ask.fn=null;f&&f(r?r.value.trim():null)},
+ authmode(){S.authMode=S.authMode==='phone'?'email':'phone';S.sentTo=null;signIn()},
+ editprof(el,ev){ev.preventDefault();profileForm()},
+ newgroup(){modal(`<form id="f-newg" class="stack"><h2>${esc(t('create'))}</h2>${groupForm()}<div class="acts"><button class="pri" type="submit">${esc(t('createBtn'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ copy(el){copy(el.dataset.v)},
+ copyledger(){copy(S.g.ledger.slice().reverse().map(e=>when(e.created_at)+'  '+ledSentence(e)).join('\n'))},
+ invitephone(){modal(`<form id="f-inv" class="stack"><h3>${esc(t('addByPhone'))}</h3><p class="mut" style="margin:0">${esc(t('addByPhoneHint'))}</p><label>${esc(t('name'))}<input id="i-name" required maxlength="60"></label><label>${esc(t('wa'))}<input id="i-phone" type="tel" inputmode="tel" required placeholder="677 12 34 56"></label><div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ acceptrules(){rpc('nj_accept_rules',{g:S.gid})},
+ setguar(){rpc('nj_set_guarantor',{g:S.gid,p_guarantor:$('pick-g').value})},
+ guar(el){rpc('nj_guarantor_respond',{p_member:el.dataset.id,p_ok:el.dataset.ok==='1'})},
+ mstatus(el){const go=()=>rpc('nj_set_member_status',{p_member:el.dataset.id,p_status:el.dataset.s});el.dataset.s==='removed'?ask(t('confirmDel'),t('remove'),go):go()},
+ role(el){rpc('nj_set_role',{p_member:el.dataset.id,p_role:el.dataset.r})},
+ deposit(el){rpc('nj_mark_deposit',{p_member:el.dataset.id,p_paid:true})},
+ async track(el){const {data}=await sb.rpc('nj_reliability',{p_user:el.dataset.id});const m=S.g.members.find(x=>x.user_id===el.dataset.id);
+   modal(`<h3>${esc(t('track'))} · ${esc(m?.display_name)}</h3>${data?`<div class="two"><div><div class="big">${data.payments?Math.round(data.on_time/data.payments*100):0}%</div><span class="mut">${esc(t('onTime'))} (${data.on_time}/${data.payments} ${esc(t('payments'))})</span></div><div><div class="big">${data.missed}</div><span class="mut">${esc(t('missed'))}</span></div><div><div class="big">${data.cycles_completed}</div><span class="mut">${esc(t('cyclesDone'))}</span></div><div><div class="big">${data.loans_repaid}</div><span class="mut">${esc(t('loansRepaid'))}</span></div></div>`:`<p class="mut">${esc(t('hidden'))}</p>`}<button class="ghost" data-a="close">OK</button>`)},
+ draw(){ask(t('drawConfirm'),t('drawRandom'),async()=>{if(await rpc('nj_draw',{g:S.gid}))confetti()})},
+ agreed(){const list=S.g.active.slice();A._order=list.map(m=>m.id);A.renderAgreed()},
+ renderAgreed(){modal(`<h3>${esc(t('drawAgreed'))}</h3><p class="mut" style="margin:0">${esc(t('agreedHint'))}</p>${A._order.map((id,i)=>`<div class="row"><b style="width:28px">${i+1}</b><span class="who">${esc(M(id).display_name)}</span><div class="acts"><button class="ghost sm" data-a="mv" data-i="${i}" data-d="-1" ${i?'':'disabled'} aria-label="up">↑</button><button class="ghost sm" data-a="mv" data-i="${i}" data-d="1" ${i<A._order.length-1?'':'disabled'} aria-label="down">↓</button></div></div>`).join('')}<div class="acts"><button class="pri" data-a="agreedgo">${esc(t('save'))}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`)},
+ mv(el){const i=+el.dataset.i,j=i+ +el.dataset.d,o=A._order;[o[i],o[j]]=[o[j],o[i]];A.renderAgreed()},
+ agreedgo(){ask(t('drawConfirm'),t('drawAgreed'),()=>rpc('nj_draw',{g:S.gid,p_agreed_order:A._order}))},
+ pay(el){const m=M(el.dataset.id);modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount))}</h3><label>${esc(t('method'))}${methodSel}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label><div class="acts"><button class="pri" type="submit">${esc(t('send'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ confirmpay(el){rpc('nj_confirm_payment',{p_payment:el.dataset.id})},
+ disputepay(el){ask(t('reasonDispute'),t('dispute'),r=>rpc('nj_dispute_payment',{p_payment:el.dataset.id,p_reason:r}),true)},
+ voidpay(el){ask(t('reasonVoid'),t('void'),r=>rpc('nj_void_payment',{p_payment:el.dataset.id,p_reason:r}),true)},
+ async proof(el,ev){ev.preventDefault();const {data,error}=await sb.storage.from('nj-proofs').createSignedUrl(el.dataset.id,300);if(error)return toast(error.message);window.open(data.signedUrl,'_blank','noopener')},
+ recpayout(el){const r=S.g.curRound,ben=M(r.beneficiary_id),go=reason=>rpc('nj_record_payout',{p_round:el.dataset.id,p_reason:reason||null});
+   el.dataset.all==='1'?ask(`${t('recordPayout')} ${ben.display_name}?`,t('yes'),()=>go()):ask(t('unpaidReason'),t('yes'),go,true)},
+ apppayout(el){rpc('nj_approve_payout',{p_round:el.dataset.id})},
+ async recvpayout(el){if(await rpc('nj_confirm_received',{p_round:el.dataset.id}))confetti()},
+ closebid(el){ask(t('closeBid')+'?',t('yes'),()=>rpc('nj_close_bidding',{p_round:el.dataset.id}))},
+ newcycle(){ask(t('newCycle')+'?',t('yes'),()=>rpc('nj_new_cycle',{g:S.gid}))},
+ resetlink(){ask(t('resetLink')+'?',t('yes'),()=>rpc('nj_rotate_share_token',{g:S.gid}))},
+ delgroup(){ask(t('confirmDel'),t('deleteGroup'),async()=>{const {error}=await sb.rpc('nj_delete_group',{g:S.gid});if(error)return toast(errText(error));modal('');S.gid=null;location.hash='home'})},
+ meeting(){modal(`<form id="f-meet" class="stack"><h3>${esc(t('newMeeting'))}</h3><label>Date<input id="mt-d" type="date" required value="${today()}"></label><div><b style="font-size:14px">${esc(t('present'))}</b>${S.g.active.map(m=>`<label class="chk"><input type="checkbox" name="pr" value="${esc(m.id)}" checked>${esc(m.display_name)}</label>`).join('')}</div><label>${esc(t('notes'))}<textarea id="mt-n" rows="4" maxlength="4000"></textarea></label><div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ askloan(){const opts=S.g.active.filter(m=>m.id!==S.g.me.id).map(m=>`<option value="${esc(m.id)}">${esc(m.display_name)}</option>`).join('');
+   modal(`<form id="f-loan" class="stack"><h3>${esc(t('askLoan'))}</h3><p class="mut" style="margin:0">${esc(t('fundBal'))}: ${esc(fmt(S.g.fund))} · ${esc(S.g.g.loan_rate)}%</p><label>${esc(t('principal'))}<input id="ln-p" type="number" inputmode="numeric" min="100" step="100" required></label><label>${esc(t('dueBy'))}<input id="ln-d" type="date" required></label><label>${esc(t('purpose'))}<input id="ln-w" maxlength="200"></label><label>${esc(t('guarantor'))}<select id="ln-g"><option value="">—</option>${opts}</select></label><div class="acts"><button class="pri" type="submit">${esc(t('send'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ loandecide(el){rpc('nj_loan_decide',{p_loan:el.dataset.id,p_approve:el.dataset.ok==='1'})},
+ loandisb(el){rpc('nj_loan_disburse',{p_loan:el.dataset.id})},
+ loanack(el){rpc('nj_loan_ack',{p_loan:el.dataset.id})},
+ loanrepay(el){modal(`<form id="f-rep" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('repay'))}</h3><label>${esc(t('principal'))}<input id="rp-a" type="number" inputmode="numeric" min="100" step="100" required></label><label>${esc(t('method'))}${methodSel}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60"></label><div class="acts"><button class="pri" type="submit">${esc(t('send'))}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></form>`)},
+ repconfirm(el){rpc('nj_loan_repay_confirm',{p_rep:el.dataset.id})}
 };
-document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const a=A[el.dataset.a];if(!a)return;if(el.dataset.a!=='close-ov')ev.preventDefault();a(el.dataset.id,el,ev)});
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(!f)return;if(el.dataset.a!=='ovclose'&&el.tagName!=='A')ev.preventDefault();f(el,ev)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('modal').innerHTML)modal('')});
-document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
- if(f.id==='nform'){const g={id:uid(),...readG('n'),members:parseMembers($('f_mem').value),rounds:{},cycle:1};g.order=g.members.map(m=>m.id);S.groups.push(g);S.active=g.id;modal('');persist(g);location.hash='members';render()}
- if(f.id==='gform'){const g=G();Object.assign(g,readG());persist(g);toast(t('save')+' ✓');render()}
- if(f.id==='mform'){const g=G(),id=f.dataset.id,name=$('m_name').value.trim().slice(0,40),phone=$('m_phone').value.trim();if(!name)return;
-  if(id){Object.assign(mem(g,id),{name,phone})}else{const m={id:uid(),name,phone};g.members.push(m);g.order.push(m.id)}modal('');persist(g);render()}});
-$('grp').addEventListener('change',e=>{if(e.target.value==='__new'){render();A.new()}else{S.active=e.target.value;saveLocal();render()}});
-$('lang').addEventListener('click',()=>{S.lang=S.lang==='en'?'fr':'en';saveLocal();render()});
-addEventListener('hashchange',render);
 
-/* boot */
-const saved=loadLocal();
-if(saved)S=Object.assign(S,saved);else{S.lang=(navigator.language||'').startsWith('fr')?'fr':'en';const s=sample();S.groups=[s];S.active=s.id}
-render();
+const FORMS={
+ 'f-send':sendCode,'f-verify':verify,
+ async 'f-prof'(){const {error}=await sb.rpc('nj_save_profile',{p_name:$('p-name').value.trim(),p_phone:$('p-phone').value.trim(),p_share:$('p-share').checked});if(error)return toast(errText(error));await loadProfile();go()},
+ async 'f-join'(){const c=$('j-code').value.trim();if(!c)return;const {data,error}=await sb.rpc('nj_join',{p_code:c});if(error)return toast(errText(error));location.hash='g/'+data+'/members'},
+ async 'f-newg'(){const {data,error}=await sb.rpc('nj_create_group',{p:readGroup()});if(error)return toast(errText(error));modal('');location.hash='g/'+data+'/round'},
+ 'f-gset'(){rpc('nj_update_group',{g:S.gid,p:readGroup()},'✓')},
+ 'f-inv'(){rpc('nj_invite',{g:S.gid,p_name:$('i-name').value.trim(),p_phone:$('i-phone').value.trim()})},
+ async 'f-pay'(f){const btn=f.querySelector('[type=submit]');btn.disabled=true;let path=null;const file=$('pm-file').files[0];
+   if(file){path=S.gid+'/'+crypto.randomUUID()+'.'+((file.type.split('/')[1]||'jpg').replace('jpeg','jpg'));const up=await sb.storage.from('nj-proofs').upload(path,file,{contentType:file.type});if(up.error){btn.disabled=false;return toast(up.error.message)}}
+   await rpc('nj_pay',{p_round:S.g.curRound.id,p_member:f.dataset.id,p_method:$('pm-m').value,p_reference:$('pm-ref').value,p_proof:path,p_note:$('pm-note').value});btn.disabled=false},
+ 'f-bid'(){rpc('nj_bid',{p_round:S.g.curRound.id,p_amount:+$('b-amt').value})},
+ 'f-meet'(f){rpc('nj_record_meeting',{g:S.gid,p_date:$('mt-d').value,p_notes:$('mt-n').value,p_present:[...f.querySelectorAll('[name=pr]:checked')].map(x=>x.value)})},
+ 'f-loan'(){rpc('nj_loan_request',{g:S.gid,p_principal:+$('ln-p').value,p_due:$('ln-d').value,p_purpose:$('ln-w').value,p_guarantor:$('ln-g').value||null})},
+ 'f-rep'(f){rpc('nj_loan_repay',{p_loan:f.dataset.id,p_amount:+$('rp-a').value,p_method:$('pm-m').value,p_reference:$('pm-ref').value})}
+};
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=FORMS[ev.target.id];f&&f(ev.target)});
+$('lang').addEventListener('click',()=>{lang=lang==='en'?'fr':'en';try{localStorage.setItem('nj.lang',lang)}catch(e){}S.gid&&route().name==='group'?renderGroup():go()});
+$('out').addEventListener('click',async()=>{await sb.auth.signOut();S.profile=null;S.gid=null;location.hash='home'});
 
-/* Claude account sync (only inside Claude; the standalone app keeps data on the device) */
-(async()=>{try{
- if(!window.claude?.use)return;
- const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;
- const me=await user.id();if(!me)return;const base='data/users/'+me;
- const snap=await db.collection(base).get();
- const docs=snap.docs.map(d=>d.data()).filter(g=>g&&g.id&&Array.isArray(g.members)).map(clean);
- cloud={put:g=>db.doc(base+'/'+g.id).set(clean(g)).catch(()=>{}),del:id=>db.doc(base+'/'+id).delete().catch(()=>{})};
- if(docs.length){S.groups=docs;if(!docs.some(g=>g.id===S.active))S.active=docs[0].id;saveLocal()}
- else if(!snap.metadata?.fromCache&&saved){S.groups.filter(g=>!g.sample).forEach(g=>cloud.put(g))}
- render();
-}catch(e){}})();
-
-/* offline install for the standalone version */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* ───────────── boot ───────────── */
+sb.auth.onAuthStateChange(async(ev,session)=>{const changed=(S.session?.user?.id)!==(session?.user?.id);S.session=session;if(changed){await loadProfile();S.sentTo=null;go()}});
+sb.auth.getSession().then(async({data})=>{S.session=data.session;await loadProfile();go()});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>

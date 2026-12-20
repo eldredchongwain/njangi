@@ -1,13 +1,11 @@
 {
   "name": "Njangi",
   "short_name": "Njangi",
-  "description": "Run your njangi: members, rotation, contributions, payouts and WhatsApp reminders.",
+  "description": "Run your njangi together, with two-person confirmation and a history nobody can edit.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#b3261e",
-  "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
