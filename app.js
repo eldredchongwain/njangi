@@ -158,7 +158,7 @@ async function home() {
   const cards = S.groups.map(m => { const g = m.nj_groups; return `<a class="card gcard" href="#g/${esc(g.id)}/round">
     <div class="sec m0"><h2>${esc(g.name)}</h2>${count[g.id] ? `<span class="chip bad">${count[g.id]} · ${esc(t('needsYou'))}</span>` : ''}</div>
     <div class="mut">${esc(fmt(g.amount, g.currency))} · ${esc(t(g.freq))} · ${esc(t(g.kind).split(' (')[0])}</div>
-    <div><span class="chip ${g.status === 'active' ? 'ok' : g.status === 'done' ? 'neu' : 'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status === 'active' ? t(m.role) : t(m.status))}</span>${m.hands > 1 ? ` <span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : ''}</div></a>`; }).join('');
+    <div><span class="chip ${g.status === 'active' ? 'ok' : g.status === 'done' ? 'neu' : 'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status === 'active' ? t(m.role) : t(m.status))}</span>${m.nj_groups.host_token ? ` <span class="chip neu">${esc(t('hosting'))}</span>` : ''}${m.hands > 1 ? ` <span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : ''}</div></a>`; }).join('');
   const pushNudge = pushSupported() && !ls.get('nj.push', false) && !S.offline ? `<div class="note acts" style="align-items:center;margin-bottom:16px"><span style="flex:1 1 200px">${esc(t('notifyOn'))}</span><button class="sun sm" data-a="push">${esc(t('notifyOn').split(' ').slice(0, 3).join(' '))}</button></div>` : '';
   $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${pushNudge}
   <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></div>
@@ -166,7 +166,7 @@ async function home() {
   <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
   <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`; }
 
-function groupForm(g, locked) { g = g || { name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, rules: '' };
+function groupForm(g, locked) { g = g || { host_token: 0, post_mode: 'appoint', name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, rules: '' };
   const dis = locked ? 'disabled' : '';
   return `<label>${esc(t('gname'))}<input id="g-name" required maxlength="60" value="${esc(g.name)}"></label>
   <div class="two"><label>${esc(t('kind'))}<select id="g-kind" ${dis}><option value="rotation"${g.kind === 'rotation' ? ' selected' : ''}>${esc(t('rotation'))}</option><option value="bidding"${g.kind === 'bidding' ? ' selected' : ''}>${esc(t('bidding'))}</option></select></label>
@@ -179,10 +179,13 @@ function groupForm(g, locked) { g = g || { name: '', kind: 'rotation', currency:
   <label>${esc(t('deposit'))}<input id="g-dep" type="number" inputmode="numeric" min="0" value="${esc(g.deposit)}" ${dis}></label>
   <label>${esc(t('socialAmt'))}<input id="g-soc" type="number" inputmode="numeric" min="0" value="${esc(g.social_amount || 0)}"></label>
   <label>${esc(t('loanRate'))}<input id="g-rate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${esc(g.loan_rate)}"></label></div>
+  <label class="chk"><input type="checkbox" id="g-host" ${g.host_token ? 'checked' : ''} ${dis} data-toggle="g-host-box">${esc(t('hasHosting'))}</label>
+  <div id="g-host-box" class="note stack" ${g.host_token ? '' : 'hidden'}><p class="m0 small">${esc(t('hostingHint'))}</p><label>${esc(t('hostToken'))}<input id="g-token" type="number" inputmode="numeric" min="0" value="${esc(g.host_token || 0)}" ${dis}></label></div>
+  <label>${esc(t('postMode'))}<select id="g-postmode" ${dis}><option value="appoint"${g.post_mode !== 'elect' ? ' selected' : ''}>${esc(t('appointMode'))}</option><option value="elect"${g.post_mode === 'elect' ? ' selected' : ''}>${esc(t('electMode'))}</option></select></label>
   <label class="chk"><input type="checkbox" id="g-guar" ${g.require_guarantor ? 'checked' : ''} ${dis}>${esc(t('reqG'))}</label>
   <label class="chk"><input type="checkbox" id="g-loans" ${g.loans_enabled ? 'checked' : ''}>${esc(t('loans'))}</label>
   <label>${esc(t('rules'))}<textarea id="g-rules" rows="4" maxlength="4000" placeholder="${esc(t('rulesPh'))}">${esc(g.rules)}</textarea></label>`; }
-const readGroup = () => ({ name: $('g-name').value.trim(), kind: $('g-kind').value, currency: $('g-cur').value, amount: +$('g-amount').value, freq: $('g-freq').value, start_date: $('g-start').value, late_fine: +$('g-late').value || 0, absence_fine: +$('g-abs').value || 0, deposit: +$('g-dep').value || 0, social_amount: +$('g-soc').value || 0, require_guarantor: $('g-guar').checked, loans_enabled: $('g-loans').checked, loan_rate: +$('g-rate').value || 0, rules: $('g-rules').value.trim() });
+const readGroup = () => ({ name: $('g-name').value.trim(), kind: $('g-kind').value, currency: $('g-cur').value, amount: +$('g-amount').value, freq: $('g-freq').value, start_date: $('g-start').value, late_fine: +$('g-late').value || 0, absence_fine: +$('g-abs').value || 0, deposit: +$('g-dep').value || 0, social_amount: +$('g-soc').value || 0, require_guarantor: $('g-guar').checked, loans_enabled: $('g-loans').checked, loan_rate: +$('g-rate').value || 0, rules: $('g-rules').value.trim(), host_token: $('g-host').checked ? (+$('g-token').value || 0) : 0, post_mode: $('g-postmode').value });
 
 /* ───────────── group data ───────────── */
 async function loadGroup(id) {
@@ -211,15 +214,23 @@ function derive(raw) {
   G.hands = G.active.reduce((s, m) => s + (m.hands || 1), 0);
   G.cur = G.rounds.filter(r => r.cycle === G.g.cycle);
   G.curRound = G.cur.find(r => r.status !== 'received') || null;
-  G.officer = !!G.me && G.me.status === 'active' && G.me.role !== 'member';
-  G.president = !!G.me && G.me.status === 'active' && G.me.role === 'president';
-  G.officers = G.active.filter(m => m.role !== 'member');
+  const act = !!G.me && G.me.status === 'active';
+  G.officer = act && can(G.me.role, 'money');
+  G.witness = act && can(G.me.role, 'witness');
+  G.lead = act && can(G.me.role, 'lead');
+  G.president = act && G.me.role === 'president';
+  G.canMeet = act && can(G.me.role, 'meet');
+  G.officers = G.active.filter(m => can(m.role, 'witness'));
+  G.token = G.g.host_token || 0;
   return G; }
+const CAN = { money: ['president', 'vice_president', 'treasurer'], witness: ['president', 'vice_president', 'treasurer', 'auditor'], lead: ['president', 'vice_president'], meet: ['president', 'vice_president', 'treasurer', 'secretary'] };
+const can = (role, cap) => CAN[cap].includes(role);
+const roleLabel = m => (m.post_title ? m.post_title + ' · ' : '') + t(m.role);
 const M = id => S.g.members.find(m => m.id === id);
 const byUser = u => S.g.members.find(m => m.user_id === u);
 const color = m => COLORS[Math.max(0, S.g.members.indexOf(m)) % 8];
-function canWitness(memberId, starter) { const G = S.g, me = G.me; if (!me || me.status !== 'active') return false; if (starter && starter === G.uid) return false; if (me.id === memberId) return false; if (me.role !== 'member') return true; const subj = M(memberId); return G.officers.length < 2 && subj && subj.role !== 'member'; }
-function canApprove(r) { const G = S.g, me = G.me; if (!me || me.status !== 'active' || r.recorded_by === G.uid) return false; const others = G.active.filter(o => o.user_id !== r.recorded_by && o.id !== r.beneficiary_id); if (me.id === r.beneficiary_id && others.length) return false; return G.officer || !others.some(o => o.role !== 'member'); }
+function canWitness(memberId, starter) { const G = S.g, me = G.me; if (!me || me.status !== 'active') return false; if (starter && starter === G.uid) return false; if (me.id === memberId) return false; if (can(me.role, 'witness')) return true; const subj = M(memberId); return G.officers.length < 2 && subj && can(subj.role, 'witness'); }
+function canApprove(r) { const G = S.g, me = G.me; if (!me || me.status !== 'active' || r.recorded_by === G.uid) return false; const others = G.active.filter(o => o.user_id !== r.recorded_by && o.id !== r.beneficiary_id); if (me.id === r.beneficiary_id && others.length) return false; return G.witness || !others.some(o => can(o.role, 'witness')); }
 
 async function openGroup(id, tab) {
   S.gid = id; S.tab = ['round', 'members', 'social', 'votes', 'meetings', 'fund', 'dash', 'ledger', 'setup'].includes(tab) ? tab : 'round';
@@ -275,7 +286,7 @@ function groupWheel(hi) { const G = S.g;
 
 function vRound() { const G = S.g, g = G.g;
   if (g.status === 'forming') return vForming();
-  if (g.status === 'done' || !G.curRound) return `<div class="grid"><div class="card wheel">${groupWheel(null)}</div><div class="card stack"><h2>${esc(t('done'))}</h2><p class="mut m0">${esc(t('newCycleHint'))}</p>${G.president ? `<button class="pri" data-a="newcycle">${esc(t('newCycle'))}</button>` : ''}</div></div>` + vSchedule();
+  if (g.status === 'done' || !G.curRound) return `<div class="grid"><div class="card wheel">${groupWheel(null)}</div><div class="card stack"><h2>${esc(t('done'))}</h2><p class="mut m0">${esc(t('newCycleHint'))}</p>${G.lead ? `<button class="pri" data-a="newcycle">${esc(t('newCycle'))}</button>` : ''}</div></div>` + vSchedule();
   const r = G.curRound, ben = r.beneficiary_id && M(r.beneficiary_id), pays = G.payments.filter(p => p.round_id === r.id);
   const settled = pays.filter(p => p.status === 'settled'), got = settled.reduce((s, p) => s + p.amount, 0), pot = g.amount * G.hands, pct = Math.round(got / Math.max(1, pot) * 100);
   const rows = G.active.map(m => payRow(m, r, pays.find(p => p.member_id === m.id))).join('');
@@ -283,10 +294,11 @@ function vRound() { const G = S.g, g = G.g;
   <div class="card"><div class="mut">${esc(t('round'))} ${r.idx + 1} ${esc(t('of'))} ${G.cur.length} · ${esc(nice(r.due_date))}</div>
   <div class="big">${esc(fmt(got))}</div><div class="bar"><i style="width:${pct}%"></i></div>
   <div class="mut">${settled.length}/${G.active.length} ${esc(t('paidOf'))} · ${esc(fmt(Math.max(0, pot - got)))} ${esc(t('owed'))}</div>
+  ${G.token ? `<div class="mut">${esc(t('tokens'))}: ${esc(fmt(settled.reduce((s, p) => s + (p.token || 0), 0)))} → ${esc(ben ? ben.display_name : '—')}</div>` : ''}
   ${g.kind === 'bidding' && !r.beneficiary_id ? bidPanel(r) : ''}
   <div class="mt8">${rows}</div>${payoutPanel(r, ben, settled.length)}
   <a class="btn ghost wfull mt8" target="_blank" rel="noopener" href="${esc(wa('', summary(r)))}">${esc(t('share'))}</a></div></div>` + vSchedule(); }
-function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late = today() > r.due_date, amt = G.g.amount * (m.hands || 1); let chip, acts = '';
+function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late = today() > r.due_date, tok = r.beneficiary_id === m.id ? 0 : G.token, amt = G.g.amount * (m.hands || 1); let chip, acts = '';
   if (!p) { chip = `<span class="chip ${late ? 'bad' : 'due'}">${esc(late ? t('late') : t('due'))}</span>`;
     if (isMe) acts += `<button class="sun sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('iPaid'))}</button>`;
     if (canWitness(m.id)) acts += `<button class="ghost sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('record'))}</button>`;
@@ -298,7 +310,7 @@ function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late 
     if (canMe || canOff) acts += `<button class="pri sm" data-a="confirmpay" data-id="${esc(p.id)}">${esc(t('confirm'))}</button>`;
     if (!disp && (canMe || canOff)) acts += `<button class="ghost sm" data-a="disputepay" data-id="${esc(p.id)}">${esc(t('dispute'))}</button>`;
     if (G.officer || (p.created_by === G.uid && !disp)) acts += `<button class="ghost sm" data-a="voidpay" data-id="${esc(p.id)}">${esc(t('void'))}</button>`; }
-  const detail = [m.hands > 1 ? `×${m.hands} · ${fmt(amt)}` : '', p && p.reference && ('#' + p.reference), p && p.dispute_reason && ('“' + p.dispute_reason + '”')].filter(Boolean).join(' · ');
+  const detail = [m.hands > 1 || tok ? `${m.hands > 1 ? '×' + m.hands + ' · ' : ''}${fmt(amt)}${tok ? ' + ' + fmt(tok) + ' ' + t('tokenShort') : ''}` : '', p && p.reference && ('#' + p.reference), p && p.dispute_reason && ('“' + p.dispute_reason + '”')].filter(Boolean).join(' · ');
   return `<div class="row"><div class="av" style="background:${color(m)}">${esc(ini(m.display_name))}</div><div class="who"><b>${esc(m.display_name)}${r.beneficiary_id === m.id ? ' ★' : ''}</b><span class="mut">${esc(detail)}${p && p.proof_path ? ` <a href="#" data-a="proof" data-id="${esc(p.proof_path)}">📎</a>` : ''}</span></div>${chip}<div class="acts">${acts}</div></div>`; }
 function bidPanel(r) { const G = S.g, bids = G.bids.filter(b => b.round_id === r.id), me = G.me, wins = me ? G.cur.filter(x => x.beneficiary_id === me.id).length : 0;
   return `<div class="note stack mt8"><h3>${esc(t('bids'))}</h3>${bids.length ? bids.map(b => `<div class="acts" style="justify-content:space-between"><span>${esc(M(b.member_id)?.display_name)}</span><b>${esc(fmt(b.amount))}</b></div>`).join('') : `<span class="mut">${esc(t('noBids'))}</span>`}
@@ -306,7 +318,7 @@ function bidPanel(r) { const G = S.g, bids = G.bids.filter(b => b.round_id === r
   ${G.officer ? `<button class="pri" data-a="closebid" data-id="${esc(r.id)}">${esc(t('closeBid'))}</button>` : ''}</div>`; }
 function payoutPanel(r, ben, settledN) { const G = S.g; if (!ben) return ''; const who = x => esc(byUser(x)?.display_name || '?'); let h = `<div class="note stack mt8"><h3>${esc(t('payout'))}</h3>`;
   if (r.status === 'open') h += G.officer ? `<button class="pri" data-a="recpayout" data-id="${esc(r.id)}" data-all="${settledN >= G.active.length ? 1 : 0}">${esc(t('recordPayout'))} ${esc(ben.display_name)}</button>` : `<span class="mut">${esc(t('due'))}</span>`;
-  else { h += `<div>${esc(fmt(r.payout_amount))} → <b>${esc(ben.display_name)}</b></div><div class="mut">${esc(t('recordedBy'))} ${who(r.recorded_by)} · ${esc(when(r.recorded_at))}${r.override_reason ? ` · “${esc(r.override_reason)}”` : ''}</div>`;
+  else { h += `<div>${esc(fmt(r.payout_amount))}${r.token_total ? ' + ' + esc(fmt(r.token_total)) + ' ' + esc(t('tokenShort')) : ''} → <b>${esc(ben.display_name)}</b></div><div class="mut">${esc(t('recordedBy'))} ${who(r.recorded_by)} · ${esc(when(r.recorded_at))}${r.override_reason ? ` · “${esc(r.override_reason)}”` : ''}</div>`;
     if (r.approved_by) h += `<div class="mut">${esc(t('approvedBy'))} ${who(r.approved_by)} · ${esc(when(r.approved_at))}</div>`;
     if (r.status === 'recorded') h += canApprove(r) ? `<button class="pri" data-a="apppayout" data-id="${esc(r.id)}">${esc(t('approvePayout'))}</button>` : `<span class="chip due">${esc(t('waitApprove'))}</span>`;
     if (r.status === 'approved') h += G.me && G.me.id === r.beneficiary_id ? `<button class="sun" data-a="recvpayout" data-id="${esc(r.id)}">${esc(t('iReceived'))}</button>` : `<span class="chip due">${esc(t('waitReceive'))}</span>`; }
@@ -319,7 +331,7 @@ function vSchedule() { const G = S.g; if (!G.cur.length) return '';
 function summary(r) { const G = S.g, ben = r.beneficiary_id && M(r.beneficiary_id), pays = G.payments.filter(p => p.round_id === r.id);
   return [`*${G.g.name}* — ${t('round')} ${r.idx + 1}/${G.cur.length} (${nice(r.due_date)})`, `${t('pot')}: ${fmt(G.g.amount * G.hands - r.bid_amount)}${ben ? ' → ' + ben.display_name : ''}`, '',
     ...G.active.map(m => { const p = pays.find(x => x.member_id === m.id); return (p && p.status === 'settled' ? '✅ ' : p ? '🕓 ' : '⏳ ') + m.display_name; }), '', t('publicLink') + ': ' + base() + '#view/' + G.g.share_token].join('\n'); }
-function remindText(m, r) { const G = S.g, ben = r.beneficiary_id && M(r.beneficiary_id), a = fmt(G.g.amount * (m.hands || 1)), link = base() + '#g/' + G.g.id + '/round';
+function remindText(m, r) { const G = S.g, ben = r.beneficiary_id && M(r.beneficiary_id), a = fmt(G.g.amount * (m.hands || 1) + (r.beneficiary_id === m.id ? 0 : G.token)), link = base() + '#g/' + G.g.id + '/round';
   if (lang === 'fr') return `Salut ${first(m.display_name)}, petit rappel : ta cotisation de ${a} pour *${G.g.name}* (tour ${r.idx + 1}, ${nice(r.due_date)}) est en attente${ben ? '. La cagnotte va à ' + ben.display_name : ''}. Confirme dans l’appli : ${link}`;
   if (lang === 'pcm') return `Hello ${first(m.display_name)}, small reminder: ya ${a} for *${G.g.name}* (turn ${r.idx + 1}, ${nice(r.due_date)}) never enter${ben ? '. Pot go to ' + ben.display_name : ''}. Mark am for app: ${link}`;
   return `Hi ${first(m.display_name)}, friendly reminder: your ${a} for *${G.g.name}* (round ${r.idx + 1}, ${nice(r.due_date)}) is still pending${ben ? '. The pot goes to ' + ben.display_name : ''}. Mark it in the app: ${link}`; }
@@ -332,7 +344,7 @@ function vForming() { const G = S.g, g = G.g;
   const ready = ck.every(c => c[0]);
   return `<div class="grid"><div class="card stack">${inviteCard()}</div>
   <div class="card stack"><h2>${esc(t('checklist'))}</h2><ul class="plain">${ck.map(c => `<li>${c[0] ? '✅' : '⬜'} ${esc(c[1])}</li>`).join('')}</ul><p class="mut m0">${esc(t('drawHint'))}</p>
-  ${G.president ? `<div class="acts"><button class="pri" data-a="draw" ${ready ? '' : 'disabled'}>${esc(t('drawRandom'))}</button><button class="ghost" data-a="agreed" ${ready ? '' : 'disabled'}>${esc(t('drawAgreed'))}</button></div>` : ''}
+  ${G.lead ? `<div class="acts"><button class="pri" data-a="draw" ${ready ? '' : 'disabled'}>${esc(t('drawRandom'))}</button><button class="ghost" data-a="agreed" ${ready ? '' : 'disabled'}>${esc(t('drawAgreed'))}</button></div>` : ''}
   <div class="wheel">${groupWheel(null)}</div></div></div>`; }
 function inviteCard() { const G = S.g, link = base() + '#join/' + G.g.invite_code;
   const msg = (lang === 'fr' ? `Rejoins notre njangi *${G.g.name}* (${fmt(G.g.amount)} / ${t(G.g.freq).toLowerCase()}). Code : ${G.g.invite_code}\n` : lang === 'pcm' ? `Join our njangi *${G.g.name}* (${fmt(G.g.amount)}, ${t(G.g.freq).toLowerCase()}). Code: ${G.g.invite_code}\n` : `Join our njangi *${G.g.name}* (${fmt(G.g.amount)}, ${t(G.g.freq).toLowerCase()}). Code: ${G.g.invite_code}\n`) + link;
@@ -343,7 +355,7 @@ function inviteCard() { const G = S.g, link = base() + '#join/' + G.g.invite_cod
 /* ───────────── members ───────────── */
 function vMembers() { const G = S.g, forming = G.g.status === 'forming';
   const rows = G.members.map(m => { const isMe = G.me && G.me.id === m.id;
-    const tags = [m.status !== 'active' ? `<span class="chip due">${esc(t(m.status))}</span>` : `<span class="chip neu">${esc(t(m.role))}</span>`,
+    const tags = [m.status !== 'active' ? `<span class="chip due">${esc(t(m.status))}</span>` : `<span class="chip neu">${esc(roleLabel(m))}</span>`,
       m.hands > 1 ? `<span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : '',
       m.status === 'active' && m.rules_version < G.g.rules_version ? `<span class="chip bad">${esc(t('rulesNo'))}</span>` : '',
       G.g.deposit && m.status === 'active' ? `<span class="chip ${m.deposit_paid ? 'ok' : 'due'}">${esc(t('depositPaid'))}${m.deposit_paid ? ' ✓' : ''}</span>` : '',
@@ -353,13 +365,13 @@ function vMembers() { const G = S.g, forming = G.g.status === 'forming';
     if (G.officer && forming && m.status === 'active') acts += `<label class="inl">${esc(t('hands'))} <select data-hands="${esc(m.id)}" aria-label="${esc(t('hands'))}">${[1, 2, 3, 4, 5].map(h => `<option${(m.hands || 1) === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
     if (G.officer && forming && m.role !== 'president' && !isMe) acts += `<button class="ghost sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="removed">${esc(t('remove'))}</button>`;
     if (m.status === 'invited' && G.officer && phoneNo(m.phone)) acts += `<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(wa(phoneNo(m.phone), t('inviteHint') + ' ' + base() + '#join/' + G.g.invite_code))}">WhatsApp</a>`;
-    if (G.president && m.status === 'active' && !isMe) acts += m.role === 'member' ? `<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="treasurer">${esc(t('makeTreasurer'))}</button>` : `<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="member">${esc(t('makeMember'))}</button>`;
-    if (G.president && m.status === 'active' && !isMe) acts += `<button class="ghost sm" data-a="role" data-id="${esc(m.id)}" data-r="president">${esc(t('makePresident'))}</button>`;
+    if (G.g.post_mode !== 'elect' && G.lead && m.status === 'active' && (G.president || !can(m.role, 'lead'))) acts += `<button class="ghost sm" data-a="post" data-id="${esc(m.id)}">${esc(t('changePost'))}</button>`;
+    if (G.g.post_mode === 'elect' && G.me && G.me.status === 'active' && m.status === 'active') acts += `<button class="ghost sm" data-a="propose" data-id="${esc(m.id)}">${esc(t('proposePost'))}</button>`;
     if (G.g.deposit && m.status === 'active' && !m.deposit_paid && canWitness(m.id)) acts += `<button class="ghost sm" data-a="deposit" data-id="${esc(m.id)}">${esc(t('depositMark'))}</button>`;
     if (m.status === 'active' && G.me && G.me.status === 'active') acts += `<button class="ghost sm" data-a="statement" data-id="${esc(m.id)}">${esc(t('statement'))}</button>`;
     if (m.user_id && m.status === 'active') acts += `<button class="ghost sm" data-a="track" data-id="${esc(m.user_id)}">${esc(t('track'))}</button>`;
     return `<div class="row"><div class="av" style="background:${color(m)}">${m.position || esc(ini(m.display_name))}</div><div class="who"><b>${esc(m.display_name)}</b><span>${tags}</span></div><div class="acts">${acts}</div></div>`; }).join('');
-  return `<div class="grid"><div class="card">${forming && G.officer ? `<p class="mut m0">${esc(t('handsHint'))}</p>` : ''}${rows}</div><div class="card stack">${forming ? inviteCard() : `<h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p><div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + G.g.share_token)}">${esc(t('copyLink'))}</button><a class="btn ghost" href="#view/${esc(G.g.share_token)}">${esc(t('readOnly'))}</a></div>`}
+  return `<div class="grid"><div class="card"><p class="mut m0">${esc(G.g.post_mode === 'elect' ? t('electHint') : t('appointHint'))}</p>${forming && G.officer ? `<p class="mut m0">${esc(t('handsHint'))}</p>` : ''}${rows}</div><div class="card stack">${forming ? inviteCard() : `<h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p><div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + G.g.share_token)}">${esc(t('copyLink'))}</button><a class="btn ghost" href="#view/${esc(G.g.share_token)}">${esc(t('readOnly'))}</a></div>`}
   ${G.me && forming && G.me.role !== 'president' ? `<button class="ghost" data-a="mstatus" data-id="${esc(G.me.id)}" data-s="removed">${esc(t('leave'))}</button>` : ''}</div></div>`; }
 
 /* ───────────── social / emergency fund ───────────── */
@@ -382,7 +394,7 @@ function vVotes() { const G = S.g, me = G.me, n = G.active.length;
   const cards = G.votes.map(v => { const bs = G.ballots.filter(b => b.vote_id === v.id), yes = bs.filter(b => b.choice).length, no = bs.length - yes, mine = me && bs.find(b => b.member_id === me.id);
     const st = v.status === 'open' ? `<span class="chip due">${esc(t('open'))} · ${esc(t('closes'))} ${esc(when(v.closes_at))}</span>` : `<span class="chip ${v.status === 'passed' ? 'ok' : 'bad'}">${esc(t(v.status))}</span>`;
     const who = c => bs.filter(b => b.choice === c).map(b => M(b.member_id)?.display_name).filter(Boolean).join(', ');
-    return `<div class="card stack"><div class="sec m0"><h3 style="margin-right:auto">${esc(v.question)}</h3>${st}</div>${v.details ? `<div class="pre mut">${esc(v.details)}</div>` : ''}
+    return `<div class="card stack"><div class="sec m0"><h3 style="margin-right:auto">${esc(v.action === 'set_post' ? `${t('post')}: ${M(v.action_member)?.display_name || '?'} → ${t(v.action_role)}${v.action_title ? ' (' + v.action_title + ')' : ''}` : v.question)}</h3>${st}</div>${v.details ? `<div class="pre mut">${esc(v.details)}</div>` : ''}
     <div class="bar dual"><i style="width:${yes / Math.max(1, n) * 100}%"></i><b style="width:${no / Math.max(1, n) * 100}%"></b></div>
     <div class="mut">${esc(t('yesV'))} ${yes} · ${esc(t('noV'))} ${no} · ${n} ${esc(t('members').toLowerCase())}</div>
     ${yes ? `<div class="mut">✓ ${esc(who(true))}</div>` : ''}${no ? `<div class="mut">✗ ${esc(who(false))}</div>` : ''}
@@ -398,10 +410,10 @@ function vMeetings() { const G = S.g, me = G.me;
      ${host ? `<div class="mut">${esc(t('host'))}: <b>${esc(host.display_name)}</b></div>` : ''}${mt.agenda ? `<div><b>${esc(t('agenda'))}</b><div class="pre">${esc(mt.agenda)}</div></div>` : ''}
      ${items ? `<ul class="plain">${items}</ul>` : ''}
      ${mt.status === 'planned' && me && me.status === 'active' ? `<form class="acts nowrap f-bring" data-id="${esc(mt.id)}"><input name="item" maxlength="80" placeholder="${esc(t('bringPh'))}" aria-label="${esc(t('bring'))}"><button class="sun" type="submit">${esc(t('bring'))}</button></form>` : ''}
-     ${mt.status === 'planned' && G.officer ? `<button class="pri" data-a="holdmeeting" data-id="${esc(mt.id)}">${esc(t('holdMeeting'))}</button>` : ''}
+     ${mt.status === 'planned' && G.canMeet ? `<button class="pri" data-a="holdmeeting" data-id="${esc(mt.id)}">${esc(t('holdMeeting'))}</button>` : ''}
      ${mt.notes ? `<div><b>${esc(t('notes'))}</b><div class="pre">${esc(mt.notes)}</div></div>` : ''}
      ${abs.length ? `<div><b>${esc(t('absent'))}</b>${abs.map(a => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(M(a.member_id)?.display_name)}${a.fine ? ' · ' + esc(fmt(a.fine)) : ''}</span>${a.fine ? (a.fine_paid ? `<span class="chip ok">${esc(t('finePaid'))}</span>` : canWitness(a.member_id) ? `<button class="ghost sm" data-a="finepaid" data-m="${esc(mt.id)}" data-id="${esc(a.member_id)}">${esc(t('markFinePaid'))}</button>` : '') : ''}</div>`).join('')}</div>` : ''}</div>`; };
-  return `<div class="stack">${G.officer ? `<div class="card acts" style="align-items:center"><h2 style="margin-right:auto">${esc(t('meetings'))}</h2><button class="sun" data-a="planmeeting">${esc(t('planMeeting'))}</button></div>` : ''}${G.meetings.map(card).join('') || '<div class="card"><p class="mut m0">—</p></div>'}</div>`; }
+  return `<div class="stack">${G.canMeet ? `<div class="card acts" style="align-items:center"><h2 style="margin-right:auto">${esc(t('meetings'))}</h2><button class="sun" data-a="planmeeting">${esc(t('planMeeting'))}</button></div>` : ''}${G.meetings.map(card).join('') || '<div class="card"><p class="mut m0">—</p></div>'}</div>`; }
 
 /* ───────────── fund & loans ───────────── */
 function vFund() { const G = S.g, g = G.g;
@@ -421,7 +433,7 @@ function stats() { const G = S.g, curIds = new Set(G.cur.map(r => r.id));
   const settled = G.payments.filter(p => p.status === 'settled');
   const per = G.active.map(m => { const ps = settled.filter(p => p.member_id === m.id), onT = ps.filter(p => !p.fine).length;
     const open = G.curRound && G.curRound.due_date <= today() && !G.payments.some(p => p.round_id === G.curRound.id && p.member_id === m.id && p.status !== 'void') ? G.g.amount * (m.hands || 1) : 0;
-    return { m, paid: ps.reduce((s, p) => s + p.amount, 0), fines: ps.reduce((s, p) => s + p.fine, 0), count: ps.length, onTime: onT, turns: G.rounds.filter(r => r.beneficiary_id === m.id && r.status === 'received').reduce((s, r) => s + (r.payout_amount || 0), 0), outstanding: open,
+    return { m, paid: ps.reduce((s, p) => s + p.amount + (p.token || 0), 0), fines: ps.reduce((s, p) => s + p.fine, 0), count: ps.length, onTime: onT, turns: G.rounds.filter(r => r.beneficiary_id === m.id && r.status === 'received').reduce((s, r) => s + (r.payout_amount || 0) + (r.token_total || 0), 0), outstanding: open,
       social: G.social.filter(s => s.kind === 'in' && s.status === 'settled' && s.member_id === m.id).reduce((s, x) => s + x.amount, 0) }; });
   return { per, collected: settled.reduce((s, p) => s + p.amount, 0), fines: settled.reduce((s, p) => s + p.fine, 0), paidOut: G.rounds.filter(r => r.status === 'received').reduce((s, r) => s + (r.payout_amount || 0), 0),
     onTime: settled.length ? Math.round(settled.filter(p => !p.fine).length / settled.length * 100) : 0, outstanding: per.reduce((s, x) => s + x.outstanding, 0), curIds }; }
@@ -432,8 +444,8 @@ function vDash() { const G = S.g, st = stats(); const k = (l, v) => `<div><div c
   <div class="card mt20 scroll"><h2>${esc(t('perMember'))}</h2><table><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('contributed'))}</th><th>${esc(t('onTime'))}</th><th>${esc(t('finesT'))}</th><th>${esc(t('turns'))}</th><th>${esc(t('outstanding'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
 function printDoc(html) { $('print').innerHTML = html; setTimeout(() => window.print(), 50); }
 function statementHtml(m) { const G = S.g; const rows = [];
-  for (const r of G.rounds) { const p = G.payments.find(x => x.round_id === r.id && x.member_id === m.id); if (p) rows.push([p.created_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t(p.method)}${p.reference ? ' #' + p.reference : ''}`, -(p.amount + p.fine), p.status === 'settled' ? t('paid') : t('waitOfficer')]);
-    if (r.beneficiary_id === m.id && r.status === 'received') rows.push([r.received_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t('pot')}`, r.payout_amount, t('received')]); }
+  for (const r of G.rounds) { const p = G.payments.find(x => x.round_id === r.id && x.member_id === m.id); if (p) rows.push([p.created_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t(p.method)}${p.reference ? ' #' + p.reference : ''}`, -(p.amount + (p.token || 0) + p.fine), p.status === 'settled' ? t('paid') : t('waitOfficer')]);
+    if (r.beneficiary_id === m.id && r.status === 'received') rows.push([r.received_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t('pot')}${r.token_total ? ' + ' + t('tokenShort') : ''}`, r.payout_amount + (r.token_total || 0), t('received')]); }
   G.social.filter(s => s.member_id === m.id && s.status === 'settled').forEach(s => rows.push([s.created_at, t('socialBal') + (s.reason ? ' · ' + s.reason : ''), s.kind === 'in' ? -s.amount : s.amount, t('settled')]));
   G.loans.filter(l => l.member_id === m.id && ['disbursed', 'repaid'].includes(l.status)).forEach(l => rows.push([l.disbursed_at, t('loanList') + (l.purpose ? ' · ' + l.purpose : ''), l.principal, t(l.status)]));
   G.reps.filter(x => G.loans.some(l => l.id === x.loan_id && l.member_id === m.id) && x.status === 'settled').forEach(x => rows.push([x.created_at, t('repay'), -x.amount, t('settled')]));
@@ -450,7 +462,7 @@ function reportHtml() { const G = S.g, st = stats();
 
 /* ───────────── history ───────────── */
 function ledSentence(e) { const d = e.detail || {}, a = e.actor ? (byUser(e.actor)?.display_name || '?') : '⚙︎';
-  const v = { ...d, a, amount: d.amount != null ? fmt(d.amount) : '', principal: d.principal != null ? fmt(d.principal) : '', bid: d.bid != null ? fmt(d.bid) : '', method: d.method ? t(d.method) : '', ref: d.reference ? ' #' + d.reference : '', role: d.role ? t(d.role).toLowerCase() : '', order: Array.isArray(d.order) ? d.order.join(' → ') : '', date: d.date ? nice(d.date) : '', why: d.reason ? ` (“${d.reason}”)` : '' };
+  const v = { ...d, a, amount: d.amount != null ? fmt(d.amount) : '', principal: d.principal != null ? fmt(d.principal) : '', bid: d.bid != null ? fmt(d.bid) : '', method: d.method ? t(d.method) : '', ref: d.reference ? ' #' + d.reference : '', role: d.role ? (d.title ? d.title + ' (' + t(d.role).toLowerCase() + ')' : t(d.role).toLowerCase()) : '', order: Array.isArray(d.order) ? d.order.join(' → ') : '', date: d.date ? nice(d.date) : '', why: d.reason ? ` (“${d.reason}”)` : '' };
   const tpl = (LED[lang] && LED[lang][e.action]) || LED.en[e.action] || e.action; return tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''); }
 function vLedger() { const G = S.g;
   return `<div class="card"><div class="sec"><h2>${esc(t('ledger'))}</h2><button class="ghost sm" data-a="copyledger">${esc(t('copyLedger'))}</button></div><p class="mut">${esc(t('ledgerHint'))}</p>
@@ -509,7 +521,10 @@ const A = {
   setguar() { rpc('nj_set_guarantor', { g: S.gid, p_guarantor: $('pick-g').value }); },
   guar(el) { rpc('nj_guarantor_respond', { p_member: el.dataset.id, p_ok: el.dataset.ok === '1' }); },
   mstatus(el) { const go2 = () => rpc('nj_set_member_status', { p_member: el.dataset.id, p_status: el.dataset.s }); el.dataset.s === 'removed' ? ask(t('confirmDel'), t('remove'), go2) : go2(); },
-  role(el) { rpc('nj_set_role', { p_member: el.dataset.id, p_role: el.dataset.r }); },
+  post(el) { const m = M(el.dataset.id), roles = S.g.president ? ['member', 'treasurer', 'secretary', 'auditor', 'vice_president', 'president'] : ['member', 'treasurer', 'secretary', 'auditor'];
+    modal(`<form id="f-post" class="stack" data-id="${esc(m.id)}"><h3>${esc(t('changePost'))} · ${esc(m.display_name)}</h3><label>${esc(t('post'))}<select id="po-r">${roles.map(r => `<option value="${r}"${m.role === r ? ' selected' : ''}>${esc(t(r))}</option>`).join('')}</select></label><label>${esc(t('customTitle'))}<input id="po-t" maxlength="40" value="${esc(m.post_title || '')}" placeholder="${esc(t('customTitlePh'))}"></label><p class="mut m0">${esc(t('postPowers'))}</p>${btns(t('save'))}</form>`); },
+  propose(el) { const m = M(el.dataset.id);
+    modal(`<form id="f-propose" class="stack" data-id="${esc(m.id)}"><h3>${esc(t('proposePost'))} · ${esc(m.display_name)}</h3><label>${esc(t('post'))}<select id="pp-r">${['member', 'treasurer', 'secretary', 'auditor', 'vice_president', 'president'].map(r => `<option value="${r}"${m.role === r ? ' selected' : ''}>${esc(t(r))}</option>`).join('')}</select></label><label>${esc(t('customTitle'))}<input id="pp-t" maxlength="40" value="${esc(m.post_title || '')}" placeholder="${esc(t('customTitlePh'))}"></label><label>${esc(t('days'))}<input id="pp-n" type="number" min="1" max="14" value="3" required></label><p class="mut m0">${esc(t('postPowers'))}</p>${btns(t('send'))}</form>`); },
   deposit(el) { rpc('nj_mark_deposit', { p_member: el.dataset.id, p_paid: true }); },
   async track(el) { const { data } = await sb.rpc('nj_reliability', { p_user: el.dataset.id }); const m = S.g.members.find(x => x.user_id === el.dataset.id);
     modal(`<h3>${esc(t('track'))} · ${esc(m?.display_name)}</h3>${data ? `<div class="two"><div><div class="big">${data.payments ? Math.round(data.on_time / data.payments * 100) : 0}%</div><span class="mut">${esc(t('onTime'))} (${data.on_time}/${data.payments} ${esc(t('payments'))})</span></div><div><div class="big">${data.missed}</div><span class="mut">${esc(t('missed'))}</span></div><div><div class="big">${data.cycles_completed}</div><span class="mut">${esc(t('cyclesDone'))}</span></div><div><div class="big">${data.loans_repaid}</div><span class="mut">${esc(t('loansRepaid'))}</span></div></div>` : `<p class="mut">${esc(t('hidden'))}</p>`}<button class="ghost" data-a="close">OK</button>`); },
@@ -525,7 +540,8 @@ const A = {
   mv(el) { const i = +el.dataset.i, j = i + +el.dataset.d, o = A._order; [o[i], o[j]] = [o[j], o[i]]; A.renderAgreed(); },
   agreedgo() { ask(t('drawConfirm'), t('drawAgreed'), () => rpc('nj_draw', { g: S.gid, p_agreed_order: A._order })); },
   pay(el) { const m = M(el.dataset.id), isMe = S.g.me && S.g.me.id === m.id;
-    modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount * (m.hands || 1)))}</h3>
+    const tk = S.g.curRound.beneficiary_id === m.id ? 0 : S.g.token;
+    modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount * (m.hands || 1) + tk))}</h3>${tk ? `<p class="mut m0">${esc(fmt(S.g.g.amount * (m.hands || 1)))} + ${esc(fmt(tk))} ${esc(t('tokenShort'))}</p>` : ''}
     ${C.payments && isMe ? `<div class="note stack"><label>${esc(t('payPhone'))}<input id="mm-phone" type="tel" inputmode="tel" value="${esc(m.phone || '')}"></label><button type="button" class="sun" data-a="paynow" data-id="${esc(m.id)}">${esc(t('payNow'))}</button></div>` : ''}
     <label>${esc(t('method'))}${methodSel()}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
   async paynow(el) { const phone = $('mm-phone').value.trim(); if (!phone) return;
@@ -565,7 +581,8 @@ const A = {
 const ONCE = new Set(['confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (!f) return; if (el.dataset.a !== 'ovclose' && el.tagName !== 'A') ev.preventDefault();
   if (ONCE.has(el.dataset.a)) { if (el.disabled) return; el.disabled = true; setTimeout(() => { el.disabled = false; }, 4000); } f(el, ev); });
-document.addEventListener('change', ev => { const h = ev.target.closest('[data-hands]'); if (h) rpc('nj_set_hands', { p_member: h.dataset.hands, p_hands: +h.value }); });
+document.addEventListener('change', ev => { const tg = ev.target.closest('[data-toggle]'); if (tg) { const box = $(tg.dataset.toggle); if (box) box.hidden = !tg.checked; }
+  const h = ev.target.closest('[data-hands]'); if (h) rpc('nj_set_hands', { p_member: h.dataset.hands, p_hands: +h.value }); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('modal').innerHTML) modal(''); });
 
 const FORMS = {
@@ -576,6 +593,8 @@ const FORMS = {
   async 'f-join'() { const c = $('j-code').value.trim(); if (!c) return; const { data, error } = await sb.rpc('nj_join', { p_code: c }); if (error) return toast(errText(error)); location.hash = 'g/' + data + '/members'; },
   async 'f-newg'() { const { data, error } = await sb.rpc('nj_create_group', { p: readGroup() }); if (error) return toast(errText(error)); modal(''); location.hash = 'g/' + data + '/round'; },
   'f-gset'() { rpc('nj_update_group', { g: S.gid, p: readGroup() }, '✓'); },
+  'f-post'(f) { const r = $('po-r').value, go2 = () => rpc('nj_set_role', { p_member: f.dataset.id, p_role: r, p_title: $('po-t').value }); r === 'president' ? ask(t('makePresidentConfirm'), t('yes'), go2) : go2(); },
+  async 'f-propose'(f) { if (await rpc('nj_propose_post', { p_member: f.dataset.id, p_role: $('pp-r').value, p_title: $('pp-t').value, p_days: +$('pp-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   'f-inv'() { rpc('nj_invite', { g: S.gid, p_name: $('i-name').value.trim(), p_phone: $('i-phone').value.trim() }); },
   async 'f-pay'(f) { const btn = f.querySelector('[type=submit]'); btn.disabled = true; let path = null; const file = $('pm-file').files[0];
     if (file) { if (!navigator.onLine) { btn.disabled = false; return toast(t('offlineSaved')); } path = S.gid + '/' + crypto.randomUUID() + '.' + ((file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')); const up = await sb.storage.from('nj-proofs').upload(path, file, { contentType: file.type }); if (up.error) { btn.disabled = false; return toast(up.error.message); } }

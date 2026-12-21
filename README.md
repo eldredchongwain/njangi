@@ -31,6 +31,17 @@ Every rule is enforced **in the database**, through `security definer` functions
 - Invite by code, link or WhatsApp. You can also pre-add someone by phone number, and they're approved automatically when they sign in with it.
 - Rounds: "I paid" / record / confirm / dispute / cancel, with an optional MoMo/OM transaction ID and screenshot, late fines added automatically, WhatsApp reminders and round summaries.
 - Pot handover: record → approve (by a different person) → the beneficiary confirms receipt.
+- **Hosting (optional):** groups that host a gathering on payout day tick "This njangi has hosting" and set a token. Every member except the beneficiary adds it to their contribution, and it goes to the beneficiary with the pot, shown separately. Groups without hosting never see it.
+- **Posts of responsibility:** president, vice-president, treasurer, secretary and auditor/censor, plus a custom title per member (e.g. "Chief host"). Each group chooses before the draw whether the **president appoints** posts or **members elect** them by vote. In elect mode, a passed vote applies the post automatically.
+
+  | Post | Can do |
+  |---|---|
+  | President | Everything, including handing over the presidency |
+  | Vice-president | Acts for the president: draw, new cycle, appointing other posts; handles money |
+  | Treasurer | Records payments and handovers, settings, invitations |
+  | Auditor / censor | Second-person confirmations of payments and handovers (can't record payouts) |
+  | Secretary | Meetings: planning, attendance, minutes (no money) |
+  | Custom title | A name only, with no extra powers |
 
 **Money beyond the rotation**
 - **Social fund** for deaths, births, illness and other life events. Contributions are confirmed by both sides. Payouts need a second person's approval, and the person helped confirms they received the money.
@@ -54,7 +65,7 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…007` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
+1. **Database**: apply `supabase/migrations/001…008` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://eldredchongwain.github.io/njangi/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
@@ -98,7 +109,7 @@ capacitor.config.json, package.json, scripts/, assets/   iOS/Android app packagi
 .github/workflows/         Android build (every push) and iOS check (manual)
 manifest.webmanifest, sw.js, icon.svg
 lite/                      original offline single-phone version
-supabase/migrations/       001 tables · 002 rules · 003 security · 004 lockdown · 005 small groups · 006 features · 007 reminder schedule
+supabase/migrations/       001 tables · 002 rules · 003 security · 004 lockdown · 005 small groups · 006 features · 007 reminder schedule · 008 hosting & posts
 supabase/functions/nj-reminders/         daily push + email reminders (deployed)
 supabase/functions/nj-payment-start/     starts a MoMo/OM collection (off until configured)
 supabase/functions/nj-payment-webhook/   payment-provider callback (off until configured)

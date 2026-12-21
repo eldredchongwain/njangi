@@ -1,5 +1,5 @@
 // Njangi service worker: opens on a weak connection and shows reminder notifications.
-const CACHE = 'njangi-v3';
+const CACHE = 'njangi-v4';
 const SHELL = ['./', './index.html', './app.js', './i18n.js', './config.js', './vendor/supabase-2.120.0.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
