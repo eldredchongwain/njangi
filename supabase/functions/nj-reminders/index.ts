@@ -10,7 +10,7 @@ import webpush from "npm:web-push@3.6.7";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
-const SITE = env("NJ_SITE_URL") || "https://eldredchongwain.github.io/njangi/";
+const SITE = env("NJ_SITE_URL") || "https://njangi.ayongnestudio.com/";
 
 type Item = { kind: string; group: string; group_id: string; round?: number; due?: string; amount?: number; currency?: string; count?: number };
 const CUR: Record<string, string> = { XAF: "FCFA", CAD: "CAD", EUR: "€", USD: "US$", GBP: "£" };
