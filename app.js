@@ -614,6 +614,8 @@ $('out').addEventListener('click', async () => { await sb.auth.signOut(); S.prof
 
 /* ───────────── boot ───────────── */
 sb.auth.onAuthStateChange(async (ev, session) => { const changed = (S.session?.user?.id) !== (session?.user?.id); S.session = session; if (changed) { await loadProfile(); S.sentTo = null; go(); } });
-sb.auth.getSession().then(async ({ data }) => { S.session = data.session; await loadProfile(); go(); flushQueue(); });
+let booted = false;
+const bootTimer = setTimeout(() => { if (booted) return; booted = true; try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); if (v && v.user) { S.session = v; S.offline = true; S.profile = ls.get('nj.profile', null); } } catch (e) {} go(); toast(t('slowNet')); }, 8000);
+sb.auth.getSession().then(async ({ data }) => { S.session = data.session; await loadProfile(); clearTimeout(bootTimer); if (booted) { go(); return; } booted = true; go(); flushQueue(); }).catch(() => { clearTimeout(bootTimer); if (!booted) { booted = true; go(); } });
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }

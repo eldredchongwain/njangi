@@ -10,9 +10,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--card:light-dark(#fff,#211915);--line:light-dark(#ecdfd7,#3b2e28);--ink:light-dark(#1d1512,#f6eee8);--mut:light-dark(#6d5f58,#b9a89e);--red:light-dark(#b3261e,#9e2019);--sun:#ffc233;--leaf:light-dark(#0b7a53,#3ccf94);--late:light-dark(#c2410c,#ff8a4c);--soft:light-dark(#fff4d6,#2d2315);--okbg:light-dark(#d9f5e8,#123826);--latebg:light-dark(#ffe4d6,#3b1c10)}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--line:#ecdfd7;--ink:#1d1512;--mut:#6d5f58;--red:#b3261e;--sun:#ffc233;--leaf:#0b7a53;--late:#c2410c;--soft:#fff4d6;--okbg:#d9f5e8;--latebg:#ffe4d6}@media (prefers-color-scheme:dark){:root{--bg:#16110f;--card:#211915;--line:#3b2e28;--ink:#f6eee8;--mut:#b9a89e;--red:#9e2019;--leaf:#3ccf94;--late:#ff8a4c;--soft:#2d2315;--okbg:#123826;--latebg:#3b1c10}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{font-family:Unbounded,Outfit,sans-serif;line-height:1.1;margin:0}h2{font-size:20px}h3{font-size:17px}
@@ -40,7 +40,7 @@ label.inl{display:inline-flex;align-items:center;gap:6px;font-size:14px}label.in
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:#1d1512}
 .who{flex:1 1 150px}.who b{display:block}
 .chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;display:inline-block}
-.ok{background:var(--okbg);color:var(--leaf)}.due{background:var(--soft);color:light-dark(#7a5400,#ffc233)}.bad{background:var(--latebg);color:var(--late)}.neu{background:var(--line);color:var(--ink)}
+.ok{background:var(--okbg);color:var(--leaf)}.due{background:var(--soft);color:#7a5400}@media (prefers-color-scheme:dark){.due{color:#ffc233}}.bad{background:var(--latebg);color:var(--late)}.neu{background:var(--line);color:var(--ink)}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.nowrap{flex-wrap:nowrap}
 .big{font-family:Unbounded,sans-serif;font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.05}
 .kpis{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}.kpi{font-family:Unbounded,sans-serif;font-size:22px;font-weight:800}
@@ -100,6 +100,7 @@ tr.now td{background:var(--soft)}
 <div id="modal"></div>
 <div id="print"></div>
 
+<script>window.addEventListener('error',function(){var v=document.getElementById('view');if(v&&/Loading/.test(v.textContent)){v.innerHTML='<p>Njangi could not start on this browser. Please update your browser or try Chrome. / Njangi ne démarre pas sur ce navigateur. Mets-le à jour ou essaie Chrome. <a href="">Reload / Recharger</a></p>';}});</script>
 <script src="vendor/supabase-2.120.0.js"></script>
 <script src="config.js"></script>
 <script src="i18n.js"></script>
