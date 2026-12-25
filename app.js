@@ -286,13 +286,14 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const view = { round: vRound, members: vMembers, savings: vSavings, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
     + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
-  watermark(G.me && G.me.status === 'active' ? `${G.me.display_name} · ${when(new Date().toISOString())} · ${t('wmPrivate')}` : null); }
+  watermark(G.me && G.me.status === 'active' ? `${G.me.display_name} · ${when(new Date().toISOString())}` : null); }
 /* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
 function watermark(text) { let el = $('wm');
   if (!text) { if (el) el.hidden = true; return; }
   if (!el) { el = document.createElement('div'); el.id = 'wm'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
   const x = text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="190"><text x="170" y="95" text-anchor="middle" transform="rotate(-24 170 95)" font-family="Arial,sans-serif" font-size="14" fill="#8a8a8a" fill-opacity="0.22">${x}</text></svg>`;
+  // sparse and faint: about 3 marks per phone screen, enough to show in any screenshot without covering the content
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="330"><text x="210" y="165" text-anchor="middle" transform="rotate(-20 210 165)" font-family="Arial,sans-serif" font-size="12" fill="#8a8a8a" fill-opacity="0.13">${x}</text></svg>`;
   el.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`; el.hidden = false; }
 function banners() { const G = S.g, me = G.me; if (!me) return ''; let h = '';
   if (me.status === 'pending') h += `<div class="note mb">${esc(G.g.join_mode === 'vote' ? t('pendingVote') : t('pending') + '…')}</div>`;
