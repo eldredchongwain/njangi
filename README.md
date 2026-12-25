@@ -65,7 +65,7 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…009` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
+1. **Database**: apply `supabase/migrations/001…010` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://njangi.ayongnestudio.com/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
@@ -126,3 +126,11 @@ supabase/functions/nj-payment-webhook/   payment-provider callback (off until co
 - **Minutes:** notes, decisions and action items; the secretary signs (locks) them; adopted when more than half of members approve; printable.
 - **Terms of use and privacy notice** (`#terms`, `#privacy`), accepted once by every user. Printed statements, reports and minutes carry a "private to the group" mark.
 - Interest is added when a group is opened and every night by the reminders job.
+
+## Savings (migration 010)
+
+- Optional per group ("Members save"). Members save **any amount**; each saving is confirmed by two people. A **Savings** tab shows each member's balance, all savings and the cash in the box.
+- Savings are part of the group's cash, so **loans are given from them**. The **loan limit** is a multiple of the borrower's own savings (and never more than the cash in the box).
+- **Withdrawals** need a group vote, and are refused while the member has a loan in progress or guarantees one. An officer hands the money over and the member confirms receipt.
+- **Year-end share-out** (after a vote, with all loans repaid): everyone gets their savings back, and what the group earned (interest, fines) is shared by **amount × time saved** (amount × days since the last share-out).
+- A member with savings cannot be replaced until their savings are withdrawn. The ordinary fund share-out can never hand out members' savings.

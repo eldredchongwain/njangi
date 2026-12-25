@@ -302,3 +302,51 @@ Object.assign(window.NJ_LED.fr, {
 });
 
 Object.assign(window.NJ_T.en, { wmPrivate: 'Private' }); Object.assign(window.NJ_T.fr, { wmPrivate: 'Privé' }); Object.assign(window.NJ_T.pcm, { wmPrivate: 'Private' });
+
+/* ───────────── 010: savings ───────────── */
+Object.assign(window.NJ_T.en, {
+  savings: 'Savings', savingsOn: 'Members save (savings pot that loans come from)', mySavings: 'My savings', allSavings: 'All savings', cashBox: 'Cash in the box',
+  savingsHint: 'Save any amount, any time. Two people confirm each saving. Loans are given from this money; at the year-end share-out everyone gets their savings back plus a share of what the group earned, by amount × time saved.',
+  saveBtn: 'Save', withdrawBtn: 'Withdraw savings', savShare: 'Year-end share-out', balances: 'Savings per member', savingsEntries: 'Savings history',
+  saved: 'Saved', withdrawn: 'Withdrawn', waitVote: 'Waiting for the vote', toHand: 'Approved, to hand over', handedOver: 'Handed over',
+  withdrawHint: 'The group votes on withdrawals. Not possible while you have a loan in progress or guarantee someone’s loan.',
+  savShareHint: 'Everyone gets their savings back, and what the group earned (loan interest, fines) is shared by amount × time saved: money saved earlier earns more. All loans must be repaid first. The group votes.',
+  earnedForGroup: 'Earned for the group', savBack: 'Savings back', earnShare: 'Share of earnings', earnedWord: 'earned',
+  savBackWaiting: 'Your savings are being returned:', withdrawV: 'Withdraw savings', savShareV: 'Year-end share-out',
+  loanCap: 'Loan limit (× the borrower’s own savings, 0 = none)', loanCapHint: 'Example: limit 3 and a member who has saved 50,000 can borrow up to 150,000. A member can have one loan at a time.'
+});
+Object.assign(window.NJ_T.en.err, {
+  savings_off: 'Savings are switched off for this njangi.', over_savings: 'That is more than the savings available.', guarantee_open: 'You guarantee a loan that is not repaid yet.',
+  withdrawal_open: 'You already have a withdrawal waiting.', loans_out: 'All loans must be repaid before the share-out.', savings_left: 'This member still has savings. They must be withdrawn first.'
+});
+Object.assign(window.NJ_T.fr, {
+  savings: 'Épargne', savingsOn: 'Les membres épargnent (caisse d’épargne qui sert aux prêts)', mySavings: 'Mon épargne', allSavings: 'Toute l’épargne', cashBox: 'Argent en caisse',
+  savingsHint: 'Épargne le montant que tu veux, quand tu veux. Deux personnes confirment chaque dépôt. Les prêts sortent de cet argent ; au partage de fin d’année, chacun récupère son épargne plus une part des gains du groupe, selon montant × durée.',
+  saveBtn: 'Épargner', withdrawBtn: 'Retirer de l’épargne', savShare: 'Partage de fin d’année', balances: 'Épargne par membre', savingsEntries: 'Historique de l’épargne',
+  saved: 'Épargné', withdrawn: 'Retiré', waitVote: 'En attente du vote', toHand: 'Approuvé, à remettre', handedOver: 'Remis',
+  withdrawHint: 'Le groupe vote les retraits. Impossible si tu as un prêt en cours ou si tu garantis le prêt de quelqu’un.',
+  savShareHint: 'Chacun récupère son épargne, et ce que le groupe a gagné (intérêts, amendes) est partagé selon montant × durée : l’argent épargné plus tôt rapporte plus. Tous les prêts doivent être remboursés avant. Le groupe vote.',
+  earnedForGroup: 'Gagné par le groupe', savBack: 'Épargne rendue', earnShare: 'Part des gains', earnedWord: 'de gains',
+  savBackWaiting: 'Ton épargne te revient :', withdrawV: 'Retrait d’épargne', savShareV: 'Partage de fin d’année',
+  loanCap: 'Plafond de prêt (× l’épargne de l’emprunteur, 0 = aucun)', loanCapHint: 'Exemple : plafond 3 et un membre qui a épargné 50 000 peut emprunter jusqu’à 150 000. Un seul prêt à la fois par membre.'
+});
+Object.assign(window.NJ_T.fr.err, {
+  savings_off: 'L’épargne est désactivée pour cette njangi.', over_savings: 'C’est plus que l’épargne disponible.', guarantee_open: 'Tu garantis un prêt pas encore remboursé.',
+  withdrawal_open: 'Tu as déjà un retrait en attente.', loans_out: 'Tous les prêts doivent être remboursés avant le partage.', savings_left: 'Ce membre a encore de l’épargne. Elle doit être retirée d’abord.'
+});
+Object.assign(window.NJ_T.pcm, {
+  savings: 'Savings', mySavings: 'My savings', allSavings: 'All savings', cashBox: 'Moni for box', saveBtn: 'Save moni', withdrawBtn: 'Comot my savings',
+  savShare: 'End of year share', withdrawn: 'Don comot', waitVote: 'Di wait vote', handedOver: 'Don give am'
+});
+Object.assign(window.NJ_LED.en, {
+  saving_recorded: '{a} recorded a saving of {amount} for {name}', saving_confirmed: '{a} confirmed {name}’s saving of {amount}',
+  withdrawal_requested: '{name} asked to withdraw {amount} from their savings', withdrawal_approved: 'By vote, {name} may withdraw {amount}',
+  withdrawal_confirmed: '{a} confirmed the withdrawal of {amount} for {name}', savings_shareout_proposed: '{a} proposed the year-end share-out (savings back + {amount} earned)',
+  savings_shareout_done: 'By vote, the year-end share-out was made: savings back + {amount} earned'
+});
+Object.assign(window.NJ_LED.fr, {
+  saving_recorded: '{a} a enregistré une épargne de {amount} pour {name}', saving_confirmed: '{a} a confirmé l’épargne de {amount} de {name}',
+  withdrawal_requested: '{name} demande à retirer {amount} de son épargne', withdrawal_approved: 'Par vote, {name} peut retirer {amount}',
+  withdrawal_confirmed: '{a} a confirmé le retrait de {amount} pour {name}', savings_shareout_proposed: '{a} propose le partage de fin d’année (épargne rendue + {amount} de gains)',
+  savings_shareout_done: 'Par vote, le partage de fin d’année est fait : épargne rendue + {amount} de gains'
+});
