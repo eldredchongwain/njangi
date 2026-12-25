@@ -25,6 +25,7 @@ const today = () => ds(new Date());
 const addDays = (d, n) => { const x = pd(d); x.setDate(x.getDate() + (n || 0)); return ds(x); };
 const nice = s => s ? pd(s).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const when = s => s ? new Date(s).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const stamp = () => new Date().toLocaleString(loc(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const ini = n => String(n || '?').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
 const first = n => String(n || '').split(' ')[0];
 const phoneNo = p => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 9) d = '237' + d; return d.length >= 8 ? d : ''; };
@@ -333,7 +334,7 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const view = { round: vRound, members: vMembers, savings: vSavings, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
     + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
-  watermark(G.me && ['active', 'left'].includes(G.me.status) ? `${G.me.display_name} · ${when(new Date().toISOString())}` : null); }
+  watermark(G.me && ['active', 'left'].includes(G.me.status) ? `${G.me.display_name} · ${stamp()}` : null); }
 /* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
 function watermark(text) { let el = $('wm');
   if (!text) { if (el) el.hidden = true; return; }
@@ -608,7 +609,7 @@ function vDash() { const G = S.g, st = stats(); const k = (l, v) => `<div><div c
   return `<div class="card stack"><div class="sec m0"><h2>${esc(t('totals'))}</h2><div class="acts"><button class="ghost sm" data-a="report">${esc(t('report'))}</button><button class="ghost sm" data-a="csv">${esc(t('csv'))}</button></div></div>
   <div class="kpis">${k(t('collected'), fmt(st.collected))}${k(t('paidOut'), fmt(st.paidOut))}${k(t('fundBal'), fmt(G.fund))}${k(t('socialBal'), fmt(G.socialBal))}${k(t('onTimeRate'), st.onTime + '%')}${k(t('outstanding'), fmt(st.outstanding))}</div></div>
   <div class="card mt20 scroll"><h2>${esc(t('perMember'))}</h2><table><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('contributed'))}</th><th>${esc(t('onTime'))}</th><th>${esc(t('finesT'))}</th><th>${esc(t('turns'))}</th><th>${esc(t('outstanding'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
-function privateMark() { const G = S.g; return t('privateMark').replace('{g}', G.g.name).replace('{who}', G.me?.display_name || S.profile?.full_name || '?').replace('{date}', when(new Date().toISOString())); }
+function privateMark() { const G = S.g; return t('privateMark').replace('{g}', G.g.name).replace('{who}', G.me?.display_name || S.profile?.full_name || '?').replace('{date}', stamp()); }
 function printDoc(html) { $('print').innerHTML = html + `<p style="margin-top:18pt;font-size:9pt;border-top:1px solid #999;padding-top:6pt">${esc(privateMark())}</p>`; setTimeout(() => window.print(), 50); }
 function minutesHtml(mt) { const G = S.g, att = G.att.filter(a => a.meeting_id === mt.id), host = mt.host_id && M(mt.host_id);
   const names = ok => att.filter(a => a.present === ok).map(a => M(a.member_id)?.display_name || '?').join(', ') || '—';
