@@ -1,6 +1,8 @@
 /* Njangi app. Every rule is enforced by the database; this file only shows and asks. */
 {
 const C = window.NJ_CONFIG || {};
+// Hidden test switch: open the site with ?wa=1 to try WhatsApp sign-in before it is shown to everyone.
+try { if (/[?&]wa=1\b/.test(location.search)) localStorage.setItem('nj.watest', '1'); if (localStorage.getItem('nj.watest') === '1') C.phoneAuth = true; } catch (e) {}
 const T = window.NJ_T, LED = window.NJ_LED;
 const sb = window.supabase.createClient(C.url, C.key);
 const COLORS = ['#ffc233','#ff7a59','#3ccf94','#59a8ff','#c77dff','#ff5c8a','#9ad94f','#ffa133'];
