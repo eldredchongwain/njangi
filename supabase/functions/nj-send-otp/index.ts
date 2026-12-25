@@ -1,0 +1,77 @@
+// Njangi: Supabase "Send SMS" auth hook that delivers sign-in codes by WhatsApp.
+//
+// Supabase calls this function whenever someone asks for a phone sign-in code.
+// We check the request really comes from Supabase (signed with the hook secret),
+// then send the code through Twilio using the Meta-approved authentication
+// template, so WhatsApp lets us message people who never wrote to us first.
+//
+// Secrets (Supabase > Edge Functions > Secrets), never in this file:
+//   SEND_SMS_HOOK_SECRET  the "v1,whsec_..." secret shown when the hook is created
+//   TWILIO_API_KEY        Twilio API key SID (SK...)
+//   TWILIO_API_SECRET     that API key's secret
+//   TWILIO_ACCOUNT_SID    Twilio account SID (AC...)
+// Settings with defaults (may be overridden as secrets):
+//   NJ_WA_FROM            WhatsApp sender number, e.g. +13266002566
+//   NJ_WA_TEMPLATE        Content SID of the approved template (HX...)
+
+import { Webhook } from "npm:standardwebhooks@1.0.0";
+
+const ACCOUNT = Deno.env.get("TWILIO_ACCOUNT_SID");
+const FROM = Deno.env.get("NJ_WA_FROM") ?? "+13266002566";
+const TEMPLATE = Deno.env.get("NJ_WA_TEMPLATE") ?? "HXbaade49afe5b40d89b6b839d8582b390";
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+const fail = (status: number, message: string) => json(status, { error: { http_code: status, message } });
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return fail(405, "Method not allowed");
+
+  const hookSecret = Deno.env.get("SEND_SMS_HOOK_SECRET");
+  const keySid = Deno.env.get("TWILIO_API_KEY");
+  const keySecret = Deno.env.get("TWILIO_API_SECRET");
+  if (!hookSecret || !keySid || !keySecret || !ACCOUNT) return fail(500, "WhatsApp sign-in is not configured yet.");
+
+  // 1. Only accept requests signed by Supabase Auth.
+  const payload = await req.text();
+  let event: { user?: { phone?: string }; sms?: { otp?: string } };
+  try {
+    const wh = new Webhook(hookSecret.replace(/^v1,whsec_/, ""));
+    event = wh.verify(payload, Object.fromEntries(req.headers)) as typeof event;
+  } catch {
+    return fail(401, "Invalid signature");
+  }
+
+  const digits = String(event.user?.phone ?? "").replace(/\D/g, "");
+  const otp = String(event.sms?.otp ?? "");
+  if (digits.length < 8 || !/^\d{4,10}$/.test(otp)) return fail(400, "Missing phone number or code");
+
+  // 2. Send the approved WhatsApp authentication template with the code.
+  const body = new URLSearchParams({
+    From: `whatsapp:${FROM}`,
+    To: `whatsapp:+${digits}`,
+    ContentSid: TEMPLATE,
+    ContentVariables: JSON.stringify({ "1": otp }),
+  });
+  let res: Response;
+  try {
+    res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${ACCOUNT}/Messages.json`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: "Basic " + btoa(`${keySid}:${keySecret}`),
+      },
+      body,
+    });
+  } catch {
+    return fail(502, "Could not reach WhatsApp. Try again in a moment.");
+  }
+
+  if (!res.ok) {
+    const info = await res.json().catch(() => ({}));
+    // Log Twilio's reason for the owner, never the code itself.
+    console.error("twilio_error", res.status, info?.code, info?.message);
+    return fail(502, "Could not send the WhatsApp code. Check the number has WhatsApp, or use email.");
+  }
+  return json(200, {});
+});

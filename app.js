@@ -110,9 +110,9 @@ function setTabs(html) { $('tabs').innerHTML = html || ''; }
 /* ───────────── sign-in & profile ───────────── */
 function signIn() { setTabs(''); const ph = S.authMode === 'phone';
   $('view').innerHTML = `<div class="card stack narrow"><h2>${esc(t('signin'))}</h2><p class="mut m0">${esc(t('signinHint'))}</p>
-  <form id="f-send" class="stack"><label>${esc(ph ? t('phone') : t('email'))}<input id="a-to" ${ph ? 'type="tel" inputmode="tel" placeholder="677 12 34 56"' : 'type="email" autocomplete="email"'} required value="${esc(S.sentTo || '')}"></label>
-  <button class="pri" type="submit">${esc(t('sendCode'))}</button>${ph && C.whatsappAuth ? `<button class="sun" type="button" data-a="sendwa">${esc(t('waCode'))}</button>` : ''}</form>
-  ${S.sentTo ? `<div class="note">${esc(t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>` : ''}
+  <form id="f-send" class="stack"><label>${esc(ph ? t('waNum') : t('email'))}<input id="a-to" ${ph ? 'type="tel" inputmode="tel" placeholder="677 12 34 56"' : 'type="email" autocomplete="email"'} required value="${esc(S.sentTo || '')}"></label>
+  <button class="pri" type="submit">${esc(ph ? t('waCode') : t('sendCode'))}</button></form>
+  ${S.sentTo ? `<div class="note">${esc(ph ? t('waSent') : t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>` : ''}
   ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}</div>`; }
 async function sendCode(channel) { const v = $('a-to').value.trim(); if (!v) return; let r;
   if (S.authMode === 'phone') { const p = '+' + phoneNo(v); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
