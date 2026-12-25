@@ -281,7 +281,8 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   setTabs(`<a href="#home">←</a>` + tabs.map(k => `<a href="#g/${esc(G.g.id)}/${k}" class="${S.tab === k ? 'on' : ''}">${esc(t(k))}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</a>`).join(''));
   const head = `<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status === 'active' ? 'ok' : G.g.status === 'done' ? 'neu' : 'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
   const view = { round: vRound, members: vMembers, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
-  $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view(); }
+  $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
+    + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : ''); }
 function banners() { const G = S.g, me = G.me; if (!me) return ''; let h = '';
   if (me.status === 'pending') h += `<div class="note mb">${esc(G.g.join_mode === 'vote' ? t('pendingVote') : t('pending') + '…')}</div>`;
   (G.loanInfo || []).filter(l => l.status === 'requested' && l.guarantor_id === me.id && !l.guarantor_ok).forEach(l => { h += `<div class="note acts mb" style="align-items:center"><span style="flex:1 1 220px"><b>${esc(l.name)}</b> ${esc(t('loanGReq'))} ${esc(fmt(l.principal))}</span><button class="pri sm" data-a="loanguar" data-id="${esc(l.id)}" data-ok="1">${esc(t('accept'))}</button><button class="ghost sm" data-a="loanguar" data-id="${esc(l.id)}" data-ok="0">${esc(t('decline'))}</button></div>`; });
