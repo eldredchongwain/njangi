@@ -22,6 +22,7 @@ const fmt = (n, c) => { const k = c || CUR; return (k === 'XAF' || k === 'CAD') 
 const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const ds = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => ds(new Date());
+const addDays = (d, n) => { const x = pd(d); x.setDate(x.getDate() + (n || 0)); return ds(x); };
 const nice = s => s ? pd(s).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const when = s => s ? new Date(s).toLocaleString(loc(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 const ini = n => String(n || '?').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
@@ -91,16 +92,19 @@ function route() { const p = location.hash.slice(1).split('/');
   if (p[0] === 'join') return { name: 'join', code: p[1] };
   if (p[0] === 'g') return { name: 'group', id: p[1], tab: p[2] || 'round' };
   if (p[0] === 'me') return { name: 'me' };
+  if (p[0] === 'terms' || p[0] === 'privacy') return { name: p[0] };
   return { name: 'home' }; }
 addEventListener('hashchange', go);
 function chrome() { $('lang').textContent = t('langNext'); $('tag').textContent = t('tag'); $('out').textContent = t('out'); document.documentElement.lang = lang === 'pcm' ? 'en' : lang; }
 async function go() {
   const r = route(); chrome(); renderQueue();
   if (r.name === 'view') return publicView(r.token);
+  if (r.name === 'terms' || r.name === 'privacy') return legalPage(r.name);
   $('out').hidden = !S.session;
   if (!S.session) { if (r.name === 'join') ls.set('nj.join', r.code); return signIn(); }
   showLock();
   if (!S.profile) return S.offline ? home() : profileForm();
+  if (!S.profile.terms_accepted_at && !S.offline) return termsGate();
   const pending = ls.get('nj.join', null);
   if (r.name === 'join' || pending) { const code = r.name === 'join' ? r.code : pending; ls.del('nj.join');
     const { data, error } = await sb.rpc('nj_join', { p_code: code }); if (error) { toast(errText(error)); location.hash = 'home'; return; } location.hash = 'g/' + data + '/members'; return; }
@@ -115,7 +119,7 @@ function signIn() { setTabs(''); const ph = S.authMode === 'phone';
   <form id="f-send" class="stack"><label>${esc(ph ? t('waNum') : t('email'))}<input id="a-to" ${ph ? 'type="tel" inputmode="tel" placeholder="677 12 34 56"' : 'type="email" autocomplete="email"'} required value="${esc(S.sentTo || '')}"></label>
   <button class="pri" type="submit">${esc(ph ? t('waCode') : t('sendCode'))}</button></form>
   ${S.sentTo ? `<div class="note">${esc(ph ? t('waSent') : t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>` : ''}
-  ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}</div>`; }
+  ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}${legalLinks()}</div>`; }
 async function sendCode(channel) { const v = $('a-to').value.trim(); if (!v) return; let r;
   if (S.authMode === 'phone') { const p = '+' + phoneNo(v); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
   else { r = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: base() + location.hash } }); S.sentNorm = v; }
@@ -135,6 +139,7 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
   <label class="chk"><input type="checkbox" id="p-share" ${p.share_reliability ? 'checked' : ''}>${esc(t('shareRel'))}</label>
   <label class="chk"><input type="checkbox" id="p-email" ${p.notify_email !== false ? 'checked' : ''}>${esc(t('notifyEmail'))}</label>
   <label class="chk"><input type="checkbox" id="p-push" ${p.notify_push !== false ? 'checked' : ''}>${esc(t('notifyPush'))}</label>
+  ${p.terms_accepted_at ? legalLinks() : `<label class="chk"><input type="checkbox" id="p-terms" required>${esc(t('termsAgree'))}</label>${legalLinks()}`}
   <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${S.profile ? `<a class="btn ghost" href="#home">${esc(t('cancel'))}</a>` : ''}</div></form>
   ${S.profile ? `<div class="stack"><div class="card stack"><h2>${esc(t('notifyPush'))}</h2>${pushState}</div>
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
@@ -168,32 +173,41 @@ async function home() {
   <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
   <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`; }
 
-function groupForm(g, locked) { g = g || { host_token: 0, post_mode: 'appoint', name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, rules: '' };
-  const dis = locked ? 'disabled' : '';
+function groupForm(g, locked) { g = g || { host_token: 0, post_mode: 'appoint', join_mode: 'officer', name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, late_grace_days: 0, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, loan_late_fine: 0, loan_cap: 0, loan_guarantor: false, rules: '' };
+  const dis = locked ? 'disabled' : '', vdis = locked ? 'disabled' : '';
   return `<label>${esc(t('gname'))}<input id="g-name" required maxlength="60" value="${esc(g.name)}"></label>
   <div class="two"><label>${esc(t('kind'))}<select id="g-kind" ${dis}><option value="rotation"${g.kind === 'rotation' ? ' selected' : ''}>${esc(t('rotation'))}</option><option value="bidding"${g.kind === 'bidding' ? ' selected' : ''}>${esc(t('bidding'))}</option></select></label>
   <label>${esc(t('currency'))}<select id="g-cur" ${dis}>${['XAF', 'CAD', 'EUR', 'USD', 'GBP'].map(c => `<option value="${c}"${g.currency === c ? ' selected' : ''}>${c === 'XAF' ? 'FCFA (XAF)' : c}</option>`).join('')}</select></label>
   <label>${esc(t('amount'))}<input id="g-amount" type="number" inputmode="numeric" min="1" step="1" required value="${esc(g.amount)}" ${dis}></label>
   <label>${esc(t('freq'))}<select id="g-freq" ${dis}>${['weekly', 'biweekly', 'monthly'].map(f => `<option value="${f}"${g.freq === f ? ' selected' : ''}>${esc(t(f))}</option>`).join('')}</select></label>
   <label>${esc(t('start'))}<input id="g-start" type="date" required value="${esc(g.start_date)}" ${dis}></label>
-  <label>${esc(t('lateFine'))}<input id="g-late" type="number" inputmode="numeric" min="0" value="${esc(g.late_fine)}"></label>
-  <label>${esc(t('absFine'))}<input id="g-abs" type="number" inputmode="numeric" min="0" value="${esc(g.absence_fine)}"></label>
+  <label>${esc(t('lateFine'))}<input id="g-late" type="number" inputmode="numeric" min="0" value="${esc(g.late_fine)}" ${vdis}></label>
+  <label>${esc(t('graceDays'))}<input id="g-grace" type="number" inputmode="numeric" min="0" max="60" value="${esc(g.late_grace_days || 0)}" ${vdis}></label>
+  <label>${esc(t('absFine'))}<input id="g-abs" type="number" inputmode="numeric" min="0" value="${esc(g.absence_fine)}" ${vdis}></label>
   <label>${esc(t('deposit'))}<input id="g-dep" type="number" inputmode="numeric" min="0" value="${esc(g.deposit)}" ${dis}></label>
   <label>${esc(t('socialAmt'))}<input id="g-soc" type="number" inputmode="numeric" min="0" value="${esc(g.social_amount || 0)}"></label>
-  <label>${esc(t('loanRate'))}<input id="g-rate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${esc(g.loan_rate)}"></label></div>
+  </div>${locked ? `<p class="mut m0 small">${esc(t('voteKeysHint'))}</p>` : ''}
   <label class="chk"><input type="checkbox" id="g-host" ${g.host_token ? 'checked' : ''} ${dis} data-toggle="g-host-box">${esc(t('hasHosting'))}</label>
   <div id="g-host-box" class="note stack" ${g.host_token ? '' : 'hidden'}><p class="m0 small">${esc(t('hostingHint'))}</p><label>${esc(t('hostToken'))}<input id="g-token" type="number" inputmode="numeric" min="0" value="${esc(g.host_token || 0)}" ${dis}></label></div>
   <label>${esc(t('postMode'))}<select id="g-postmode" ${dis}><option value="appoint"${g.post_mode !== 'elect' ? ' selected' : ''}>${esc(t('appointMode'))}</option><option value="elect"${g.post_mode === 'elect' ? ' selected' : ''}>${esc(t('electMode'))}</option></select></label>
+  <label>${esc(t('joinMode'))}<select id="g-join" ${dis}><option value="officer"${g.join_mode !== 'vote' ? ' selected' : ''}>${esc(t('joinOfficer'))}</option><option value="vote"${g.join_mode === 'vote' ? ' selected' : ''}>${esc(t('joinVote'))}</option></select></label>
   <label class="chk"><input type="checkbox" id="g-guar" ${g.require_guarantor ? 'checked' : ''} ${dis}>${esc(t('reqG'))}</label>
-  <label class="chk"><input type="checkbox" id="g-loans" ${g.loans_enabled ? 'checked' : ''}>${esc(t('loans'))}</label>
+  <label class="chk"><input type="checkbox" id="g-loans" ${g.loans_enabled ? 'checked' : ''} data-toggle="g-loan-box">${esc(t('loans'))}</label>
+  <div id="g-loan-box" class="note stack" ${g.loans_enabled ? '' : 'hidden'}><p class="m0 small">${esc(t('loanHow'))}</p>
+   <div class="two"><label>${esc(t('loanRateP'))}<input id="g-rate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${esc(g.loan_rate)}" ${vdis}></label>
+   <label>${esc(t('loanLate'))}<input id="g-llate" type="number" inputmode="numeric" min="0" value="${esc(g.loan_late_fine || 0)}" ${vdis}></label>
+   <label>${esc(t('loanCap'))}<input id="g-cap" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="${esc(g.loan_cap || 0)}" ${vdis}></label></div>
+   <p class="mut m0 small">${esc(t('loanCapHint'))}</p>
+   <label class="chk"><input type="checkbox" id="g-lguar" ${g.loan_guarantor ? 'checked' : ''}>${esc(t('loanGuar'))}</label></div>
   <label>${esc(t('rules'))}<textarea id="g-rules" rows="4" maxlength="4000" placeholder="${esc(t('rulesPh'))}">${esc(g.rules)}</textarea></label>`; }
-const readGroup = () => ({ name: $('g-name').value.trim(), kind: $('g-kind').value, currency: $('g-cur').value, amount: +$('g-amount').value, freq: $('g-freq').value, start_date: $('g-start').value, late_fine: +$('g-late').value || 0, absence_fine: +$('g-abs').value || 0, deposit: +$('g-dep').value || 0, social_amount: +$('g-soc').value || 0, require_guarantor: $('g-guar').checked, loans_enabled: $('g-loans').checked, loan_rate: +$('g-rate').value || 0, rules: $('g-rules').value.trim(), host_token: $('g-host').checked ? (+$('g-token').value || 0) : 0, post_mode: $('g-postmode').value });
+const readGroup = () => ({ name: $('g-name').value.trim(), kind: $('g-kind').value, currency: $('g-cur').value, amount: +$('g-amount').value, freq: $('g-freq').value, start_date: $('g-start').value, late_fine: +$('g-late').value || 0, absence_fine: +$('g-abs').value || 0, deposit: +$('g-dep').value || 0, social_amount: +$('g-soc').value || 0, require_guarantor: $('g-guar').checked, loans_enabled: $('g-loans').checked, loan_rate: +$('g-rate').value || 0, rules: $('g-rules').value.trim(), host_token: $('g-host').checked ? (+$('g-token').value || 0) : 0, post_mode: $('g-postmode').value,
+  late_grace_days: +$('g-grace').value || 0, loan_late_fine: +$('g-llate').value || 0, loan_cap: +$('g-cap').value || 0, loan_guarantor: $('g-lguar').checked, join_mode: $('g-join').value });
 
 /* ───────────── group data ───────────── */
 async function loadGroup(id) {
   const q = p => p.then(r => { if (r.error) throw r.error; return r.data; });
   await sb.rpc('nj_vote_refresh', { g: id });
-  const [g, members, rounds, payments, bids, ledger, meetings, att, loans, reps, social, votes, ballots, fund, socialBal] = await Promise.all([
+  const [g, members, rounds, payments, bids, ledger, meetings, att, loans, reps, social, votes, ballots, fund, socialBal, minApprovals, fundPayouts, loanInfo] = await Promise.all([
     q(sb.from('nj_groups').select('*').eq('id', id).single()),
     q(sb.from('nj_members').select('*').eq('group_id', id).neq('status', 'removed').order('position', { nullsFirst: false }).order('created_at')),
     q(sb.from('nj_rounds').select('*').eq('group_id', id).order('cycle').order('idx')),
@@ -208,8 +222,11 @@ async function loadGroup(id) {
     q(sb.from('nj_votes').select('*').eq('group_id', id).order('created_at', { ascending: false })),
     q(sb.from('nj_ballots').select('*,nj_votes!inner(group_id)').eq('nj_votes.group_id', id)),
     sb.rpc('nj_group_fund', { g: id }).then(r => r.data || 0),
-    sb.rpc('nj_social_balance', { g: id }).then(r => r.data || 0)]);
-  return { g, members, rounds, payments, bids, ledger, meetings, att, loans, reps, social, votes, ballots, fund, socialBal, uid: S.session.user.id }; }
+    sb.rpc('nj_social_balance', { g: id }).then(r => r.data || 0),
+    q(sb.from('nj_minute_approvals').select('*,nj_meetings!inner(group_id)').eq('nj_meetings.group_id', id)),
+    q(sb.from('nj_fund_payouts').select('*').eq('group_id', id).order('created_at', { ascending: false })),
+    sb.rpc('nj_group_loans', { g: id }).then(r => r.data || [])]);
+  return { g, members, rounds, payments, bids, ledger, meetings, att, loans, reps, social, votes, ballots, fund, socialBal, minApprovals, fundPayouts, loanInfo, uid: S.session.user.id }; }
 function derive(raw) {
   const G = raw, uid = G.uid; G.me = G.members.find(m => m.user_id === uid) || null;
   G.active = G.members.filter(m => m.status === 'active');
@@ -241,7 +258,7 @@ async function openGroup(id, tab) {
   CUR = S.g.g.currency || 'XAF'; if (!S.offline) sub(id); renderGroup(); }
 async function refresh() { if (!S.gid || route().name !== 'group') return route().name === 'home' ? home() : null; try { const raw = await loadGroup(S.gid); ls.set('nj.g.' + S.gid, raw); S.g = derive(raw); S.offline = false; renderGroup(); } catch (e) { if (!isNetErr(e)) toast(errText(e)); } }
 function sub(id) { if (chan && chan.__id === id) return; unsub(); chan = sb.channel('nj-' + id); chan.__id = id;
-  ['nj_payments', 'nj_rounds', 'nj_members', 'nj_ledger', 'nj_groups', 'nj_loans', 'nj_social', 'nj_votes', 'nj_ballots'].forEach(tb => chan.on('postgres_changes', { event: '*', schema: 'public', table: tb, ...(tb === 'nj_ballots' ? {} : { filter: (tb === 'nj_groups' ? 'id=eq.' : 'group_id=eq.') + id }) }, () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => { if (!$('modal').innerHTML) refresh(); }, 700); }));
+  ['nj_payments', 'nj_rounds', 'nj_members', 'nj_ledger', 'nj_groups', 'nj_loans', 'nj_social', 'nj_votes', 'nj_ballots', 'nj_meetings', 'nj_fund_payouts'].forEach(tb => chan.on('postgres_changes', { event: '*', schema: 'public', table: tb, ...(tb === 'nj_ballots' ? {} : { filter: (tb === 'nj_groups' ? 'id=eq.' : 'group_id=eq.') + id }) }, () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => { if (!$('modal').innerHTML) refresh(); }, 700); }));
   chan.subscribe(); }
 function unsub() { if (chan) { sb.removeChannel(chan); chan = null; } }
 
@@ -253,6 +270,8 @@ function needsMe() { const G = S.g, me = G.me, out = []; if (!me) return out;
   for (const r of G.cur) { if (r.status === 'approved' && r.beneficiary_id === me.id) out.push('recv'); if (r.status === 'recorded' && canApprove(r)) out.push('appr'); }
   if (G.officer) G.members.filter(m => m.status === 'pending').forEach(() => out.push('join'));
   G.members.filter(m => m.guarantor_id === me.id && !m.guarantor_ok).forEach(() => out.push('guar'));
+  (G.loanInfo || []).filter(l => l.status === 'requested' && l.guarantor_id === me.id && !l.guarantor_ok).forEach(() => out.push('lguar'));
+  (G.fundPayouts || []).filter(f => f.member_id === me.id && f.status === 'pending').forEach(() => out.push('share'));
   return out; }
 function socialNeeds() { const G = S.g, me = G.me; if (!me) return 0; return G.social.filter(s => (s.kind === 'in' && s.status === 'pending' && ((s.member_id === me.id && !s.member_ack_at) || (!s.officer_ack_at && canWitness(s.member_id, s.created_by)))) || (s.kind === 'out' && s.status === 'pending' && s.created_by !== G.uid && canWitness(s.member_id, s.created_by)) || (s.kind === 'out' && s.status === 'approved' && s.member_id === me.id)).length; }
 function voteNeeds() { const G = S.g, me = G.me; if (!me || me.status !== 'active') return 0; return G.votes.filter(v => v.status === 'open' && !G.ballots.some(b => b.vote_id === v.id && b.member_id === me.id)).length; }
@@ -264,7 +283,9 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const view = { round: vRound, members: vMembers, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view(); }
 function banners() { const G = S.g, me = G.me; if (!me) return ''; let h = '';
-  if (me.status === 'pending') h += `<div class="note mb">${esc(t('pending'))}…</div>`;
+  if (me.status === 'pending') h += `<div class="note mb">${esc(G.g.join_mode === 'vote' ? t('pendingVote') : t('pending') + '…')}</div>`;
+  (G.loanInfo || []).filter(l => l.status === 'requested' && l.guarantor_id === me.id && !l.guarantor_ok).forEach(l => { h += `<div class="note acts mb" style="align-items:center"><span style="flex:1 1 220px"><b>${esc(l.name)}</b> ${esc(t('loanGReq'))} ${esc(fmt(l.principal))}</span><button class="pri sm" data-a="loanguar" data-id="${esc(l.id)}" data-ok="1">${esc(t('accept'))}</button><button class="ghost sm" data-a="loanguar" data-id="${esc(l.id)}" data-ok="0">${esc(t('decline'))}</button></div>`; });
+  (G.fundPayouts || []).filter(f => f.member_id === me.id && f.status === 'pending').forEach(f => { h += `<div class="note acts mb" style="align-items:center"><span style="flex:1 1 220px">${esc(t('shareWaiting'))} <b>${esc(fmt(f.amount))}</b></span><button class="sun sm" data-a="sharegot" data-id="${esc(f.id)}">${esc(t('gotIt'))}</button></div>`; });
   if (me.status === 'active' && me.rules_version < G.g.rules_version) h += `<div class="note warn stack mb"><b>${esc(t('rulesBanner'))}</b><div class="pre">${esc(G.g.rules || '—')}</div><div><button class="pri" data-a="acceptrules">${esc(t('acceptRules'))}</button></div></div>`;
   if (me.status === 'active' && G.g.require_guarantor && !me.guarantor_ok) { const opts = G.active.filter(m => m.id !== me.id).map(m => `<option value="${esc(m.id)}"${me.guarantor_id === m.id ? ' selected' : ''}>${esc(m.display_name)}</option>`).join('');
     h += `<div class="note stack mb"><b>${esc(t('pickG'))}</b>${me.guarantor_id ? `<span class="mut">${esc(M(me.guarantor_id)?.display_name)} · ${esc(t('pending'))}</span>` : ''}<div class="acts nowrap"><select id="pick-g" aria-label="${esc(t('guarantor'))}">${opts}</select><button class="sun" data-a="setguar">${esc(t('choose'))}</button></div></div>`; }
@@ -300,7 +321,7 @@ function vRound() { const G = S.g, g = G.g;
   ${g.kind === 'bidding' && !r.beneficiary_id ? bidPanel(r) : ''}
   <div class="mt8">${rows}</div>${payoutPanel(r, ben, settled.length)}
   <a class="btn ghost wfull mt8" target="_blank" rel="noopener" href="${esc(wa('', summary(r)))}">${esc(t('share'))}</a></div></div>` + vSchedule(); }
-function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late = today() > r.due_date, tok = r.beneficiary_id === m.id ? 0 : G.token, amt = G.g.amount * (m.hands || 1); let chip, acts = '';
+function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late = today() > addDays(r.due_date, G.g.late_grace_days), tok = r.beneficiary_id === m.id ? 0 : G.token, amt = G.g.amount * (m.hands || 1); let chip, acts = '';
   if (!p) { chip = `<span class="chip ${late ? 'bad' : 'due'}">${esc(late ? t('late') : t('due'))}</span>`;
     if (isMe) acts += `<button class="sun sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('iPaid'))}</button>`;
     if (canWitness(m.id)) acts += `<button class="ghost sm" data-a="pay" data-id="${esc(m.id)}">${esc(t('record'))}</button>`;
@@ -355,6 +376,7 @@ function inviteCard() { const G = S.g, link = base() + '#join/' + G.g.invite_cod
   ${G.officer ? `<button class="ghost" data-a="invitephone">${esc(t('addByPhone'))}</button>` : ''}`; }
 
 /* ───────────── members ───────────── */
+const hasOpenTurn = id => S.g.cur.some(r => r.status === 'open' && r.beneficiary_id === id);
 function vMembers() { const G = S.g, forming = G.g.status === 'forming';
   const rows = G.members.map(m => { const isMe = G.me && G.me.id === m.id;
     const tags = [m.status !== 'active' ? `<span class="chip due">${esc(t(m.status))}</span>` : `<span class="chip neu">${esc(roleLabel(m))}</span>`,
@@ -363,7 +385,11 @@ function vMembers() { const G = S.g, forming = G.g.status === 'forming';
       G.g.deposit && m.status === 'active' ? `<span class="chip ${m.deposit_paid ? 'ok' : 'due'}">${esc(t('depositPaid'))}${m.deposit_paid ? ' ✓' : ''}</span>` : '',
       m.guarantor_id ? `<span class="chip ${m.guarantor_ok ? 'ok' : 'due'}">${esc(t('guarantor'))}: ${esc(M(m.guarantor_id)?.display_name || '?')}</span>` : ''].join(' ');
     let acts = '';
-    if (G.officer && m.status === 'pending') acts += `<button class="pri sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="active">${esc(t('approve'))}</button>`;
+    if (G.officer && m.status === 'pending' && G.g.join_mode !== 'vote') acts += `<button class="pri sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="active">${esc(t('approve'))}</button>`;
+    if (m.status === 'pending' && G.g.join_mode === 'vote') acts += `<a class="btn ghost sm" href="#g/${esc(G.g.id)}/votes">${esc(t('byVote'))}</a>`;
+    const meAct = G.me && G.me.status === 'active', started = G.g.status === 'active';
+    if (meAct && started && m.status === 'active' && m.role !== 'president') acts += `<button class="ghost sm" data-a="replace" data-id="${esc(m.id)}">${esc(t('replace'))}</button>`;
+    if (meAct && started && G.g.kind === 'rotation' && m.status === 'active' && !isMe && hasOpenTurn(m.id) && hasOpenTurn(G.me.id)) acts += `<button class="ghost sm" data-a="swap" data-id="${esc(m.id)}">${esc(t('swapTurn'))}</button>`;
     if (G.officer && forming && m.status === 'active') acts += `<label class="inl">${esc(t('hands'))} <select data-hands="${esc(m.id)}" aria-label="${esc(t('hands'))}">${[1, 2, 3, 4, 5].map(h => `<option${(m.hands || 1) === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
     if (G.officer && forming && m.role !== 'president' && !isMe) acts += `<button class="ghost sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="removed">${esc(t('remove'))}</button>`;
     if (m.status === 'invited' && G.officer && phoneNo(m.phone)) acts += `<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(wa(phoneNo(m.phone), t('inviteHint') + ' ' + base() + '#join/' + G.g.invite_code))}">WhatsApp</a>`;
@@ -392,11 +418,24 @@ function vSocial() { const G = S.g, me = G.me;
   <div class="card"><h3>${esc(t('contributions'))}</h3>${ins.map(inRow).join('') || '<p class="mut">—</p>'}</div></div>`; }
 
 /* ───────────── votes ───────────── */
+const perWord = () => t('per_' + (S.g?.g?.freq || 'monthly'));
+function settingText(k, v) { v = Number(v); return k === 'loan_rate' ? `${v}% ${perWord()}` : k === 'loan_cap' ? (v ? `×${v}` : t('noCap')) : k === 'late_grace_days' ? `${v} ${t('daysWord')}` : fmt(v); }
+function voteTitle(v) { const nm = id => M(id)?.display_name;
+  switch (v.action) {
+    case 'set_post': return `${t('post')}: ${nm(v.action_member) || '?'} → ${t(v.action_role)}${v.action_title ? ' (' + v.action_title + ')' : ''}`;
+    case 'set_setting': return `${t('settingChange')}: ${t('k_' + v.action_key)} → ${settingText(v.action_key, v.action_value)}`;
+    case 'replace_member': return nm(v.action_member) ? `${t('replaceV')}: ${nm(v.action_member)} → ${v.action_title}` : v.question;
+    case 'swap_turns': return `${t('swapV')}: ${nm(v.action_member) || '?'} ↔ ${nm(v.action_member2) || '?'}`;
+    case 'approve_member': return nm(v.action_member) ? `${t('welcomeV')} ${nm(v.action_member)}?` : v.question;
+    case 'share_out': return `${t('shareV')} ${fmt(v.action_value)} · ${t('basis_' + v.action_key)}`;
+    default: return v.question; } }
 function vVotes() { const G = S.g, me = G.me, n = G.active.length;
   const cards = G.votes.map(v => { const bs = G.ballots.filter(b => b.vote_id === v.id), yes = bs.filter(b => b.choice).length, no = bs.length - yes, mine = me && bs.find(b => b.member_id === me.id);
     const st = v.status === 'open' ? `<span class="chip due">${esc(t('open'))} · ${esc(t('closes'))} ${esc(when(v.closes_at))}</span>` : `<span class="chip ${v.status === 'passed' ? 'ok' : 'bad'}">${esc(t(v.status))}</span>`;
     const who = c => bs.filter(b => b.choice === c).map(b => M(b.member_id)?.display_name).filter(Boolean).join(', ');
-    return `<div class="card stack"><div class="sec m0"><h3 style="margin-right:auto">${esc(v.action === 'set_post' ? `${t('post')}: ${M(v.action_member)?.display_name || '?'} → ${t(v.action_role)}${v.action_title ? ' (' + v.action_title + ')' : ''}` : v.question)}</h3>${st}</div>${v.details ? `<div class="pre mut">${esc(v.details)}</div>` : ''}
+    return `<div class="card stack"><div class="sec m0"><h3 style="margin-right:auto">${esc(voteTitle(v))}</h3>${st}</div>${v.details ? `<div class="pre mut">${esc(v.details)}</div>` : ''}
+    ${v.action === 'swap_turns' && v.status === 'open' ? `<div class="note small">${esc(t('swapNeeds').replace('{name}', M(v.action_member2)?.display_name || '?'))}</div>` : ''}
+    ${v.action === 'set_setting' && v.status === 'open' ? `<div class="mut small">${esc(t('nowIs'))}: ${esc(settingText(v.action_key, G.g[v.action_key]))}</div>` : ''}
     <div class="bar dual"><i style="width:${yes / Math.max(1, n) * 100}%"></i><b style="width:${no / Math.max(1, n) * 100}%"></b></div>
     <div class="mut">${esc(t('yesV'))} ${yes} · ${esc(t('noV'))} ${no} · ${n} ${esc(t('members').toLowerCase())}</div>
     ${yes ? `<div class="mut">✓ ${esc(who(true))}</div>` : ''}${no ? `<div class="mut">✗ ${esc(who(false))}</div>` : ''}
@@ -405,6 +444,19 @@ function vVotes() { const G = S.g, me = G.me, n = G.active.length;
 
 /* ───────────── meetings ───────────── */
 function nextHost() { const G = S.g, held = G.meetings.filter(m => m.host_id); const ord = G.active.slice().sort((a, b) => (a.position || 99) - (b.position || 99)); if (!ord.length) return null; const last = held[0] && ord.findIndex(m => m.id === held[0].host_id); return ord[(last >= 0 ? last + 1 : 0) % ord.length]; }
+function minutesBlock(mt) { const G = S.g, me = G.me, appr = (G.minApprovals || []).filter(a => a.meeting_id === mt.id), mine = me && appr.some(a => a.member_id === me.id);
+  const st = mt.minutes_status || 'draft', chip = { draft: 'due', signed: 'due', adopted: 'ok' }[st];
+  const acts = (mt.actions || []).map(a => `<li>${esc(a.task)}${a.who ? ' — <b>' + esc(a.who) + '</b>' : ''}${a.by ? ' · ' + esc(nice(a.by)) : ''}</li>`).join('');
+  let b = '';
+  if (st === 'draft' && G.canMeet) b += `<button class="sun sm" data-a="minutes" data-id="${esc(mt.id)}">${esc(t('writeMinutes'))}</button>`;
+  if (st === 'draft' && G.canMeet && (mt.notes || mt.decisions)) b += `<button class="ghost sm" data-a="minsign" data-id="${esc(mt.id)}">${esc(t('signMinutes'))}</button>`;
+  if (st === 'signed' && me && me.status === 'active' && !mine) b += `<button class="pri sm" data-a="minapprove" data-id="${esc(mt.id)}">${esc(t('approveMinutes'))}</button>`;
+  b += `<button class="ghost sm" data-a="minprint" data-id="${esc(mt.id)}">${esc(t('print'))}</button>`;
+  return `<div class="stack"><div class="sec m0"><b style="margin-right:auto">${esc(t('minutes'))}</b><span class="chip ${chip}">${esc(t('min_' + st))}${st === 'signed' ? ` · ${appr.length}/${G.active.length}` : ''}</span></div>
+   ${mt.decisions ? `<div><b class="small">${esc(t('decisions'))}</b><div class="pre">${esc(mt.decisions)}</div></div>` : ''}
+   ${acts ? `<div><b class="small">${esc(t('actionItems'))}</b><ul class="plain">${acts}</ul></div>` : ''}
+   ${mt.signed_by ? `<div class="mut small">${esc(t('signedBy'))} ${esc(byUser(mt.signed_by)?.display_name || '?')} · ${esc(when(mt.signed_at))}</div>` : ''}
+   <div class="acts">${b}</div></div>`; }
 function vMeetings() { const G = S.g, me = G.me;
   const card = mt => { const host = mt.host_id && M(mt.host_id), items = (mt.items || []).map(i => `<li><b>${esc(M(i.member)?.display_name || '?')}</b>: ${esc(i.item)}</li>`).join('');
     const abs = G.att.filter(a => a.meeting_id === mt.id && !a.present);
@@ -414,21 +466,35 @@ function vMeetings() { const G = S.g, me = G.me;
      ${mt.status === 'planned' && me && me.status === 'active' ? `<form class="acts nowrap f-bring" data-id="${esc(mt.id)}"><input name="item" maxlength="80" placeholder="${esc(t('bringPh'))}" aria-label="${esc(t('bring'))}"><button class="sun" type="submit">${esc(t('bring'))}</button></form>` : ''}
      ${mt.status === 'planned' && G.canMeet ? `<button class="pri" data-a="holdmeeting" data-id="${esc(mt.id)}">${esc(t('holdMeeting'))}</button>` : ''}
      ${mt.notes ? `<div><b>${esc(t('notes'))}</b><div class="pre">${esc(mt.notes)}</div></div>` : ''}
+     ${mt.status === 'held' ? minutesBlock(mt) : ''}
      ${abs.length ? `<div><b>${esc(t('absent'))}</b>${abs.map(a => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(M(a.member_id)?.display_name)}${a.fine ? ' · ' + esc(fmt(a.fine)) : ''}</span>${a.fine ? (a.fine_paid ? `<span class="chip ok">${esc(t('finePaid'))}</span>` : canWitness(a.member_id) ? `<button class="ghost sm" data-a="finepaid" data-m="${esc(mt.id)}" data-id="${esc(a.member_id)}">${esc(t('markFinePaid'))}</button>` : '') : ''}</div>`).join('')}</div>` : ''}</div>`; };
   return `<div class="stack">${G.canMeet ? `<div class="card acts" style="align-items:center"><h2 style="margin-right:auto">${esc(t('meetings'))}</h2><button class="sun" data-a="planmeeting">${esc(t('planMeeting'))}</button></div>` : ''}${G.meetings.map(card).join('') || '<div class="card"><p class="mut m0">—</p></div>'}</div>`; }
 
 /* ───────────── fund & loans ───────────── */
-function vFund() { const G = S.g, g = G.g;
-  const owed = l => Math.round(l.principal * (1 + Number(l.rate) / 100)), repaid = l => G.reps.filter(x => x.loan_id === l.id && x.status === 'settled').reduce((s, x) => s + x.amount, 0);
-  const loans = G.loans.map(l => { const m = M(l.member_id), isB = G.me && G.me.id === l.member_id; let acts = '';
-    if (l.status === 'requested' && canWitness(l.member_id)) acts += `<button class="pri sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="1">${esc(t('decideYes'))}</button><button class="ghost sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="0">${esc(t('decideNo'))}</button>`;
+function vFund() { const G = S.g, g = G.g, me = G.me, L = G.loanInfo || [];
+  const kv = (l, v) => `<div><div class="mut small">${esc(l)}</div><b>${esc(v)}</b></div>`;
+  const card = l => { const isB = me && me.id === l.member_id, gWait = l.status === 'requested' && l.guarantor_id && !l.guarantor_ok; let acts = '';
+    if (l.status === 'requested' && canWitness(l.member_id)) acts += (gWait ? '' : `<button class="pri sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="1">${esc(t('decideYes'))}</button>`) + `<button class="ghost sm" data-a="loandecide" data-id="${esc(l.id)}" data-ok="0">${esc(t('decideNo'))}</button>`;
     if (l.status === 'approved' && canWitness(l.member_id)) acts += `<button class="pri sm" data-a="loandisb" data-id="${esc(l.id)}">${esc(t('disburse'))}</button>`;
     if (l.status === 'disbursed' && isB && !l.borrower_ack_at) acts += `<button class="sun sm" data-a="loanack" data-id="${esc(l.id)}">${esc(t('gotLoan'))}</button>`;
-    if (l.status === 'disbursed' && (isB || canWitness(l.member_id))) acts += `<button class="ghost sm" data-a="loanrepay" data-id="${esc(l.id)}">${esc(t('repay'))}</button>`;
-    const pend = G.reps.filter(x => x.loan_id === l.id && x.status === 'pending').map(x => { const can = (isB && !x.member_ack_at) || (!x.officer_ack_at && canWitness(l.member_id, x.created_by)); return `<div class="mut">${esc(fmt(x.amount))} · ${esc(t(x.method))} ${can ? `<button class="pri sm" data-a="repconfirm" data-id="${esc(x.id)}">${esc(t('confirm'))}</button>` : `· ${esc(t('waitOfficer'))}`}</div>`; }).join('');
-    return `<div class="row"><div class="who"><b>${esc(m?.display_name)} · ${esc(fmt(l.principal))}</b><span class="mut">${esc(t(l.status))} · ${esc(t('dueBy'))} ${esc(nice(l.due_date))}${l.purpose ? ' · ' + esc(l.purpose) : ''}${l.status === 'disbursed' ? ` · ${esc(t('owes'))} ${esc(fmt(owed(l) - repaid(l)))}` : ''}</span>${pend}</div><div class="acts">${acts}</div></div>`; }).join('');
-  return `<div class="card stack"><div><div class="mut">${esc(t('fundBal'))}</div><div class="big">${esc(fmt(G.fund))}</div><p class="mut m0 mt8">${esc(t('fundHint'))}</p></div>
-   <div class="sec"><h2>${esc(t('loanList'))}</h2>${g.loans_enabled ? `<button class="sun sm" data-a="askloan">${esc(t('askLoan'))}</button>` : ''}</div>${loans || '<p class="mut m0">—</p>'}</div>`; }
+    if (l.status === 'disbursed' && (isB || canWitness(l.member_id))) acts += `<button class="ghost sm" data-a="loanrepay" data-id="${esc(l.id)}" data-owed="${esc(l.owed)}">${esc(t('repay'))}</button>`;
+    const pend = (l.repayments || []).filter(x => x.status === 'pending').map(x => { const ok = (isB && !x.member_ack) || (!x.officer_ack && canWitness(l.member_id, x.created_by));
+      return `<div class="mut">${esc(fmt(x.amount))} · ${esc(t(x.method))}${x.reference ? ' #' + esc(x.reference) : ''} ${ok ? `<button class="pri sm" data-a="repconfirm" data-id="${esc(x.id)}">${esc(t('confirm'))}</button>` : `· ${esc(x.member_ack ? t('waitOfficer') : t('waitMember'))}`}</div>`; }).join('');
+    const st = { requested: gWait ? ['due', t('waitGuarantor')] : ['due', t('requested')], approved: ['due', t('approved')], disbursed: ['due', t('disbursed')], repaid: ['ok', t('repaid')], rejected: ['bad', l.reject_reason === 'guarantor_declined' ? t('gDeclined') : t('rejected')] }[l.status] || ['neu', l.status];
+    const terms = l.rate_basis === 'period' ? `${l.rate}% ${perWord()}` : `${l.rate}% ${t('flatRate')}`;
+    const money = ['disbursed', 'repaid'].includes(l.status) ? `<div class="kpis small">${kv(t('loanInterest'), fmt(l.interest))}${l.late ? kv(t('loanLateFees'), fmt(l.late)) : ''}${kv(t('repaidSoFar'), fmt(l.repaid))}${kv(t('stillOwed'), fmt(l.owed || 0))}</div>` : '';
+    const next = l.next_due && l.owed > 0 ? `<div class="note small">${esc(t('nextInterest').replace('{amount}', fmt(l.next_interest)).replace('{date}', nice(l.next_due)))}</div>` : '';
+    const ch = (l.charges || []).length ? `<details><summary class="small">${esc(t('chargeList'))} (${l.charges.length})</summary>${l.charges.map(c => `<div class="mut small">${esc(nice(c.date))} · ${esc(c.kind === 'late' ? t('loanLateFees') : t('loanInterest'))} ${esc(fmt(c.amount))}${c.kind === 'interest' ? ` (${l.rate}% × ${esc(fmt(c.base))})` : ''}</div>`).join('')}</details>` : '';
+    return `<div class="card stack"><div class="sec m0"><b style="margin-right:auto">${esc(l.name)} · ${esc(fmt(l.principal))}</b><span class="chip ${st[0]}">${esc(st[1])}</span></div>
+     <div class="mut small">${esc(terms)} · ${esc(t('dueBy'))} ${esc(nice(l.due_date))}${l.late_fine ? ' · ' + esc(t('loanLate')) + ' ' + esc(fmt(l.late_fine)) : ''}${l.purpose ? ' · ' + esc(l.purpose) : ''}${l.guarantor ? ` · ${esc(t('guarantor'))}: ${esc(l.guarantor)}${l.guarantor_ok ? ' ✓' : ''}` : ''}</div>
+     ${money}${next}${pend}${ch}<div class="acts">${acts}</div></div>`; };
+  const shares = (G.fundPayouts || []).slice(0, 40).map(f => `<div class="row"><div class="who"><b>${esc(M(f.member_id)?.display_name || '?')} · ${esc(fmt(f.amount))}</b><span class="mut">${esc(nice(f.created_at))}</span></div><span class="chip ${f.status === 'received' ? 'ok' : 'due'}">${esc(f.status === 'received' ? t('received') : t('waitMember'))}</span>${me && me.id === f.member_id && f.status === 'pending' ? `<button class="sun sm" data-a="sharegot" data-id="${esc(f.id)}">${esc(t('gotIt'))}</button>` : ''}</div>`).join('');
+  return `<div class="stack"><div class="card stack"><div><div class="mut">${esc(t('fundBal'))}</div><div class="big">${esc(fmt(G.fund))}</div><p class="mut m0 mt8">${esc(t('fundHint'))}</p></div>
+   ${G.officer && G.fund > 0 ? `<div><button class="ghost sm" data-a="shareout">${esc(t('shareOut'))}</button></div>` : ''}
+   ${g.loans_enabled ? `<div class="note small">${esc(t('loanRulesNow').replace('{rate}', g.loan_rate + '% ' + perWord()).replace('{late}', g.loan_late_fine ? fmt(g.loan_late_fine) : '—').replace('{cap}', g.loan_cap > 0 ? '×' + g.loan_cap : t('noCap')))}</div>` : ''}
+   <div class="sec m0"><h2>${esc(t('loanList'))}</h2>${g.loans_enabled && me && me.status === 'active' ? `<button class="sun sm" data-a="askloan">${esc(t('askLoan'))}</button>` : ''}</div></div>
+   ${L.map(card).join('') || '<div class="card"><p class="mut m0">—</p></div>'}
+   ${shares ? `<div class="card"><h2>${esc(t('shareOuts'))}</h2>${shares}</div>` : ''}</div>`; }
 
 /* ───────────── dashboard, statements, reports ───────────── */
 function stats() { const G = S.g, curIds = new Set(G.cur.map(r => r.id));
@@ -444,16 +510,26 @@ function vDash() { const G = S.g, st = stats(); const k = (l, v) => `<div><div c
   return `<div class="card stack"><div class="sec m0"><h2>${esc(t('totals'))}</h2><div class="acts"><button class="ghost sm" data-a="report">${esc(t('report'))}</button><button class="ghost sm" data-a="csv">${esc(t('csv'))}</button></div></div>
   <div class="kpis">${k(t('collected'), fmt(st.collected))}${k(t('paidOut'), fmt(st.paidOut))}${k(t('fundBal'), fmt(G.fund))}${k(t('socialBal'), fmt(G.socialBal))}${k(t('onTimeRate'), st.onTime + '%')}${k(t('outstanding'), fmt(st.outstanding))}</div></div>
   <div class="card mt20 scroll"><h2>${esc(t('perMember'))}</h2><table><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('contributed'))}</th><th>${esc(t('onTime'))}</th><th>${esc(t('finesT'))}</th><th>${esc(t('turns'))}</th><th>${esc(t('outstanding'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`; }
-function printDoc(html) { $('print').innerHTML = html; setTimeout(() => window.print(), 50); }
+function privateMark() { const G = S.g; return t('privateMark').replace('{g}', G.g.name).replace('{who}', G.me?.display_name || S.profile?.full_name || '?').replace('{date}', when(new Date().toISOString())); }
+function printDoc(html) { $('print').innerHTML = html + `<p style="margin-top:18pt;font-size:9pt;border-top:1px solid #999;padding-top:6pt">${esc(privateMark())}</p>`; setTimeout(() => window.print(), 50); }
+function minutesHtml(mt) { const G = S.g, att = G.att.filter(a => a.meeting_id === mt.id), host = mt.host_id && M(mt.host_id);
+  const names = ok => att.filter(a => a.present === ok).map(a => M(a.member_id)?.display_name || '?').join(', ') || '—';
+  return `<h1>${esc(t('minutes'))}: ${esc(G.g.name)}</h1><p>${esc(nice(mt.held_on))}${mt.location ? ' · ' + esc(mt.location) : ''}${host ? ' · ' + esc(t('host')) + ': ' + esc(host.display_name) : ''}</p>
+  <p><b>${esc(t('present'))}:</b> ${esc(names(true))}<br><b>${esc(t('absent'))}:</b> ${esc(names(false))}</p>
+  ${mt.agenda ? `<h2>${esc(t('agenda'))}</h2><div class="pre">${esc(mt.agenda)}</div>` : ''}${mt.notes ? `<h2>${esc(t('notes'))}</h2><div class="pre">${esc(mt.notes)}</div>` : ''}
+  ${mt.decisions ? `<h2>${esc(t('decisions'))}</h2><div class="pre">${esc(mt.decisions)}</div>` : ''}
+  ${(mt.actions || []).length ? `<h2>${esc(t('actionItems'))}</h2><table><tbody>${mt.actions.map(a => `<tr><td>${esc(a.task)}</td><td>${esc(a.who || '')}</td><td>${esc(a.by ? nice(a.by) : '')}</td></tr>`).join('')}</tbody></table>` : ''}
+  <p>${esc(t('min_' + (mt.minutes_status || 'draft')))}${mt.signed_by ? ' · ' + esc(t('signedBy')) + ' ' + esc(byUser(mt.signed_by)?.display_name || '?') + ' · ' + esc(when(mt.signed_at)) : ''}${mt.adopted_at ? ' · ' + esc(t('min_adopted')) + ' ' + esc(when(mt.adopted_at)) : ''}</p>`; }
 function statementHtml(m) { const G = S.g; const rows = [];
   for (const r of G.rounds) { const p = G.payments.find(x => x.round_id === r.id && x.member_id === m.id); if (p) rows.push([p.created_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t(p.method)}${p.reference ? ' #' + p.reference : ''}`, -(p.amount + (p.token || 0) + p.fine), p.status === 'settled' ? t('paid') : t('waitOfficer')]);
     if (r.beneficiary_id === m.id && r.status === 'received') rows.push([r.received_at, `${t('cycle')} ${r.cycle} · ${t('round')} ${r.idx + 1} · ${t('pot')}${r.token_total ? ' + ' + t('tokenShort') : ''}`, r.payout_amount + (r.token_total || 0), t('received')]); }
   G.social.filter(s => s.member_id === m.id && s.status === 'settled').forEach(s => rows.push([s.created_at, t('socialBal') + (s.reason ? ' · ' + s.reason : ''), s.kind === 'in' ? -s.amount : s.amount, t('settled')]));
   G.loans.filter(l => l.member_id === m.id && ['disbursed', 'repaid'].includes(l.status)).forEach(l => rows.push([l.disbursed_at, t('loanList') + (l.purpose ? ' · ' + l.purpose : ''), l.principal, t(l.status)]));
   G.reps.filter(x => G.loans.some(l => l.id === x.loan_id && l.member_id === m.id) && x.status === 'settled').forEach(x => rows.push([x.created_at, t('repay'), -x.amount, t('settled')]));
+  (G.fundPayouts || []).filter(f => f.member_id === m.id && f.status === 'received').forEach(f => rows.push([f.received_at, t('shareOuts'), f.amount, t('received')]));
   rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   const out = rows.reduce((s, r) => s + (r[2] < 0 ? -r[2] : 0), 0), inn = rows.reduce((s, r) => s + (r[2] > 0 ? r[2] : 0), 0);
-  return { rows, html: `<h1>${esc(t('statementOf'))} ${esc(m.display_name)}</h1><p>${esc(G.g.name)} · ${esc(t('generated'))} ${esc(when(new Date().toISOString()))}</p>
+  return { rows, html: `<h1>${esc(t('statementOf'))} ${esc(m.display_name)}</h1><p>${esc(G.g.name)} · ${esc(t('generated'))} ${esc(when(new Date().toISOString()))}</p><p class="mut small">${esc(privateMark())}</p>
   <table><thead><tr><th>${esc(t('date'))}</th><th></th><th>${esc(t('contributed'))}</th><th>${esc(t('received'))}</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(nice(r[0]))}</td><td>${esc(r[1])}</td><td>${r[2] < 0 ? esc(fmt(-r[2])) : ''}</td><td>${r[2] > 0 ? esc(fmt(r[2])) : ''}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody>
   <tfoot><tr><th colspan="2">${esc(t('totals'))}</th><th>${esc(fmt(out))}</th><th>${esc(fmt(inn))}</th><th></th></tr></tfoot></table>` }; }
 function reportHtml() { const G = S.g, st = stats();
@@ -464,7 +540,7 @@ function reportHtml() { const G = S.g, st = stats();
 
 /* ───────────── history ───────────── */
 function ledSentence(e) { const d = e.detail || {}, a = e.actor ? (byUser(e.actor)?.display_name || '?') : '⚙︎';
-  const v = { ...d, a, amount: d.amount != null ? fmt(d.amount) : '', principal: d.principal != null ? fmt(d.principal) : '', bid: d.bid != null ? fmt(d.bid) : '', method: d.method ? t(d.method) : '', ref: d.reference ? ' #' + d.reference : '', role: d.role ? (d.title ? d.title + ' (' + t(d.role).toLowerCase() + ')' : t(d.role).toLowerCase()) : '', order: Array.isArray(d.order) ? d.order.join(' → ') : '', date: d.date ? nice(d.date) : '', why: d.reason ? ` (“${d.reason}”)` : '' };
+  const v = { ...d, a, amount: d.amount != null ? fmt(d.amount) : '', principal: d.principal != null ? fmt(d.principal) : '', bid: d.bid != null ? fmt(d.bid) : '', method: d.method ? t(d.method) : '', ref: d.reference ? ' #' + d.reference : '', role: d.role ? (d.title ? d.title + ' (' + t(d.role).toLowerCase() + ')' : t(d.role).toLowerCase()) : '', order: Array.isArray(d.order) ? d.order.join(' → ') : '', date: d.date ? nice(d.date) : '', why: d.reason ? ` (“${d.reason}”)` : '', key: d.key ? t('k_' + d.key) : '', value: d.key && d.value != null ? settingText(d.key, d.value) : '' };
   const tpl = (LED[lang] && LED[lang][e.action]) || LED.en[e.action] || e.action; return tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? ''); }
 function vLedger() { const G = S.g;
   return `<div class="card"><div class="sec"><h2>${esc(t('ledger'))}</h2><button class="ghost sm" data-a="copyledger">${esc(t('copyLedger'))}</button></div><p class="mut">${esc(t('ledgerHint'))}</p>
@@ -476,7 +552,22 @@ function vSetup() { const G = S.g, g = G.g, locked = g.status !== 'forming';
    <fieldset class="bare" ${G.officer ? '' : 'disabled'}>${groupForm(g, locked)}</fieldset>${G.officer ? `<button class="pri" type="submit">${esc(t('save'))}</button>` : ''}</form>
   <div class="card stack"><h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p>
    <div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + g.share_token)}">${esc(t('copyLink'))}</button>${G.officer ? `<button class="ghost" data-a="resetlink">${esc(t('resetLink'))}</button>` : ''}</div>
-   ${G.president && g.status === 'forming' && !G.rounds.length ? `<button class="ghost" data-a="delgroup">${esc(t('deleteGroup'))}</button>` : ''}</div></div>`; }
+   ${G.president && g.status === 'forming' && !G.rounds.length ? `<button class="ghost" data-a="delgroup">${esc(t('deleteGroup'))}</button>` : ''}</div>
+  ${locked && G.me && G.me.status === 'active' ? `<form id="f-setting" class="card stack"><h2>${esc(t('changeRule'))}</h2><p class="mut m0">${esc(t('changeRuleHint'))}</p>
+   <label>${esc(t('rule'))}<select id="st-k">${['loan_rate', 'loan_late_fine', 'loan_cap', 'late_fine', 'late_grace_days', 'absence_fine'].map(k => `<option value="${k}">${esc(t('k_' + k))} (${esc(settingText(k, g[k]))})</option>`).join('')}</select></label>
+   <label>${esc(t('newValue'))}<input id="st-v" type="number" inputmode="decimal" min="0" step="0.5" required></label>
+   <label>${esc(t('days'))}<input id="st-n" type="number" min="1" max="14" value="3" required></label><button class="sun" type="submit">${esc(t('proposeVote'))}</button></form>` : ''}</div>`; }
+
+/* ───────────── terms & privacy ───────────── */
+const legalLinks = () => `<p class="mut small m0"><a href="#terms">${esc(t('termsT'))}</a> · <a href="#privacy">${esc(t('privacyT'))}</a></p>`;
+function legalPage(name) { unsub(); setTabs(S.session ? `<a href="#home">←</a>` : ''); $('out').hidden = !S.session;
+  const L = (T[lang].legal && T[lang].legal[name]) || T.en.legal[name];
+  $('view').innerHTML = `<div class="card stack narrow doc"><h2>${esc(t(name === 'terms' ? 'termsT' : 'privacyT'))}</h2><p class="mut small m0">${esc(t('legalUpdated'))}</p>
+   ${L.map(([h, x]) => `<div><h3>${esc(h)}</h3><p class="m0">${esc(x)}</p></div>`).join('')}
+   <div class="acts"><a class="btn ghost" href="#${S.session ? 'home' : ''}">${esc(t('back'))}</a></div></div>`; }
+function termsGate() { setTabs('');
+  $('view').innerHTML = `<div class="card stack narrow"><h2>${esc(t('termsGateT'))}</h2><p class="m0">${esc(t('termsGate'))}</p>${legalLinks()}
+   <div class="acts"><button class="pri" data-a="acceptterms">${esc(t('termsAccept'))}</button></div></div>`; }
 
 /* ───────────── public read-only view ───────────── */
 async function publicView(token) { setTabs(''); unsub(); $('out').hidden = !S.session;
@@ -572,15 +663,40 @@ const A = {
   planmeeting() { const nh = nextHost(); modal(`<form id="f-plan" class="stack"><h3>${esc(t('planMeeting'))}</h3><label>${esc(t('date'))}<input id="mp-d" type="date" required value="${today()}"></label><label>${esc(t('host'))} <span class="mut">(${esc(t('nextHost'))}: ${esc(nh?.display_name || '—')})</span>${memberSel('mp-h', nh?.id)}</label><label>${esc(t('location'))}<input id="mp-l" maxlength="120"></label><label>${esc(t('agenda'))}<textarea id="mp-a" rows="3" maxlength="2000"></textarea></label>${btns(t('save'))}</form>`); },
   holdmeeting(el) { modal(`<form id="f-hold" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('holdMeeting'))}</h3><div><b class="small">${esc(t('present'))}</b>${S.g.active.map(m => `<label class="chk"><input type="checkbox" name="pr" value="${esc(m.id)}" checked>${esc(m.display_name)}</label>`).join('')}</div><label>${esc(t('notes'))}<textarea id="mh-n" rows="4" maxlength="4000"></textarea></label>${btns(t('save'))}</form>`); },
   finepaid(el) { rpc('nj_absence_fine_paid', { p_meeting: el.dataset.m, p_member: el.dataset.id }); },
-  askloan() { const opts = S.g.active.filter(m => m.id !== S.g.me.id).map(m => `<option value="${esc(m.id)}">${esc(m.display_name)}</option>`).join('');
-    modal(`<form id="f-loan" class="stack"><h3>${esc(t('askLoan'))}</h3><p class="mut m0">${esc(t('fundBal'))}: ${esc(fmt(S.g.fund))} · ${esc(S.g.g.loan_rate)}%</p><label>${esc(t('principal'))}<input id="ln-p" type="number" inputmode="numeric" min="1" required></label><label>${esc(t('dueBy'))}<input id="ln-d" type="date" required></label><label>${esc(t('purpose'))}<input id="ln-w" maxlength="200"></label><label>${esc(t('guarantor'))}<select id="ln-g"><option value="">—</option>${opts}</select></label>${btns(t('send'))}</form>`); },
+  askloan() { const G = S.g, g = G.g, opts = G.active.filter(m => m.id !== G.me.id).map(m => `<option value="${esc(m.id)}">${esc(m.display_name)}</option>`).join('');
+    const paid = G.payments.filter(p => p.member_id === G.me.id && p.status === 'settled').reduce((s, p) => s + p.amount, 0), max = g.loan_cap > 0 ? Math.min(G.fund, Math.floor(g.loan_cap * paid)) : G.fund;
+    modal(`<form id="f-loan" class="stack"><h3>${esc(t('askLoan'))}</h3>
+    <div class="note small">${esc(t('loanTerms').replace('{rate}', g.loan_rate + '% ' + perWord()).replace('{late}', g.loan_late_fine ? fmt(g.loan_late_fine) : '—'))}</div>
+    <p class="mut m0">${esc(t('fundBal'))}: ${esc(fmt(G.fund))}${g.loan_cap > 0 ? ` · ${esc(t('yourLimit'))}: ${esc(fmt(Math.max(0, max)))}` : ''}</p>
+    <label>${esc(t('principal'))}<input id="ln-p" type="number" inputmode="numeric" min="1" ${max > 0 ? `max="${max}"` : ''} required></label><label>${esc(t('dueBy'))}<input id="ln-d" type="date" min="${addDays(today(), 1)}" required></label><label>${esc(t('purpose'))}<input id="ln-w" maxlength="200"></label>
+    <label>${esc(t('guarantor'))}${g.loan_guarantor ? ' *' : ''}<select id="ln-g" ${g.loan_guarantor ? 'required' : ''}><option value="">—</option>${opts}</select></label>${g.loan_guarantor ? `<p class="mut m0 small">${esc(t('loanGuarHint'))}</p>` : ''}${btns(t('send'))}</form>`); },
   loandecide(el) { rpc('nj_loan_decide', { p_loan: el.dataset.id, p_approve: el.dataset.ok === '1' }); },
   loandisb(el) { rpc('nj_loan_disburse', { p_loan: el.dataset.id }); },
   loanack(el) { rpc('nj_loan_ack', { p_loan: el.dataset.id }); },
-  loanrepay(el) { modal(`<form id="f-rep" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('repay'))}</h3><label>${esc(t('principal'))}<input id="rp-a" type="number" inputmode="numeric" min="1" required></label><label>${esc(t('method'))}${methodSel()}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60"></label>${btns(t('send'))}</form>`); },
-  repconfirm(el) { rpc('nj_loan_repay_confirm', { p_rep: el.dataset.id }); }
+  loanrepay(el) { modal(`<form id="f-rep" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('repay'))}</h3>${el.dataset.owed ? `<p class="mut m0">${esc(t('stillOwed'))}: <b>${esc(fmt(+el.dataset.owed))}</b></p>` : ''}<label>${esc(t('principal'))}<input id="rp-a" type="number" inputmode="numeric" min="1" required></label><label>${esc(t('method'))}${methodSel()}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60"></label>${btns(t('send'))}</form>`); },
+  repconfirm(el) { rpc('nj_loan_repay_confirm', { p_rep: el.dataset.id }); },
+  async acceptterms() { const { error } = await sb.rpc('nj_accept_terms'); if (error) return toast(errText(error)); await loadProfile(); go(); },
+  loanguar(el) { const go2 = () => rpc('nj_loan_guarantor_respond', { p_loan: el.dataset.id, p_ok: el.dataset.ok === '1' }); el.dataset.ok === '1' ? ask(t('loanGConfirm'), t('accept'), go2) : go2(); },
+  sharegot(el) { rpc('nj_fund_payout_received', { p_id: el.dataset.id }); },
+  shareout() { modal(`<form id="f-share" class="stack"><h3>${esc(t('shareOut'))}</h3><p class="mut m0">${esc(t('shareOutHint'))}</p><p class="m0">${esc(t('fundBal'))}: <b>${esc(fmt(S.g.fund))}</b></p>
+    <label>${esc(t('principal'))}<input id="so-a" type="number" inputmode="numeric" min="1" max="${esc(S.g.fund)}" required value="${esc(S.g.fund)}"></label>
+    <label>${esc(t('shareBasis'))}<select id="so-b"><option value="hands">${esc(t('basis_hands'))}</option><option value="contributions">${esc(t('basis_contributions'))}</option></select></label>
+    <label>${esc(t('days'))}<input id="so-n" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
+  replace(el) { const m = M(el.dataset.id); modal(`<form id="f-replace" class="stack" data-id="${esc(m.id)}"><h3>${esc(t('replace'))} · ${esc(m.display_name)}</h3><p class="mut m0">${esc(t('replaceHint'))}</p>
+    <label>${esc(t('newMember'))}<input id="rp-n" required maxlength="60"></label><label>${esc(t('wa'))}<input id="rp-p" type="tel" inputmode="tel" required placeholder="677 12 34 56"></label>
+    <label>${esc(t('days'))}<input id="rp-d" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
+  swap(el) { const m = M(el.dataset.id); modal(`<form id="f-swap" class="stack" data-id="${esc(m.id)}"><h3>${esc(t('swapTurn'))} · ${esc(m.display_name)}</h3><p class="mut m0">${esc(t('swapHint').replace('{name}', m.display_name))}</p>
+    <label>${esc(t('days'))}<input id="sw-d" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
+  minutes(el) { const mt = S.g.meetings.find(x => x.id === el.dataset.id); const lines = (mt.actions || []).map(a => [a.task, a.who || '', a.by || ''].join(' | ')).join('\n');
+    modal(`<form id="f-minutes" class="stack" data-id="${esc(mt.id)}"><h3>${esc(t('writeMinutes'))} · ${esc(nice(mt.held_on))}</h3>
+    <label>${esc(t('notes'))}<textarea id="mn-n" rows="5" maxlength="4000">${esc(mt.notes || '')}</textarea></label>
+    <label>${esc(t('decisions'))}<textarea id="mn-d" rows="4" maxlength="4000">${esc(mt.decisions || '')}</textarea></label>
+    <label>${esc(t('actionItems'))}<textarea id="mn-a" rows="4" placeholder="${esc(t('actionsPh'))}">${esc(lines)}</textarea></label><p class="mut m0 small">${esc(t('actionsHint'))}</p>${btns(t('save'))}</form>`, true); },
+  minsign(el) { ask(t('signConfirm'), t('signMinutes'), () => rpc('nj_minutes_sign', { p_meeting: el.dataset.id })); },
+  minapprove(el) { rpc('nj_minutes_approve', { p_meeting: el.dataset.id }); },
+  minprint(el) { printDoc(minutesHtml(S.g.meetings.find(x => x.id === el.dataset.id))); }
 };
-const ONCE = new Set(['confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
+const ONCE = new Set(['loanguar', 'sharegot', 'minapprove', 'acceptterms', 'confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (!f) return; if (el.dataset.a !== 'ovclose' && el.tagName !== 'A') ev.preventDefault();
   if (ONCE.has(el.dataset.a)) { if (el.disabled) return; el.disabled = true; setTimeout(() => { el.disabled = false; }, 4000); } f(el, ev); });
 document.addEventListener('change', ev => { const tg = ev.target.closest('[data-toggle]'); if (tg) { const box = $(tg.dataset.toggle); if (box) box.hidden = !tg.checked; }
@@ -591,12 +707,18 @@ const FORMS = {
   'f-send'() { sendCode(); }, 'f-verify': verify,
   async 'f-unlock'() { const v = $('u-pin').value.trim(); if (await sha(S.session.user.id + ':' + v) === ls.get(lockKey(), null)) $('lock').remove(); else { toast(t('wrongPin')); $('u-pin').value = ''; } },
   async 'f-pin'() { const v = $('pin-new').value.trim(); if (!/^\d{4,6}$/.test(v)) return toast(t('pin')); ls.set(lockKey(), await sha(S.session.user.id + ':' + v)); toast(t('pinSet')); profileForm(); },
-  async 'f-prof'() { const { error } = await sb.rpc('nj_save_profile', { p_name: $('p-name').value.trim(), p_phone: $('p-phone').value.trim(), p_share: $('p-share').checked, p_email: $('p-email').checked, p_push: $('p-push').checked }); if (error) return toast(errText(error)); sb.rpc('nj_set_lang', { p_lang: lang }); await loadProfile(); location.hash = 'home'; go(); },
+  async 'f-prof'() { const { error } = await sb.rpc('nj_save_profile', { p_name: $('p-name').value.trim(), p_phone: $('p-phone').value.trim(), p_share: $('p-share').checked, p_email: $('p-email').checked, p_push: $('p-push').checked }); if (error) return toast(errText(error)); sb.rpc('nj_set_lang', { p_lang: lang }); if ($('p-terms')) await sb.rpc('nj_accept_terms'); await loadProfile(); location.hash = 'home'; go(); },
   async 'f-join'() { const c = $('j-code').value.trim(); if (!c) return; const { data, error } = await sb.rpc('nj_join', { p_code: c }); if (error) return toast(errText(error)); location.hash = 'g/' + data + '/members'; },
   async 'f-newg'() { const { data, error } = await sb.rpc('nj_create_group', { p: readGroup() }); if (error) return toast(errText(error)); modal(''); location.hash = 'g/' + data + '/round'; },
   'f-gset'() { rpc('nj_update_group', { g: S.gid, p: readGroup() }, '✓'); },
   'f-post'(f) { const r = $('po-r').value, go2 = () => rpc('nj_set_role', { p_member: f.dataset.id, p_role: r, p_title: $('po-t').value }); r === 'president' ? ask(t('makePresidentConfirm'), t('yes'), go2) : go2(); },
   async 'f-propose'(f) { if (await rpc('nj_propose_post', { p_member: f.dataset.id, p_role: $('pp-r').value, p_title: $('pp-t').value, p_days: +$('pp-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-setting'() { if (await rpc('nj_propose_setting', { g: S.gid, p_key: $('st-k').value, p_value: +$('st-v').value, p_days: +$('st-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-share'() { if (await rpc('nj_propose_share_out', { g: S.gid, p_amount: +$('so-a').value, p_basis: $('so-b').value, p_days: +$('so-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-replace'(f) { if (await rpc('nj_propose_replacement', { p_member: f.dataset.id, p_name: $('rp-n').value.trim(), p_phone: $('rp-p').value.trim(), p_days: +$('rp-d').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-swap'(f) { if (await rpc('nj_propose_swap', { p_other: f.dataset.id, p_days: +$('sw-d').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  'f-minutes'(f) { const actions = $('mn-a').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]).slice(0, 30).map(([task, who, by]) => ({ task: task.slice(0, 200), who: (who || '').slice(0, 60), by: /^\d{4}-\d{2}-\d{2}$/.test(by || '') ? by : '' }));
+    rpc('nj_minutes_save', { p_meeting: f.dataset.id, p_notes: $('mn-n').value, p_decisions: $('mn-d').value, p_actions: actions }, '✓'); },
   'f-inv'() { rpc('nj_invite', { g: S.gid, p_name: $('i-name').value.trim(), p_phone: $('i-phone').value.trim() }); },
   async 'f-pay'(f) { const btn = f.querySelector('[type=submit]'); btn.disabled = true; let path = null; const file = $('pm-file').files[0];
     if (file) { if (!navigator.onLine) { btn.disabled = false; return toast(t('offlineSaved')); } path = S.gid + '/' + crypto.randomUUID() + '.' + ((file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')); const up = await sb.storage.from('nj-proofs').upload(path, file, { contentType: file.type }); if (up.error) { btn.disabled = false; return toast(up.error.message); } }

@@ -65,7 +65,7 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…008` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
+1. **Database**: apply `supabase/migrations/001…009` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://njangi.ayongnestudio.com/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
@@ -114,3 +114,15 @@ supabase/functions/nj-reminders/         daily push + email reminders (deployed)
 supabase/functions/nj-payment-start/     starts a MoMo/OM collection (off until configured)
 supabase/functions/nj-payment-webhook/   payment-provider callback (off until configured)
 ```
+
+## Loans, minutes and group decisions (migration 009)
+
+- **Loan interest per contribution period.** Each group sets a rate (for example 5%). It is charged on what is still owed of the loan, at every contribution deadline (weekly, every 2 weeks or monthly, the same rhythm as contributions). Repayments pay interest and late fees first, then the loan amount. A late fee can apply at each deadline after the loan's due date. Loans made before 009 keep their one-off rate.
+- **Loan limit and guarantors.** Optional limit as a multiple of what the member has contributed; one loan per member at a time; an optional guarantor who must accept before officers can approve.
+- **Money rules change by vote after the start:** loan interest, loan late fee, loan limit, contribution late fine, grace days, absence fine.
+- **Late contributions:** a grace period in days before the late fine applies.
+- **Membership by vote** (optional, per group), **replacing a member** who leaves mid-cycle (the new person takes the seat and turn), and **swapping turns** in an emergency (the other member must vote yes).
+- **Sharing out the fund** (interest, fines) by hands or by contributions, after a vote; each member confirms receipt.
+- **Minutes:** notes, decisions and action items; the secretary signs (locks) them; adopted when more than half of members approve; printable.
+- **Terms of use and privacy notice** (`#terms`, `#privacy`), accepted once by every user. Printed statements, reports and minutes carry a "private to the group" mark.
+- Interest is added when a group is opened and every night by the reminders job.

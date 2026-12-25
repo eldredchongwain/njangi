@@ -138,3 +138,165 @@ en: { group_created: '{a} created the njangi', member_invited: '{a} invited {nam
 fr: { group_created: '{a} a créé la njangi', member_invited: '{a} a invité {name}', invite_claimed: '{name} s’est connecté et a pris sa place', join_requested: '{name} a demandé à rejoindre', member_approved: '{a} a accepté {name}', member_removed: '{a} a retiré {name}', role_changed: '{a} a nommé {name} {role}', hands_changed: '{a} a donné {hands} main(s) à {name}', rules_accepted: '{a} a accepté le règlement v{version}', rules_changed: '{a} a modifié le règlement', group_updated: '{a} a modifié les paramètres', draw_random: '{a} a tiré l’ordre au sort : {order}', draw_agreed: '{a} a fixé l’ordre convenu : {order}', payment_claimed: '{a} dit avoir payé le tour {round} ({method}{ref})', payment_recorded: '{a} a enregistré le paiement de {name} pour le tour {round} ({method}{ref})', payment_confirmed: '{a} a confirmé le paiement de {name}', payment_disputed: '{a} conteste le paiement de {name} : « {reason} »', payment_voided: '{a} a annulé l’entrée de {name} : « {reason} »', payout_recorded: '{a} a enregistré la cagnotte du tour {round} ({amount}) pour {to}{why}', payout_approved: '{a} a approuvé la remise du tour {round} à {to}', payout_received: '{name} confirme avoir reçu la cagnotte du tour {round} ({amount})', social_out_requested: '{a} demande une aide de {amount} pour {name} : « {reason} »', social_out_approved: '{a} a approuvé une aide de {amount} pour {name}', social_out_received: '{name} confirme avoir reçu une aide de {amount}', vote_opened: '{a} consulte le groupe : « {question} »', vote_passed: 'Vote adopté ({yes} oui, {no} non) : « {question} »', vote_failed: 'Vote rejeté ({yes} oui, {no} non) : « {question} »', post_proposed: '{a} propose {name} comme {role} ({days} jours de vote)' },
 pcm: { group_created: '{a} start the njangi', join_requested: '{name} ask for join', member_approved: '{a} accept {name}', draw_random: '{a} draw the order anyhow: {order}', payment_claimed: '{a} talk say e don pay turn {round} ({method}{ref})', payment_recorded: '{a} write say {name} don pay turn {round} ({method}{ref})', payment_confirmed: '{a} confirm say {name} don pay', payment_disputed: '{a} talk say {name} ye payment get palaver: “{reason}”', payout_recorded: '{a} write say turn {round} pot ({amount}) go to {to}{why}', payout_approved: '{a} approve say turn {round} pot go to {to}', payout_received: '{name} confirm say e don receive turn {round} pot ({amount})', vote_opened: '{a} ask the group: “{question}”', vote_passed: 'Vote pass ({yes} yes, {no} no): “{question}”', vote_failed: 'Vote fail ({yes} yes, {no} no): “{question}”' }
 };
+
+/* ───────────── 009: loans per period, minutes, votes that change things, terms ───────────── */
+Object.assign(window.NJ_T.en, {
+  graceDays: 'Days before a late fine', voteKeysHint: 'Fines and loan rules are locked once the njangi starts. Change them with a vote (see “Change a money rule”).',
+  joinMode: 'Who lets new members in', joinOfficer: 'The officers', joinVote: 'The whole group, by vote',
+  loanHow: 'Interest is a % of what is still owed, charged on every contribution deadline (same rhythm as contributions). Repayments pay interest and fees first, then the loan amount.',
+  loanRateP: 'Loan interest (% each period)', loanLate: 'Late fee per deadline after the due date', loanCap: 'Loan limit (× what the member has contributed, 0 = none)',
+  loanCapHint: 'Example: limit 3 and a member who has contributed 50,000 can borrow up to 150,000. A member can have one loan at a time.',
+  loanGuar: 'Every loan needs a guarantor who accepts', loanGuarHint: 'Your guarantor must accept before the loan can be approved.',
+  per_weekly: 'a week', per_biweekly: 'every 2 weeks', per_monthly: 'a month', noCap: 'no limit', daysWord: 'days', flatRate: 'once (old loan)',
+  loanTerms: 'Interest: {rate} on what you still owe, charged on each contribution deadline until you have repaid. Late fee after your due date: {late} per deadline.',
+  loanRulesNow: 'Loan rules: {rate} on what is still owed · late fee {late} · limit {cap}', yourLimit: 'Your limit',
+  waitGuarantor: 'Waiting for guarantor', gDeclined: 'Guarantor declined', loanGReq: 'asks you to guarantee a loan of', loanGConfirm: 'As guarantor, you agree to answer for this loan if it is not repaid. Accept?',
+  loanInterest: 'Interest so far', loanLateFees: 'Late fees', repaidSoFar: 'Repaid', stillOwed: 'Still owed', chargeList: 'Interest and fees',
+  nextInterest: 'Next interest: {amount} on {date} (if not repaid before)',
+  shareOut: 'Share out the fund', shareOuts: 'Shares from the fund', shareOutHint: 'Propose to share money from the fund (interest, fines) between active members. The group votes; each member then confirms they received their share.',
+  shareBasis: 'Split by', basis_hands: 'hands', basis_contributions: 'what each has contributed', shareWaiting: 'Your share from the fund is ready:',
+  changeRule: 'Change a money rule', changeRuleHint: 'Once the njangi has started, fines and loan rules change only if the group votes yes. New loans use the new rate; existing loans keep theirs.',
+  rule: 'Rule', newValue: 'New value', proposeVote: 'Propose to the group', settingChange: 'Change', nowIs: 'Now',
+  k_loan_rate: 'Loan interest', k_loan_late_fine: 'Loan late fee', k_loan_cap: 'Loan limit', k_late_fine: 'Late contribution fine', k_late_grace_days: 'Days before late fine', k_absence_fine: 'Absence fine',
+  replace: 'Replace', replaceHint: 'If this member leaves, a new person can take their seat and their turn. Settle what they owe or are owed first. The group votes; the new person then joins with the invite code using this phone number.',
+  newMember: 'New member’s name', replaceV: 'Replace', swapTurn: 'Swap turns', swapV: 'Swap turns',
+  swapHint: 'Ask the group to swap your next turn with {name}’s (for an emergency). {name} must vote yes too.', swapNeeds: '{name} must vote yes for the swap to happen.',
+  welcomeV: 'Welcome', shareV: 'Share out', pendingVote: 'Waiting for the group to vote you in…', byVote: 'Group vote',
+  minutes: 'Minutes', min_draft: 'Draft', min_signed: 'Signed, waiting for approval', min_adopted: 'Adopted', decisions: 'Decisions', actionItems: 'Action items',
+  writeMinutes: 'Write minutes', signMinutes: 'Sign minutes', approveMinutes: 'Approve minutes', signedBy: 'Signed by',
+  signConfirm: 'Once signed, the minutes can no longer be changed. Members then approve them. Sign now?',
+  actionsPh: 'Buy chairs | Tre | 2027-01-10', actionsHint: 'One per line: task | who | date (YYYY-MM-DD). Who and date are optional.',
+  privateMark: 'Private to members of {g}. Viewed by {who} on {date}. Sharing it outside the group is the sharer’s responsibility.',
+  termsT: 'Terms of use', privacyT: 'Privacy notice', back: 'Back', legalUpdated: 'Last updated: December 2026',
+  termsAgree: 'I agree to the Terms of use and the Privacy notice', termsGateT: 'Before you continue',
+  termsGate: 'Please read and accept the Terms of use and the Privacy notice. They explain that Njangi keeps your group’s records, never holds your money, and that records are private to your group.',
+  termsAccept: 'I accept',
+  legal: {
+    terms: [
+      ['What Njangi is', 'Njangi is a record-keeping tool made by Ayongne Studio for savings groups (njangi, tontine). It helps members keep a shared, confirmed history of contributions, payouts, loans, fines, votes and meetings. Ayongne Studio does not hold, lend, collect or move anyone’s money, and is not a bank or a microfinance institution.'],
+      ['Your group’s rules', 'Each group sets its own rules: amounts, dates, fines, loan interest and who holds posts. Ayongne Studio does not set or enforce these rules and is not a party to agreements between members, including loans and guarantees.'],
+      ['Your account', 'Use your real name and a phone number you control. Keep your sign-in codes and PIN to yourself. You are responsible for what is done with your account.'],
+      ['Records and confirmations', 'Money entries are confirmed by two people and the history cannot be edited or deleted. If something was entered by mistake, it is corrected by a new entry that everyone can see.'],
+      ['Privacy of group records', 'Group records are for the members of that group. If you share screenshots, statements or minutes outside the group, you do so on your own responsibility. Do not use Njangi records to shame, threaten or harass anyone.'],
+      ['Disputes', 'Disagreements are settled between members, under the group’s rules. Njangi shows who entered and who confirmed each record, which can help, but Ayongne Studio does not decide disputes.'],
+      ['Availability', 'We work to keep Njangi available and correct, but it is provided as it is, without a guarantee that it will always work without interruption or error. Keep your own copy of important records (statements can be printed or downloaded).'],
+      ['Misuse', 'We may suspend accounts or groups used for fraud, harassment or anything illegal.'],
+      ['Changes and contact', 'We may update these terms; the date above shows the latest version. Questions: admin@ayongnestudio.com.']
+    ],
+    privacy: [
+      ['What we collect', 'Your name, phone number and email address; the records of the groups you belong to (contributions, payouts, loans, fines, votes, meetings); your language and notification choices; and, if you turn on notifications, a technical address for your device.'],
+      ['Why', 'To sign you in, to show your groups their shared records, to send reminders you asked for, and to keep the history trustworthy.'],
+      ['Who can see it', 'Members of a group see that group’s records, including members’ names. A group’s read-only link shows first names with an initial, amounts and dates, never phone numbers. Your track record is shared with other groups only if you switch that on.'],
+      ['Services we use', 'Data is stored by our hosting provider (Supabase) and may be kept on servers outside Cameroon. Sign-in emails are sent through Brevo and WhatsApp codes through Twilio. They receive only what they need to deliver the message.'],
+      ['How long', 'Group history is kept for as long as the group exists, because members rely on it and it cannot be edited. You can ask us to delete your account; records you are part of stay in your group’s history, linked to your name.'],
+      ['Your choices', 'You can correct your name and phone number in your profile, turn notifications off, and ask us for a copy of your data or to delete your account at admin@ayongnestudio.com.'],
+      ['We never', 'Sell your data, or use your group records for advertising.']
+    ]
+  }
+});
+Object.assign(window.NJ_T.en.err, {
+  needs_vote: 'Once the njangi has started, this rule changes only by a group vote. Use “Change a money rule”.', approval_by_vote: 'In this njangi, new members are let in by a group vote.',
+  guarantor_needed: 'Choose a guarantor.', guarantor_pending: 'The guarantor has not accepted yet.', over_cap: 'This is above the loan limit for this member.',
+  loan_open: 'You already have a loan in progress. Repay it first.', open_loan: 'This member still has a loan in progress.', no_turn: 'Both members need a turn still to come.',
+  other_must_agree: 'The other member must vote yes.', minutes_locked: 'These minutes are signed and can no longer be changed.', not_held: 'Hold the meeting first.',
+  not_signed: 'The minutes must be signed first.', bad_setting: 'That rule cannot be changed this way.', vote_open: 'A share-out vote is already open.',
+  nothing_to_share: 'There is nothing to share between members yet.', bad_name: 'Enter a name.', removed_before: 'You were removed from this group. Ask an officer.',
+  not_active: 'The njangi must have started for this.', bad_actions: 'Too many action items.', bad_amount: 'Check the amount.'
+});
+Object.assign(window.NJ_T.fr, {
+  graceDays: 'Jours avant l’amende de retard', voteKeysHint: 'Les amendes et règles de prêt sont verrouillées dès que la njangi commence. On les change par un vote (« Changer une règle d’argent »).',
+  joinMode: 'Qui accepte les nouveaux membres', joinOfficer: 'Le bureau', joinVote: 'Tout le groupe, par vote',
+  loanHow: 'L’intérêt est un % de ce qui reste dû, compté à chaque échéance de cotisation (même rythme que les cotisations). Les remboursements paient d’abord intérêts et frais, puis le montant prêté.',
+  loanRateP: 'Intérêt du prêt (% par période)', loanLate: 'Frais de retard par échéance après la date due', loanCap: 'Plafond de prêt (× ce que le membre a cotisé, 0 = aucun)',
+  loanCapHint: 'Exemple : plafond 3 et un membre qui a cotisé 50 000 peut emprunter jusqu’à 150 000. Un seul prêt à la fois par membre.',
+  loanGuar: 'Chaque prêt demande un garant qui accepte', loanGuarHint: 'Ton garant doit accepter avant que le prêt puisse être approuvé.',
+  per_weekly: 'par semaine', per_biweekly: 'toutes les 2 semaines', per_monthly: 'par mois', noCap: 'sans plafond', daysWord: 'jours', flatRate: 'une fois (ancien prêt)',
+  loanTerms: 'Intérêt : {rate} sur ce que tu dois encore, compté à chaque échéance de cotisation jusqu’au remboursement. Après ta date due : {late} de frais par échéance.',
+  loanRulesNow: 'Règles de prêt : {rate} sur ce qui reste dû · frais de retard {late} · plafond {cap}', yourLimit: 'Ton plafond',
+  waitGuarantor: 'En attente du garant', gDeclined: 'Le garant a refusé', loanGReq: 'te demande de garantir un prêt de', loanGConfirm: 'Comme garant, tu acceptes de répondre de ce prêt s’il n’est pas remboursé. Accepter ?',
+  loanInterest: 'Intérêts à ce jour', loanLateFees: 'Frais de retard', repaidSoFar: 'Remboursé', stillOwed: 'Reste dû', chargeList: 'Intérêts et frais',
+  nextInterest: 'Prochain intérêt : {amount} le {date} (sauf remboursement avant)',
+  shareOut: 'Partager la caisse', shareOuts: 'Parts de la caisse', shareOutHint: 'Propose de partager l’argent de la caisse (intérêts, amendes) entre les membres actifs. Le groupe vote ; chacun confirme ensuite avoir reçu sa part.',
+  shareBasis: 'Partager selon', basis_hands: 'les mains', basis_contributions: 'ce que chacun a cotisé', shareWaiting: 'Ta part de la caisse est prête :',
+  changeRule: 'Changer une règle d’argent', changeRuleHint: 'Une fois la njangi commencée, les amendes et règles de prêt ne changent que si le groupe vote oui. Les nouveaux prêts suivent le nouveau taux ; les prêts en cours gardent le leur.',
+  rule: 'Règle', newValue: 'Nouvelle valeur', proposeVote: 'Proposer au groupe', settingChange: 'Changer', nowIs: 'Actuellement',
+  k_loan_rate: 'Intérêt du prêt', k_loan_late_fine: 'Frais de retard du prêt', k_loan_cap: 'Plafond de prêt', k_late_fine: 'Amende de retard de cotisation', k_late_grace_days: 'Jours avant l’amende', k_absence_fine: 'Amende d’absence',
+  replace: 'Remplacer', replaceHint: 'Si ce membre part, une nouvelle personne peut prendre sa place et son tour. Réglez d’abord ce qu’il doit ou ce qu’on lui doit. Le groupe vote ; la nouvelle personne entre ensuite avec le code d’invitation et ce numéro.',
+  newMember: 'Nom du nouveau membre', replaceV: 'Remplacer', swapTurn: 'Échanger les tours', swapV: 'Échanger les tours',
+  swapHint: 'Demande au groupe d’échanger ton prochain tour avec celui de {name} (en cas d’urgence). {name} doit aussi voter oui.', swapNeeds: '{name} doit voter oui pour que l’échange se fasse.',
+  welcomeV: 'Accueillir', shareV: 'Partager', pendingVote: 'En attente du vote du groupe…', byVote: 'Vote du groupe',
+  minutes: 'Procès-verbal', min_draft: 'Brouillon', min_signed: 'Signé, en attente d’approbation', min_adopted: 'Adopté', decisions: 'Décisions', actionItems: 'Tâches',
+  writeMinutes: 'Rédiger le PV', signMinutes: 'Signer le PV', approveMinutes: 'Approuver le PV', signedBy: 'Signé par',
+  signConfirm: 'Une fois signé, le PV ne peut plus être modifié. Les membres l’approuvent ensuite. Signer maintenant ?',
+  actionsPh: 'Acheter des chaises | Tre | 2027-01-10', actionsHint: 'Une par ligne : tâche | qui | date (AAAA-MM-JJ). Qui et date sont facultatifs.',
+  privateMark: 'Réservé aux membres de {g}. Consulté par {who} le {date}. Le partager hors du groupe engage la responsabilité de celui qui le partage.',
+  termsT: 'Conditions d’utilisation', privacyT: 'Confidentialité', back: 'Retour', legalUpdated: 'Dernière mise à jour : décembre 2026',
+  termsAgree: 'J’accepte les Conditions d’utilisation et la politique de Confidentialité', termsGateT: 'Avant de continuer',
+  termsGate: 'Lis et accepte les Conditions d’utilisation et la politique de Confidentialité. Elles expliquent que Njangi tient les registres de ton groupe, ne garde jamais ton argent, et que ces registres sont réservés au groupe.',
+  termsAccept: 'J’accepte',
+  legal: {
+    terms: [
+      ['Ce qu’est Njangi', 'Njangi est un outil de tenue de registres créé par Ayongne Studio pour les groupes d’épargne (njangi, tontine). Il aide les membres à garder un historique partagé et confirmé des cotisations, remises, prêts, amendes, votes et réunions. Ayongne Studio ne garde, ne prête, ne collecte ni ne transfère l’argent de personne, et n’est ni une banque ni un établissement de microfinance.'],
+      ['Les règles de ton groupe', 'Chaque groupe fixe ses propres règles : montants, dates, amendes, intérêts et postes. Ayongne Studio ne fixe ni n’applique ces règles et n’est pas partie aux accords entre membres, y compris les prêts et garanties.'],
+      ['Ton compte', 'Utilise ton vrai nom et un numéro que tu contrôles. Garde pour toi tes codes de connexion et ton code PIN. Tu es responsable de ce qui est fait avec ton compte.'],
+      ['Registres et confirmations', 'Les opérations d’argent sont confirmées par deux personnes et l’historique ne peut être ni modifié ni effacé. Une erreur se corrige par une nouvelle opération visible par tous.'],
+      ['Confidentialité des registres', 'Les registres d’un groupe sont réservés à ses membres. Si tu partages des captures, relevés ou PV hors du groupe, tu le fais sous ta propre responsabilité. N’utilise pas les registres de Njangi pour humilier, menacer ou harceler qui que ce soit.'],
+      ['Litiges', 'Les désaccords se règlent entre membres, selon les règles du groupe. Njangi montre qui a saisi et qui a confirmé chaque opération, ce qui peut aider, mais Ayongne Studio ne tranche pas les litiges.'],
+      ['Disponibilité', 'Nous faisons notre possible pour que Njangi reste disponible et exact, mais il est fourni tel quel, sans garantie de fonctionnement sans interruption ni erreur. Garde ta propre copie des registres importants (les relevés peuvent être imprimés ou téléchargés).'],
+      ['Abus', 'Nous pouvons suspendre les comptes ou groupes utilisés pour la fraude, le harcèlement ou toute activité illégale.'],
+      ['Modifications et contact', 'Nous pouvons mettre à jour ces conditions ; la date ci-dessus indique la dernière version. Questions : admin@ayongnestudio.com.']
+    ],
+    privacy: [
+      ['Ce que nous collectons', 'Ton nom, ton numéro de téléphone et ton e-mail ; les registres des groupes dont tu fais partie (cotisations, remises, prêts, amendes, votes, réunions) ; ta langue et tes choix de notifications ; et, si tu actives les notifications, une adresse technique de ton appareil.'],
+      ['Pourquoi', 'Pour te connecter, montrer à tes groupes leurs registres partagés, envoyer les rappels demandés et garder un historique fiable.'],
+      ['Qui peut voir', 'Les membres d’un groupe voient ses registres, y compris les noms des membres. Le lien en lecture seule montre les prénoms avec une initiale, les montants et les dates, jamais les numéros. Ton historique de fiabilité n’est partagé avec d’autres groupes que si tu l’actives.'],
+      ['Services utilisés', 'Les données sont stockées par notre hébergeur (Supabase), parfois sur des serveurs hors du Cameroun. Les e-mails de connexion passent par Brevo et les codes WhatsApp par Twilio. Ils ne reçoivent que ce qu’il faut pour livrer le message.'],
+      ['Durée', 'L’historique d’un groupe est gardé tant que le groupe existe, car les membres en dépendent et il ne peut pas être modifié. Tu peux demander la suppression de ton compte ; les opérations auxquelles tu as pris part restent dans l’historique du groupe, liées à ton nom.'],
+      ['Tes choix', 'Tu peux corriger ton nom et ton numéro dans ton profil, couper les notifications, et nous demander une copie de tes données ou la suppression de ton compte à admin@ayongnestudio.com.'],
+      ['Jamais', 'Nous ne vendons pas tes données et n’utilisons pas les registres des groupes pour la publicité.']
+    ]
+  }
+});
+Object.assign(window.NJ_T.fr.err, {
+  needs_vote: 'Une fois la njangi commencée, cette règle ne change que par un vote du groupe. Utilise « Changer une règle d’argent ».', approval_by_vote: 'Dans cette njangi, les nouveaux membres entrent par un vote du groupe.',
+  guarantor_needed: 'Choisis un garant.', guarantor_pending: 'Le garant n’a pas encore accepté.', over_cap: 'C’est au-dessus du plafond de prêt de ce membre.',
+  loan_open: 'Tu as déjà un prêt en cours. Rembourse-le d’abord.', open_loan: 'Ce membre a encore un prêt en cours.', no_turn: 'Les deux membres doivent avoir un tour encore à venir.',
+  other_must_agree: 'L’autre membre doit voter oui.', minutes_locked: 'Ce PV est signé et ne peut plus être modifié.', not_held: 'Tiens d’abord la réunion.',
+  not_signed: 'Le PV doit d’abord être signé.', bad_setting: 'Cette règle ne se change pas ainsi.', vote_open: 'Un vote de partage est déjà ouvert.',
+  nothing_to_share: 'Il n’y a encore rien à partager.', bad_name: 'Écris un nom.', removed_before: 'Tu as été retiré de ce groupe. Demande au bureau.',
+  not_active: 'La njangi doit avoir commencé.', bad_actions: 'Trop de tâches.', bad_amount: 'Vérifie le montant.', bad_date: 'Vérifie la date ou le nombre de jours.', loans_off: 'Les prêts sont désactivés pour cette njangi.'
+});
+Object.assign(window.NJ_T.pcm, {
+  graceDays: 'Days before late fine', joinMode: 'Who di accept new people', joinOfficer: 'Di officers', joinVote: 'Everybody, by vote',
+  loanRateP: 'Loan interest (% each time)', per_weekly: 'every week', per_biweekly: 'every 2 week', per_monthly: 'every month', noCap: 'no limit',
+  loanTerms: 'Interest: {rate} for wetin you still owe, e go count for every contribution day until you pay finish. After your due date: {late} late fee every time.',
+  waitGuarantor: 'Di wait guarantor', loanGReq: 'beg you make you stand guarantor for loan of', loanInterest: 'Interest so far', stillOwed: 'Wetin remain', repaidSoFar: 'Don pay',
+  nextInterest: 'Next interest: {amount} for {date} (if you no pay before)', shareOut: 'Share di box money', shareWaiting: 'Your share from di box don ready:',
+  changeRule: 'Change money rule', proposeVote: 'Put am for vote', replace: 'Change person', swapTurn: 'Exchange turn', swapNeeds: '{name} must vote yes before e go happen.',
+  pendingVote: 'Di wait make group vote you enter…', byVote: 'Group vote', minutes: 'Minutes', decisions: 'Wetin we decide', actionItems: 'Work wey person go do',
+  writeMinutes: 'Write minutes', signMinutes: 'Sign minutes', approveMinutes: 'Agree minutes', min_draft: 'Draft', min_signed: 'Don sign, di wait make people agree', min_adopted: 'Everybody don agree',
+  termsGateT: 'Before you continue', termsAccept: 'I agree', termsAgree: 'I agree with di Terms of use and di Privacy notice', back: 'Back'
+});
+Object.assign(window.NJ_T.pcm.err, {
+  needs_vote: 'As njangi don start, na only group vote fit change dis rule.', loan_open: 'You get loan wey you never pay finish.', guarantor_pending: 'Guarantor never agree.',
+  over_cap: 'Dis one pass di loan limit.', minutes_locked: 'Dis minutes don sign, nobody fit change am again.'
+});
+Object.assign(window.NJ_LED.en, {
+  loan_guarantor_accepted: '{guarantor} agreed to guarantor {name}’s loan', loan_guarantor_declined: '{guarantor} declined to guarantor {name}’s loan',
+  setting_proposed: '{a} proposed changing {key} to {value}', setting_changed: 'By vote, {key} is now {value}',
+  replacement_proposed: '{a} proposed replacing {name} with {new_name}', member_replaced: 'By vote, {new_name} takes {name}’s seat and turn',
+  swap_proposed: '{a} proposed swapping turns with {other}', turns_swapped: 'By vote, {name} and {other} swapped turns',
+  share_out_proposed: '{a} proposed sharing out {amount} from the fund', share_out_done: 'By vote, {amount} from the fund was shared between members', share_received: '{name} confirmed receiving their share of {amount}',
+  vote_not_applied: 'The vote passed but could not be applied: “{question}”', minutes_saved: '{a} updated the minutes of {date}', minutes_signed: '{a} signed the minutes of {date}',
+  minutes_approved: '{name} approved the minutes of {date}', minutes_adopted: 'The minutes of {date} were adopted ({approvals} of {members})',
+  loan_repayment_confirmed: '{a} confirmed {name}’s repayment'
+});
+Object.assign(window.NJ_LED.fr, {
+  loan_guarantor_accepted: '{guarantor} a accepté de garantir le prêt de {name}', loan_guarantor_declined: '{guarantor} a refusé de garantir le prêt de {name}',
+  setting_proposed: '{a} propose de changer {key} à {value}', setting_changed: 'Par vote, {key} vaut maintenant {value}',
+  replacement_proposed: '{a} propose de remplacer {name} par {new_name}', member_replaced: 'Par vote, {new_name} prend la place et le tour de {name}',
+  swap_proposed: '{a} propose d’échanger son tour avec {other}', turns_swapped: 'Par vote, {name} et {other} ont échangé leurs tours',
+  share_out_proposed: '{a} propose de partager {amount} de la caisse', share_out_done: 'Par vote, {amount} de la caisse ont été partagés', share_received: '{name} a confirmé avoir reçu sa part de {amount}',
+  vote_not_applied: 'Le vote est passé mais n’a pas pu s’appliquer : « {question} »', minutes_saved: '{a} a mis à jour le PV du {date}', minutes_signed: '{a} a signé le PV du {date}',
+  minutes_approved: '{name} a approuvé le PV du {date}', minutes_adopted: 'Le PV du {date} a été adopté ({approvals} sur {members})'
+});
