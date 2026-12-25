@@ -92,6 +92,7 @@ function route() { const p = location.hash.slice(1).split('/');
   if (p[0] === 'join') return { name: 'join', code: p[1] };
   if (p[0] === 'g') return { name: 'group', id: p[1], tab: p[2] || 'round' };
   if (p[0] === 'me') return { name: 'me' };
+  if (p[0] === 'admin') return { name: 'admin' };
   if (p[0] === 'terms' || p[0] === 'privacy') return { name: p[0] };
   return { name: 'home' }; }
 addEventListener('hashchange', go);
@@ -109,19 +110,23 @@ async function go() {
   if (r.name === 'join' || pending) { const code = r.name === 'join' ? r.code : pending; ls.del('nj.join');
     const { data, error } = await sb.rpc('nj_join', { p_code: code }); if (error) { toast(errText(error)); location.hash = 'home'; return; } location.hash = 'g/' + data + '/members'; return; }
   if (r.name === 'me') return profileForm();
+  if (r.name === 'admin') return adminPage();
   if (r.name === 'group') return openGroup(r.id, r.tab);
   return home(); }
 function setTabs(html) { $('tabs').innerHTML = html || ''; }
 
 /* ───────────── sign-in & profile ───────────── */
-function signIn() { setTabs(''); const ph = S.authMode === 'phone';
+async function pubSettings() { if (S.pub) return S.pub; try { const { data } = await sb.rpc('nj_public_settings'); S.pub = data || {}; } catch (e) { S.pub = {}; } return S.pub; }
+const waOn = () => C.phoneAuth || !!(S.pub && S.pub.wa_signin === true);
+const waCountryOk = p => { const c = S.pub && S.pub.wa_countries; return !Array.isArray(c) || c.some(x => p.replace(/\D/g, '').startsWith(x)); };
+function signIn() { if (!S.pub) { pubSettings().then(() => { if (!S.session) signIn(); }); } setTabs(''); const ph = S.authMode === 'phone';
   $('view').innerHTML = `<div class="card stack narrow"><h2>${esc(t('signin'))}</h2><p class="mut m0">${esc(t('signinHint'))}</p>
   <form id="f-send" class="stack"><label>${esc(ph ? t('waNum') : t('email'))}<input id="a-to" ${ph ? 'type="tel" inputmode="tel" placeholder="677 12 34 56"' : 'type="email" autocomplete="email"'} required value="${esc(S.sentTo || '')}"></label>
   <button class="pri" type="submit">${esc(ph ? t('waCode') : t('sendCode'))}</button></form>
   ${S.sentTo ? `<div class="note">${esc(ph ? t('waSent') : t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>` : ''}
-  ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}<p class="note small m0">${esc(t('neverAsk'))}</p>${legalLinks()}</div>`; }
+  ${waOn() ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}<p class="note small m0">${esc(t('neverAsk'))}</p>${legalLinks()}</div>`; }
 async function sendCode(channel) { const v = $('a-to').value.trim(); if (!v) return; let r;
-  if (S.authMode === 'phone') { const p = '+' + phoneNo(v); if (!/^\+(237|1)\d/.test(p)) return toast(t('waCountries')); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
+  if (S.authMode === 'phone') { const p = '+' + phoneNo(v); if (!waCountryOk(p)) return toast(t('waCountries')); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
   else { r = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: base() + location.hash } }); S.sentNorm = v; }
   S.sentTo = v; if (r.error) return toast(r.error.message); signIn(); }
 async function verify() { const token = $('a-code').value.trim();
@@ -154,7 +159,25 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
    <button type="button" class="ghost" data-a="signoutothers">${esc(t('signOutOthers'))}</button><p class="note small m0">${esc(t('neverAsk'))}</p></div>
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
    ${hasPin ? `<button type="button" class="ghost" data-a="rmpin">${esc(t('removePin'))}</button>` : `<label>${esc(t('pin'))}<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label><button class="sun" type="submit">${esc(t('setPin'))}</button>`}</form></div>` : ''}</div>`;
-  if (S.profile && !S.offline) loadDevices(); }
+  if (S.profile && !S.offline) { loadDevices(); sb.rpc('nj_is_app_admin').then(({ data }) => { if (data && $('devices')) $('devices').insertAdjacentHTML('beforebegin', `<div class="card stack"><h2>${esc(t('adminT'))}</h2><p class="mut m0">${esc(t('adminHint'))}</p><a class="btn sun" href="#admin">${esc(t('adminOpen'))}</a></div>`); }); } }
+async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#admin">${esc(t('adminT'))}</a>`);
+  const { data: o, error } = await sb.rpc('nj_admin_overview');
+  if (error) { $('view').innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
+  S.pub = null; const list = Array.isArray(o.wa_countries) ? o.wa_countries : null, upd = o.updated || {};
+  const by = k => upd[k] && upd[k].by ? `<p class="mut small m0">${esc(t('adminChanged'))} ${esc(when(upd[k].at))} · ${esc(upd[k].by)}</p>` : '';
+  $('view').innerHTML = `<div class="grid"><form id="f-adm-wa" class="card stack"><h2>${esc(t('adminWaT'))}</h2>
+    <label class="chk"><input type="checkbox" id="ad-wa" ${o.wa_signin === true ? 'checked' : ''}>${esc(t('adminWaOn'))}</label>
+    <p class="note small m0">${esc(t('adminWaHint'))}</p>${by('wa_signin')}
+    <h3 class="m0">${esc(t('adminCountriesT'))}</h3>
+    <label class="chk"><input type="radio" name="ad-cm" value="all" ${list ? '' : 'checked'}>${esc(t('adminAll'))}</label>
+    <label class="chk"><input type="radio" name="ad-cm" value="list" ${list ? 'checked' : ''}>${esc(t('adminOnly'))}</label>
+    <label>${esc(t('adminCodes'))}<input id="ad-codes" inputmode="numeric" placeholder="237, 1, 44, 33" value="${esc((list || ['237', '1']).join(', '))}"></label>
+    <p class="mut small m0">${esc(t('adminCodesHint'))}</p>${by('wa_countries')}
+    <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button></div></form>
+    <div class="card stack"><h2>${esc(t('adminStatsT'))}</h2>
+    <table><tr><td>${esc(t('adminUsers'))}</td><td>${o.users}</td></tr><tr><td>${esc(t('adminGroups'))}</td><td>${o.groups} (${o.groups_running} ${esc(t('adminRunning'))})</td></tr>
+    <tr><td>${esc(t('adminCodes24'))}</td><td>${o.codes_24h}</td></tr><tr><td>${esc(t('adminCodes1h'))}</td><td>${o.codes_1h} / 300</td></tr></table>
+    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div>`; }
 async function loadDevices() { const box = $('dev-list'); if (!box) return;
   const { data, error } = await sb.from('nj_devices').select('device_id,label,first_seen,last_seen').order('last_seen', { ascending: false });
   if (error) { box.textContent = errText(error); return; }
@@ -316,8 +339,9 @@ function watermark(text) { let el = $('wm');
   if (!text) { if (el) el.hidden = true; return; }
   if (!el) { el = document.createElement('div'); el.id = 'wm'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
   const x = text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // sparse and faint: about 3 marks per phone screen, enough to show in any screenshot without covering the content
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="330"><text x="210" y="165" text-anchor="middle" transform="rotate(-20 210 165)" font-family="Arial,sans-serif" font-size="12" fill="#8a8a8a" fill-opacity="0.13">${x}</text></svg>`;
+  // sparse (about 3 marks per phone screen) and readable; blended (multiply / screen) so text under a mark stays as dark or light as before
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="330"><text x="210" y="165" text-anchor="middle" transform="rotate(-20 210 165)" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="${dark ? '#8c7a70' : '#9a8a80'}" fill-opacity="${dark ? 0.32 : 0.38}">${x}</text></svg>`;
   el.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`; el.hidden = false; }
 function banners() { const G = S.g, me = G.me; if (!me) return ''; let h = '';
   if (me.status === 'pending') h += `<div class="note mb">${esc(G.g.join_mode === 'vote' ? t('pendingVote') : t('pending') + '…')}</div>`;
@@ -827,6 +851,12 @@ const FORMS = {
   async 'f-postpone'(f) { if (await rpc('nj_propose_postpone', { p_round: f.dataset.id, p_new_date: $('pp-d').value, p_shift_rest: !!$('pp-all')?.checked, p_reason: $('pp-r').value.trim(), p_days: +$('pp-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-reshuffle'() { if (await rpc('nj_propose_reshuffle', { g: S.gid, p_reason: $('rs-r').value.trim(), p_days: +$('rs-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-leave'(f) { if (await rpc('nj_request_leave', { p_member: f.dataset.id, p_reason: $('lv-r').value.trim(), p_days: +$('lv-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-adm-wa'() { const mode = document.querySelector('input[name=ad-cm]:checked').value;
+    const codes = [...new Set($('ad-codes').value.split(/[^0-9]+/).filter(Boolean))];
+    if (mode === 'list' && !codes.length) return toast(t('adminCodesNeeded'));
+    const a = await rpc('nj_admin_set', { p_key: 'wa_signin', p_value: $('ad-wa').checked });
+    if (!a) return; const b = await rpc('nj_admin_set', { p_key: 'wa_countries', p_value: mode === 'all' ? 'all' : codes });
+    if (b) { toast(t('adminSaved')); adminPage(); } },
   async 'f-swap'(f) { if (await rpc('nj_propose_swap', { p_other: f.dataset.id, p_days: +$('sw-d').value })) location.hash = 'g/' + S.gid + '/votes'; },
   'f-minutes'(f) { const actions = $('mn-a').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]).slice(0, 30).map(([task, who, by]) => ({ task: task.slice(0, 200), who: (who || '').slice(0, 60), by: /^\d{4}-\d{2}-\d{2}$/.test(by || '') ? by : '' }));
     rpc('nj_minutes_save', { p_meeting: f.dataset.id, p_notes: $('mn-n').value, p_decisions: $('mn-d').value, p_actions: actions }, '✓'); },

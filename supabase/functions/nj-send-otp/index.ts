@@ -13,7 +13,7 @@
 // Settings with defaults (may be overridden as secrets):
 //   NJ_WA_FROM            WhatsApp sender number, e.g. +13266002566
 //   NJ_WA_TEMPLATE        Content SID of the approved template (HX...)
-//   NJ_WA_COUNTRIES       country codes allowed, default "237,1"
+// Countries allowed: set in the app's admin panel (nj_app_settings).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import { Webhook } from "npm:standardwebhooks@1.0.0";
@@ -23,8 +23,6 @@ const ACCOUNT = Deno.env.get("TWILIO_ACCOUNT_SID");
 const FROM = Deno.env.get("NJ_WA_FROM") ?? "+13266002566";
 const TEMPLATE = Deno.env.get("NJ_WA_TEMPLATE") ?? "HXbaade49afe5b40d89b6b839d8582b390";
 
-// Only numbers in the countries Njangi serves can get a WhatsApp code: Cameroon (+237) and Canada/USA (+1).
-const ALLOWED = (Deno.env.get("NJ_WA_COUNTRIES") ?? "237,1").split(",").map((c) => c.trim()).filter(Boolean);
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
 
 const json = (status: number, body: unknown) =>
@@ -53,10 +51,11 @@ Deno.serve(async (req) => {
   const otp = String(event.sms?.otp ?? "");
   if (digits.length < 8 || !/^\d{4,10}$/.test(otp)) return fail(400, "Missing phone number or code");
 
-  // 2. Stop abuse: only the countries we serve, and a few codes per number (3 per 10 minutes, 8 per day).
-  if (!ALLOWED.some((c) => digits.startsWith(c))) {
-    return fail(400, "WhatsApp codes are only for Cameroon (+237) and Canada/USA (+1) numbers. Please use email.");
-  }
+  // 2. Stop abuse: only the countries switched on in the admin panel, and a few codes per number
+  //    (3 per 10 minutes, 8 per day, 300 per hour in total).
+  const { data: countryOk, error: countryErr } = await admin.rpc("nj_wa_country_allowed", { p_phone: digits });
+  if (countryErr) console.error("country_check_failed", countryErr.message);
+  if (countryOk === false) return fail(400, "WhatsApp codes are not available for numbers in this country yet. Please use email.");
   const { data: allowed, error: limitErr } = await admin.rpc("nj_otp_allow", { p_phone: digits });
   if (limitErr) {
     console.error("limit_check_failed", limitErr.message);

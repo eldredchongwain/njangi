@@ -401,7 +401,7 @@ Object.assign(window.NJ_LED.fr, {
 Object.assign(window.NJ_T.en, {
   neverAsk: 'Njangi never asks you to send money, your PIN or a sign-in code. Pay contributions only to the treasurer of your group, whom you know.',
   payOnlyTreasurer: 'Pay only to your group’s treasurer. Njangi never asks you to send money to a number by message.',
-  waCountries: 'WhatsApp codes are only for Cameroon (+237) and Canada/USA (+1) numbers. Please use email.',
+  waCountries: 'WhatsApp codes are not available for numbers in this country yet. Please use email.',
   devicesT: 'Your devices', devicesHint: 'Phones and computers where your Njangi account is signed in. If you see one you do not know, sign out of all other devices.',
   thisDevice: 'this device', lastUsed: 'last used', aDevice: 'A device', signOutOthers: 'Sign out of all other devices',
   signOutOthersQ: 'Sign out on every other phone and computer? They will need a new code to sign in again. This phone stays signed in.',
@@ -411,7 +411,7 @@ Object.assign(window.NJ_T.en, {
 Object.assign(window.NJ_T.fr, {
   neverAsk: 'Njangi ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code de connexion. Paie tes cotisations seulement au trésorier de ton groupe, que tu connais.',
   payOnlyTreasurer: 'Paie seulement au trésorier de ton groupe. Njangi ne te demande jamais d’envoyer de l’argent à un numéro par message.',
-  waCountries: 'Les codes WhatsApp sont réservés aux numéros du Cameroun (+237) et du Canada/USA (+1). Utilise l’e-mail.',
+  waCountries: 'Les codes WhatsApp ne sont pas encore disponibles pour les numéros de ce pays. Utilise l’e-mail.',
   devicesT: 'Tes appareils', devicesHint: 'Les téléphones et ordinateurs où ton compte Njangi est connecté. Si tu en vois un que tu ne connais pas, déconnecte les autres appareils.',
   thisDevice: 'cet appareil', lastUsed: 'utilisé', aDevice: 'Un appareil', signOutOthers: 'Déconnecter les autres appareils',
   signOutOthersQ: 'Déconnecter tous les autres téléphones et ordinateurs ? Il faudra un nouveau code pour s’y reconnecter. Ce téléphone reste connecté.',
@@ -424,3 +424,29 @@ Object.assign(window.NJ_T.pcm, {
   devicesT: 'Ya phones', signOutOthers: 'Sign out for all other phones', itWasMe: 'Na me', thisDevice: 'dis phone',
   newDeviceBanner: 'Somebody sign in for ya account for new phone: {device}, {when}. No be you?'
 });
+
+/* ───────────── 014: admin panel ───────────── */
+Object.assign(window.NJ_T.en, {
+  adminT: 'Admin', adminHint: 'App-wide switches for Njangi. Only you can see this.', adminOpen: 'Open the admin panel', adminChanged: 'Changed',
+  adminWaT: 'WhatsApp sign-in', adminWaOn: 'Show “Send code by WhatsApp” to everyone',
+  adminWaHint: 'Turn this on only once Meta has approved the WhatsApp template; before that, codes cannot be delivered. Email sign-in always stays available.',
+  adminCountriesT: 'Countries that can get WhatsApp codes', adminAll: 'All countries', adminOnly: 'Only these country codes',
+  adminCodes: 'Country codes', adminCodesHint: 'Separate with commas, without +. Examples: 237 Cameroon, 1 Canada/USA, 44 UK, 33 France, 49 Germany, 234 Nigeria.',
+  adminCodesNeeded: 'Enter at least one country code.', adminSaved: 'Saved. It applies right away.',
+  adminStatsT: 'Usage', adminUsers: 'People signed up', adminGroups: 'Njangis', adminRunning: 'running',
+  adminCodes24: 'WhatsApp codes sent, last 24 hours', adminCodes1h: 'WhatsApp codes sent, last hour',
+  adminLimits: 'Limits that always apply: 3 codes per number every 10 minutes, 8 per day, 300 per hour for all numbers together.'
+});
+Object.assign(window.NJ_T.fr, {
+  adminT: 'Admin', adminHint: 'Réglages de toute l’application. Toi seul vois cette partie.', adminOpen: 'Ouvrir le panneau admin', adminChanged: 'Modifié',
+  adminWaT: 'Connexion par WhatsApp', adminWaOn: 'Afficher « Recevoir le code par WhatsApp » pour tout le monde',
+  adminWaHint: 'Active-le seulement quand Meta a approuvé le modèle WhatsApp ; avant, les codes ne peuvent pas être livrés. La connexion par e-mail reste toujours disponible.',
+  adminCountriesT: 'Pays qui peuvent recevoir les codes WhatsApp', adminAll: 'Tous les pays', adminOnly: 'Seulement ces indicatifs',
+  adminCodes: 'Indicatifs pays', adminCodesHint: 'Sépare par des virgules, sans +. Exemples : 237 Cameroun, 1 Canada/USA, 44 Royaume-Uni, 33 France, 49 Allemagne, 234 Nigeria.',
+  adminCodesNeeded: 'Indique au moins un indicatif.', adminSaved: 'Enregistré. C’est appliqué tout de suite.',
+  adminStatsT: 'Utilisation', adminUsers: 'Personnes inscrites', adminGroups: 'Njangis', adminRunning: 'en cours',
+  adminCodes24: 'Codes WhatsApp envoyés, dernières 24 heures', adminCodes1h: 'Codes WhatsApp envoyés, dernière heure',
+  adminLimits: 'Limites toujours actives : 3 codes par numéro toutes les 10 minutes, 8 par jour, 300 par heure pour tous les numéros ensemble.'
+});
+Object.assign(window.NJ_T.en.err, { not_admin: 'Only the app admin can do that.' });
+Object.assign(window.NJ_T.fr.err, { not_admin: 'Seul l’admin de l’application peut faire cela.' });

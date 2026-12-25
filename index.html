@@ -23,7 +23,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .sm{min-height:38px;padding:0 12px;font-size:15px}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
-input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--red)}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;flex:none;margin:0;accent-color:var(--red)}
 label{display:grid;gap:4px;font-weight:600;font-size:14px}label.chk{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
 label.inl{display:inline-flex;align-items:center;gap:6px;font-size:14px}label.inl select{width:auto;min-height:38px;padding:4px 8px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 tr.now td{background:var(--soft)}
 .doc table{font-size:14px}.doc h1{font-size:22px}
 #print{display:none}
-#wm{position:fixed;inset:0;z-index:4;pointer-events:none;background-repeat:repeat}
+#wm{position:fixed;inset:0;z-index:4;pointer-events:none;background-repeat:repeat;mix-blend-mode:multiply}@media (prefers-color-scheme:dark){#wm{mix-blend-mode:screen}}
 .privmark{margin:22px 0 6px;text-align:center;font-size:12px;line-height:1.4;opacity:.85}
 @media print{body>*:not(#print){display:none!important}#print{display:block;color:#000;background:#fff;font:12pt/1.4 Outfit,Arial,sans-serif}#print h1{font-size:18pt;margin:0 0 6pt}#print h2{font-size:14pt;margin:14pt 0 6pt}#print table{width:100%;border-collapse:collapse}#print th,#print td{border:1px solid #999;padding:4pt 6pt;text-align:left;color:#000}}
 </style>
