@@ -313,7 +313,7 @@ Object.assign(window.NJ_T.en, {
   savShareHint: 'Everyone gets their savings back, and what the group earned (loan interest, fines) is shared by amount × time saved: money saved earlier earns more. All loans must be repaid first. The group votes.',
   earnedForGroup: 'Earned for the group', savBack: 'Savings back', earnShare: 'Share of earnings', earnedWord: 'earned',
   savBackWaiting: 'Your savings are being returned:', withdrawV: 'Withdraw savings', savShareV: 'Year-end share-out',
-  loanCap: 'Loan limit (× the borrower’s own savings, 0 = none)', loanCapHint: 'Example: limit 3 and a member who has saved 50,000 can borrow up to 150,000. A member can have one loan at a time.'
+  loanCap: 'Loan limit (× the borrower’s own savings, or what they have contributed if savings are off; 0 = none)', loanCapHint: 'Example: limit 3 and a member who has saved 50,000 can borrow up to 150,000. A member can have one loan at a time.'
 });
 Object.assign(window.NJ_T.en.err, {
   savings_off: 'Savings are switched off for this njangi.', over_savings: 'That is more than the savings available.', guarantee_open: 'You guarantee a loan that is not repaid yet.',
@@ -328,7 +328,7 @@ Object.assign(window.NJ_T.fr, {
   savShareHint: 'Chacun récupère son épargne, et ce que le groupe a gagné (intérêts, amendes) est partagé selon montant × durée : l’argent épargné plus tôt rapporte plus. Tous les prêts doivent être remboursés avant. Le groupe vote.',
   earnedForGroup: 'Gagné par le groupe', savBack: 'Épargne rendue', earnShare: 'Part des gains', earnedWord: 'de gains',
   savBackWaiting: 'Ton épargne te revient :', withdrawV: 'Retrait d’épargne', savShareV: 'Partage de fin d’année',
-  loanCap: 'Plafond de prêt (× l’épargne de l’emprunteur, 0 = aucun)', loanCapHint: 'Exemple : plafond 3 et un membre qui a épargné 50 000 peut emprunter jusqu’à 150 000. Un seul prêt à la fois par membre.'
+  loanCap: 'Plafond de prêt (× l’épargne de l’emprunteur, ou ce qu’il a cotisé si l’épargne est désactivée ; 0 = aucun)', loanCapHint: 'Exemple : plafond 3 et un membre qui a épargné 50 000 peut emprunter jusqu’à 150 000. Un seul prêt à la fois par membre.'
 });
 Object.assign(window.NJ_T.fr.err, {
   savings_off: 'L’épargne est désactivée pour cette njangi.', over_savings: 'C’est plus que l’épargne disponible.', guarantee_open: 'Tu garantis un prêt pas encore remboursé.',

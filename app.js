@@ -715,7 +715,7 @@ const A = {
   holdmeeting(el) { modal(`<form id="f-hold" class="stack" data-id="${esc(el.dataset.id)}"><h3>${esc(t('holdMeeting'))}</h3><div><b class="small">${esc(t('present'))}</b>${S.g.active.map(m => `<label class="chk"><input type="checkbox" name="pr" value="${esc(m.id)}" checked>${esc(m.display_name)}</label>`).join('')}</div><label>${esc(t('notes'))}<textarea id="mh-n" rows="4" maxlength="4000"></textarea></label>${btns(t('save'))}</form>`); },
   finepaid(el) { rpc('nj_absence_fine_paid', { p_meeting: el.dataset.m, p_member: el.dataset.id }); },
   askloan() { const G = S.g, g = G.g, opts = G.active.filter(m => m.id !== G.me.id).map(m => `<option value="${esc(m.id)}">${esc(m.display_name)}</option>`).join('');
-    const paid = myBal(G.me.id), max = g.loan_cap > 0 ? Math.min(G.fund, Math.floor(g.loan_cap * paid)) : G.fund;
+    const paid = g.savings_enabled ? myBal(G.me.id) : G.payments.filter(p => p.member_id === G.me.id && p.status === 'settled').reduce((s, p) => s + p.amount, 0), max = g.loan_cap > 0 ? Math.min(G.fund, Math.floor(g.loan_cap * paid)) : G.fund;
     modal(`<form id="f-loan" class="stack"><h3>${esc(t('askLoan'))}</h3>
     <div class="note small">${esc(t('loanTerms').replace('{rate}', g.loan_rate + '% ' + perWord()).replace('{late}', g.loan_late_fine ? fmt(g.loan_late_fine) : '—'))}</div>
     <p class="mut m0">${esc(t('fundBal'))}: ${esc(fmt(G.fund))}${g.loan_cap > 0 ? ` · ${esc(t('yourLimit'))}: ${esc(fmt(Math.max(0, max)))}` : ''}</p>
