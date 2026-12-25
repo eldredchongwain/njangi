@@ -214,9 +214,10 @@ async function home() {
     <div class="mut">${esc(fmt(g.amount, g.currency))} · ${esc(t(g.freq))} · ${esc(t(g.kind).split(' (')[0])}</div>
     <div><span class="chip ${g.status === 'active' ? 'ok' : g.status === 'done' ? 'neu' : 'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status === 'active' ? t(m.role) : t(m.status))}</span>${m.nj_groups.host_token ? ` <span class="chip neu">${esc(t('hosting'))}</span>` : ''}${m.hands > 1 ? ` <span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : ''}</div></a>`; }).join('');
   const pushNudge = pushSupported() && !ls.get('nj.push', false) && !S.offline ? `<div class="note acts" style="align-items:center;margin-bottom:16px"><span style="flex:1 1 200px">${esc(t('notifyOn'))}</span><button class="sun sm" data-a="push">${esc(t('notifyOn').split(' ').slice(0, 3).join(' '))}</button></div>` : '';
+  if (!S.offline) sb.rpc('nj_is_app_admin').then(({ data }) => { const box = $('home-acts'); if (data && box && !$('home-admin')) box.insertAdjacentHTML('afterbegin', `<a id="home-admin" class="btn sun sm" href="#admin">${esc(t('adminT'))}</a>`); });
   const devBanner = S.offline ? '' : newDeviceBanner(devs);
   $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${devBanner}${pushNudge}
-  <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></div>
+  <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><span class="acts" id="home-acts"><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></span></div>
   <div class="cards">${cards || `<div class="card"><p class="m0">${esc(t('noGroups'))}</p></div>`}</div>
   <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
   <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`; }
