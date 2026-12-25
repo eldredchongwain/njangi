@@ -119,18 +119,26 @@ function signIn() { setTabs(''); const ph = S.authMode === 'phone';
   <form id="f-send" class="stack"><label>${esc(ph ? t('waNum') : t('email'))}<input id="a-to" ${ph ? 'type="tel" inputmode="tel" placeholder="677 12 34 56"' : 'type="email" autocomplete="email"'} required value="${esc(S.sentTo || '')}"></label>
   <button class="pri" type="submit">${esc(ph ? t('waCode') : t('sendCode'))}</button></form>
   ${S.sentTo ? `<div class="note">${esc(ph ? t('waSent') : t('codeSent'))}</div><form id="f-verify" class="stack"><label>${esc(t('code'))}<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="sun" type="submit">${esc(t('verify'))}</button></form>` : ''}
-  ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}${legalLinks()}</div>`; }
+  ${C.phoneAuth ? `<button class="ghost" data-a="authmode">${esc(ph ? t('useEmail') : t('usePhone'))}</button>` : ''}<p class="note small m0">${esc(t('neverAsk'))}</p>${legalLinks()}</div>`; }
 async function sendCode(channel) { const v = $('a-to').value.trim(); if (!v) return; let r;
-  if (S.authMode === 'phone') { const p = '+' + phoneNo(v); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
+  if (S.authMode === 'phone') { const p = '+' + phoneNo(v); if (!/^\+(237|1)\d/.test(p)) return toast(t('waCountries')); r = await sb.auth.signInWithOtp({ phone: p, options: channel ? { channel } : {} }); S.sentNorm = p; }
   else { r = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: base() + location.hash } }); S.sentNorm = v; }
   S.sentTo = v; if (r.error) return toast(r.error.message); signIn(); }
 async function verify() { const token = $('a-code').value.trim();
   const r = S.authMode === 'phone' ? await sb.auth.verifyOtp({ phone: S.sentNorm, token, type: 'sms' }) : await sb.auth.verifyOtp({ email: S.sentNorm, token, type: 'email' });
   if (r.error) toast(r.error.message); }
+const deviceId = () => { let d = ls.get('nj.device', null); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, ''); ls.set('nj.device', d); } return d; };
+const deviceLabel = () => { const u = navigator.userAgent;
+  const os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '';
+  const br = /EdgA?\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /FxiOS|Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'browser';
+  return (os ? os + ' · ' : '') + br; };
+async function registerDevice() { if (registerDevice.done || !S.session) return; registerDevice.done = true;
+  const { data, error } = await sb.rpc('nj_register_device', { p_device: deviceId(), p_label: deviceLabel() });
+  if (!error && data && data.is_new) sb.functions.invoke('nj-device-alert', { body: { device: deviceId() } }).catch(() => {}); }
 async function loadProfile() { if (!S.session) { S.profile = null; return; }
   const { data, error } = await sb.from('nj_profiles').select('*').eq('id', S.session.user.id).maybeSingle();
   if (error && isNetErr(error)) { S.offline = true; S.profile = ls.get('nj.profile', null); return; }
-  S.offline = false; S.profile = data; if (data) { ls.set('nj.profile', data); if (data.lang && LANGS.includes(data.lang) && !ls.get('nj.lang', null)) lang = data.lang; } }
+  S.offline = false; S.profile = data; if (data) registerDevice(); if (data) { ls.set('nj.profile', data); if (data.lang && LANGS.includes(data.lang) && !ls.get('nj.lang', null)) lang = data.lang; } }
 function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile || {}; const hasPin = needLock();
   const pushState = !pushSupported() ? `<p class="mut m0">${esc(t('notifyNo'))}</p>` : (typeof Notification !== 'undefined' && Notification.permission === 'granted' && ls.get('nj.push', false)) ? `<p class="m0"><span class="chip ok">✓ ${esc(t('notifyDone'))}</span></p>` : `<button type="button" class="sun" data-a="push">${esc(t('notifyOn'))}</button>`;
   $('view').innerHTML = `<div class="grid"><form id="f-prof" class="card stack"><h2>${esc(t('profile'))}</h2><p class="mut m0">${esc(t('profileHint'))}</p>
@@ -142,18 +150,33 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
   ${p.terms_accepted_at ? legalLinks() : `<label class="chk"><input type="checkbox" id="p-terms" required>${esc(t('termsAgree'))}</label>${legalLinks()}`}
   <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${S.profile ? `<a class="btn ghost" href="#home">${esc(t('cancel'))}</a>` : ''}</div></form>
   ${S.profile ? `<div class="stack"><div class="card stack"><h2>${esc(t('notifyPush'))}</h2>${pushState}</div>
+  <div class="card stack" id="devices"><h2>${esc(t('devicesT'))}</h2><p class="mut m0">${esc(t('devicesHint'))}</p><div id="dev-list" class="mut small">…</div>
+   <button type="button" class="ghost" data-a="signoutothers">${esc(t('signOutOthers'))}</button><p class="note small m0">${esc(t('neverAsk'))}</p></div>
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
-   ${hasPin ? `<button type="button" class="ghost" data-a="rmpin">${esc(t('removePin'))}</button>` : `<label>${esc(t('pin'))}<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label><button class="sun" type="submit">${esc(t('setPin'))}</button>`}</form></div>` : ''}</div>`; }
+   ${hasPin ? `<button type="button" class="ghost" data-a="rmpin">${esc(t('removePin'))}</button>` : `<label>${esc(t('pin'))}<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label><button class="sun" type="submit">${esc(t('setPin'))}</button>`}</form></div>` : ''}</div>`;
+  if (S.profile && !S.offline) loadDevices(); }
+async function loadDevices() { const box = $('dev-list'); if (!box) return;
+  const { data, error } = await sb.from('nj_devices').select('device_id,label,first_seen,last_seen').order('last_seen', { ascending: false });
+  if (error) { box.textContent = errText(error); return; }
+  const me = deviceId();
+  box.innerHTML = (data || []).map(d => `<div class="row" style="justify-content:space-between;gap:8px;padding:4px 0"><span>${esc(d.label || t('aDevice'))}${d.device_id === me ? ` <span class="chip ok">${esc(t('thisDevice'))}</span>` : ''}</span><span>${esc(t('lastUsed'))} ${esc(when(d.last_seen))}</span></div>`).join('') || esc(t('aDevice')); }
+function newDeviceBanner(devs) { const me = deviceId(), seen = ls.get('nj.devAck', null);
+  const fresh = (devs || []).filter(d => d.device_id !== me && (!seen || new Date(d.first_seen) > new Date(seen)) && Date.now() - new Date(d.first_seen).getTime() < 14 * 864e5);
+  if (!fresh.length || !seen) { if (!seen) ls.set('nj.devAck', new Date().toISOString()); return ''; }
+  const d = fresh[0];
+  return `<div class="note acts" style="align-items:center;margin-bottom:16px"><span>${esc(t('newDeviceBanner').replace('{device}', d.label || t('aDevice')).replace('{when}', when(d.first_seen)))}</span>
+    <button class="pri sm" data-a="signoutothers">${esc(t('signOutOthers'))}</button><button class="ghost sm" data-a="devok">${esc(t('itWasMe'))}</button></div>`; }
 
 /* ───────────── home ───────────── */
 async function home() {
   setTabs(`<a class="on" href="#home">${esc(t('home'))}</a>`); unsub();
-  const uid = S.session.user.id; let mine, pays, rounds;
+  const uid = S.session.user.id; let mine, pays, rounds, devs = [];
   try {
     [mine, pays, rounds] = await Promise.all([
       sb.from('nj_members').select('id,role,status,hands,group_id,nj_groups(*)').eq('user_id', uid).neq('status', 'removed').then(r => { if (r.error) throw r.error; return r.data; }),
       sb.from('nj_payments').select('id,group_id,member_id,member_ack_at,officer_ack_at,created_by,status').in('status', ['pending', 'disputed']).then(r => r.data || []),
       sb.from('nj_rounds').select('id,group_id,status,beneficiary_id,recorded_by').in('status', ['recorded', 'approved']).then(r => r.data || [])]);
+    devs = await sb.from('nj_devices').select('device_id,label,first_seen').then(r => r.data || [], () => []);
     ls.set('nj.home', { mine, pays, rounds }); S.offline = false;
   } catch (e) { const c = ls.get('nj.home', null); if (!c) { $('view').innerHTML = `<div class="card">${esc(errText(e))}</div>`; return; } ({ mine, pays, rounds } = c); S.offline = true; }
   S.groups = (mine || []).filter(m => m.nj_groups);
@@ -167,7 +190,8 @@ async function home() {
     <div class="mut">${esc(fmt(g.amount, g.currency))} · ${esc(t(g.freq))} · ${esc(t(g.kind).split(' (')[0])}</div>
     <div><span class="chip ${g.status === 'active' ? 'ok' : g.status === 'done' ? 'neu' : 'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status === 'active' ? t(m.role) : t(m.status))}</span>${m.nj_groups.host_token ? ` <span class="chip neu">${esc(t('hosting'))}</span>` : ''}${m.hands > 1 ? ` <span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : ''}</div></a>`; }).join('');
   const pushNudge = pushSupported() && !ls.get('nj.push', false) && !S.offline ? `<div class="note acts" style="align-items:center;margin-bottom:16px"><span style="flex:1 1 200px">${esc(t('notifyOn'))}</span><button class="sun sm" data-a="push">${esc(t('notifyOn').split(' ').slice(0, 3).join(' '))}</button></div>` : '';
-  $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${pushNudge}
+  const devBanner = S.offline ? '' : newDeviceBanner(devs);
+  $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${devBanner}${pushNudge}
   <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></div>
   <div class="cards">${cards || `<div class="card"><p class="m0">${esc(t('noGroups'))}</p></div>`}</div>
   <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
@@ -655,8 +679,12 @@ const A = {
   authmode() { S.authMode = S.authMode === 'phone' ? 'email' : 'phone'; S.sentTo = null; signIn(); },
   sendwa() { sendCode('whatsapp'); },
   push() { enablePush(); },
+  signoutothers() { ask(t('signOutOthersQ'), t('signOutOthers'), async () => {
+    const { error } = await sb.auth.signOut({ scope: 'others' }); if (error) return toast(errText(error));
+    await sb.rpc('nj_forget_other_devices', { p_keep: deviceId() }); ls.set('nj.devAck', new Date().toISOString()); toast(t('signedOutOthers')); go(); }); },
+  devok() { ls.set('nj.devAck', new Date().toISOString()); go(); },
   async rmpin() { ls.del(lockKey()); toast('✓'); profileForm(); },
-  async forgotpin() { ls.del(lockKey()); await sb.auth.signOut(); $('lock')?.remove(); location.hash = 'home'; },
+  async forgotpin() { ls.del(lockKey()); registerDevice.done = false; await sb.auth.signOut({ scope: 'local' }); $('lock')?.remove(); location.hash = 'home'; },
   newgroup() { modal(`<form id="f-newg" class="stack"><h2>${esc(t('create'))}</h2>${groupForm()}${btns(t('createBtn'))}</form>`, true); },
   copy(el) { copy(el.dataset.v); },
   copyledger() { copy(S.g.ledger.slice().reverse().map(e => when(e.created_at) + '  ' + ledSentence(e)).join('\n')); },
@@ -687,7 +715,7 @@ const A = {
     const tk = S.g.curRound.beneficiary_id === m.id ? 0 : S.g.token;
     modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount * (m.hands || 1) + tk))}</h3>${tk ? `<p class="mut m0">${esc(fmt(S.g.g.amount * (m.hands || 1)))} + ${esc(fmt(tk))} ${esc(t('tokenShort'))}</p>` : ''}
     ${C.payments && isMe ? `<div class="note stack"><label>${esc(t('payPhone'))}<input id="mm-phone" type="tel" inputmode="tel" value="${esc(m.phone || '')}"></label><button type="button" class="sun" data-a="paynow" data-id="${esc(m.id)}">${esc(t('payNow'))}</button></div>` : ''}
-    <label>${esc(t('method'))}${methodSel('pm-m', !isMe)}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
+    ${isMe ? `<p class="note small m0">${esc(t('payOnlyTreasurer'))}</p>` : ''}<label>${esc(t('method'))}${methodSel('pm-m', !isMe)}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
   async paynow(el) { const phone = $('mm-phone').value.trim(); if (!phone) return;
     const pid = await (async () => { const { data, error } = await sb.rpc('nj_pay', { p_round: S.g.curRound.id, p_member: el.dataset.id, p_method: 'momo', p_reference: null, p_proof: null, p_note: null }); if (error) { toast(errText(error)); return null; } return data; })();
     if (!pid) return; const { error } = await sb.functions.invoke('nj-payment-start', { body: { payment_id: pid, phone } });
@@ -817,7 +845,7 @@ const FORMS = {
 };
 document.addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target; if (f.classList.contains('f-bring')) { const v = f.querySelector('[name=item]').value.trim(); if (v) rpc('nj_meeting_bring', { p_meeting: f.dataset.id, p_item: v }); return; } const h = FORMS[f.id]; h && h(f); });
 $('lang').addEventListener('click', () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; ls.set('nj.lang', lang); if (S.session && S.profile) sb.rpc('nj_set_lang', { p_lang: lang }); if (S.g && route().name === 'group') { chrome(); renderGroup(); } else go(); });
-$('out').addEventListener('click', async () => { await sb.auth.signOut(); S.profile = null; S.gid = null; location.hash = 'home'; });
+$('out').addEventListener('click', async () => { registerDevice.done = false; await sb.auth.signOut({ scope: 'local' }); S.profile = null; S.gid = null; location.hash = 'home'; });
 
 /* ───────────── boot ───────────── */
 sb.auth.onAuthStateChange(async (ev, session) => { const changed = (S.session?.user?.id) !== (session?.user?.id); S.session = session; if (changed) { await loadProfile(); S.sentTo = null; go(); } });

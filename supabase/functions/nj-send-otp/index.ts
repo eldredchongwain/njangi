@@ -13,12 +13,19 @@
 // Settings with defaults (may be overridden as secrets):
 //   NJ_WA_FROM            WhatsApp sender number, e.g. +13266002566
 //   NJ_WA_TEMPLATE        Content SID of the approved template (HX...)
+//   NJ_WA_COUNTRIES       country codes allowed, default "237,1"
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 
 import { Webhook } from "npm:standardwebhooks@1.0.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const ACCOUNT = Deno.env.get("TWILIO_ACCOUNT_SID");
 const FROM = Deno.env.get("NJ_WA_FROM") ?? "+13266002566";
 const TEMPLATE = Deno.env.get("NJ_WA_TEMPLATE") ?? "HXbaade49afe5b40d89b6b839d8582b390";
+
+// Only numbers in the countries Njangi serves can get a WhatsApp code: Cameroon (+237) and Canada/USA (+1).
+const ALLOWED = (Deno.env.get("NJ_WA_COUNTRIES") ?? "237,1").split(",").map((c) => c.trim()).filter(Boolean);
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -46,7 +53,18 @@ Deno.serve(async (req) => {
   const otp = String(event.sms?.otp ?? "");
   if (digits.length < 8 || !/^\d{4,10}$/.test(otp)) return fail(400, "Missing phone number or code");
 
-  // 2. Send the approved WhatsApp authentication template with the code.
+  // 2. Stop abuse: only the countries we serve, and a few codes per number (3 per 10 minutes, 8 per day).
+  if (!ALLOWED.some((c) => digits.startsWith(c))) {
+    return fail(400, "WhatsApp codes are only for Cameroon (+237) and Canada/USA (+1) numbers. Please use email.");
+  }
+  const { data: allowed, error: limitErr } = await admin.rpc("nj_otp_allow", { p_phone: digits });
+  if (limitErr) {
+    console.error("limit_check_failed", limitErr.message);
+    return fail(503, "Could not send the code right now. Try again in a moment, or use email.");
+  }
+  if (allowed !== true) return fail(429, "Too many codes for this number. Wait 10 minutes, or use email.");
+
+  // 3. Send the approved WhatsApp authentication template with the code.
   const body = new URLSearchParams({
     From: `whatsapp:${FROM}`,
     To: `whatsapp:+${digits}`,

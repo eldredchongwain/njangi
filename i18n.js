@@ -396,3 +396,31 @@ Object.assign(window.NJ_LED.fr, {
   reshuffle_proposed: '{a} propose un nouveau tirage des tours restants', turns_reshuffled: 'Par vote, les tours restants ont été retirés : {order}',
   leave_requested: '{name} demande à quitter le groupe (récupère {amount} à la fin)', member_left: 'Par vote, {name} quitte le groupe et récupère {amount} à la fin du cycle'
 });
+
+/* ───────────── 013: account safety ───────────── */
+Object.assign(window.NJ_T.en, {
+  neverAsk: 'Njangi never asks you to send money, your PIN or a sign-in code. Pay contributions only to the treasurer of your group, whom you know.',
+  payOnlyTreasurer: 'Pay only to your group’s treasurer. Njangi never asks you to send money to a number by message.',
+  waCountries: 'WhatsApp codes are only for Cameroon (+237) and Canada/USA (+1) numbers. Please use email.',
+  devicesT: 'Your devices', devicesHint: 'Phones and computers where your Njangi account is signed in. If you see one you do not know, sign out of all other devices.',
+  thisDevice: 'this device', lastUsed: 'last used', aDevice: 'A device', signOutOthers: 'Sign out of all other devices',
+  signOutOthersQ: 'Sign out on every other phone and computer? They will need a new code to sign in again. This phone stays signed in.',
+  signedOutOthers: 'Signed out on all other devices', itWasMe: 'It was me',
+  newDeviceBanner: 'Your account was signed in on a new device: {device}, {when}. Not you?'
+});
+Object.assign(window.NJ_T.fr, {
+  neverAsk: 'Njangi ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code de connexion. Paie tes cotisations seulement au trésorier de ton groupe, que tu connais.',
+  payOnlyTreasurer: 'Paie seulement au trésorier de ton groupe. Njangi ne te demande jamais d’envoyer de l’argent à un numéro par message.',
+  waCountries: 'Les codes WhatsApp sont réservés aux numéros du Cameroun (+237) et du Canada/USA (+1). Utilise l’e-mail.',
+  devicesT: 'Tes appareils', devicesHint: 'Les téléphones et ordinateurs où ton compte Njangi est connecté. Si tu en vois un que tu ne connais pas, déconnecte les autres appareils.',
+  thisDevice: 'cet appareil', lastUsed: 'utilisé', aDevice: 'Un appareil', signOutOthers: 'Déconnecter les autres appareils',
+  signOutOthersQ: 'Déconnecter tous les autres téléphones et ordinateurs ? Il faudra un nouveau code pour s’y reconnecter. Ce téléphone reste connecté.',
+  signedOutOthers: 'Les autres appareils sont déconnectés', itWasMe: 'C’était moi',
+  newDeviceBanner: 'Ton compte a été connecté sur un nouvel appareil : {device}, {when}. Ce n’est pas toi ?'
+});
+Object.assign(window.NJ_T.pcm, {
+  neverAsk: 'Njangi no go ever ask you make you send moni, ya PIN or sign-in code. Pay contribution only to ya group treasurer wey you sabi.',
+  payOnlyTreasurer: 'Pay only to ya group treasurer. Njangi no di ask make you send moni for number by message.',
+  devicesT: 'Ya phones', signOutOthers: 'Sign out for all other phones', itWasMe: 'Na me', thisDevice: 'dis phone',
+  newDeviceBanner: 'Somebody sign in for ya account for new phone: {device}, {when}. No be you?'
+});
