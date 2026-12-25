@@ -286,7 +286,7 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const view = { round: vRound, members: vMembers, savings: vSavings, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
     + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
-  watermark(G.me && G.me.status === 'active' ? `${G.me.display_name} · ${when(new Date().toISOString())}` : null); }
+  watermark(G.me && ['active', 'left'].includes(G.me.status) ? `${G.me.display_name} · ${when(new Date().toISOString())}` : null); }
 /* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
 function watermark(text) { let el = $('wm');
   if (!text) { if (el) el.hidden = true; return; }
@@ -332,7 +332,9 @@ function vRound() { const G = S.g, g = G.g;
   <div class="mut">${settled.length}/${G.active.length} ${esc(t('paidOf'))} · ${esc(fmt(Math.max(0, pot - got)))} ${esc(t('owed'))}</div>
   ${G.token ? `<div class="mut">${esc(t('tokens'))}: ${esc(fmt(settled.reduce((s, p) => s + (p.token || 0), 0)))} → ${esc(ben ? ben.display_name : '—')}</div>` : ''}
   ${g.kind === 'bidding' && !r.beneficiary_id ? bidPanel(r) : ''}
+  ${ben && ben.status === 'left' ? `<div class="note small mt8">${esc(t('leftBenNote').replace('{name}', ben.display_name).replace('{amount}', fmt(refundLeft(ben))))}</div>` : ''}
   <div class="mt8">${rows}</div>${payoutPanel(r, ben, settled.length)}
+  ${G.me && G.me.status === 'active' && r.status === 'open' ? `<div class="acts mt8"><button class="ghost sm" data-a="postpone" data-id="${esc(r.id)}">${esc(t('postponeBtn'))}</button>${canReshuffle() ? `<button class="ghost sm" data-a="reshuffle">${esc(t('reshuffleBtn'))}</button>` : ''}</div>` : ''}
   <a class="btn ghost wfull mt8" target="_blank" rel="noopener" href="${esc(wa('', summary(r)))}">${esc(t('share'))}</a></div></div>` + vSchedule(); }
 function payRow(m, r, p) { const G = S.g, isMe = G.me && G.me.id === m.id, late = today() > addDays(r.due_date, G.g.late_grace_days), tok = r.beneficiary_id === m.id ? 0 : G.token, amt = G.g.amount * (m.hands || 1); let chip, acts = '';
   if (!p) { chip = `<span class="chip ${late ? 'bad' : 'due'}">${esc(late ? t('late') : t('due'))}</span>`;
@@ -390,9 +392,14 @@ function inviteCard() { const G = S.g, link = base() + '#join/' + G.g.invite_cod
 
 /* ───────────── members ───────────── */
 const hasOpenTurn = id => S.g.cur.some(r => r.status === 'open' && r.beneficiary_id === id);
+const hasReceived = id => S.g.cur.some(r => r.status !== 'open' && r.beneficiary_id === id);
+const paidThisCycle = id => S.g.payments.filter(p => p.member_id === id && p.status === 'settled' && S.g.cur.some(r => r.id === p.round_id)).reduce((s, p) => s + p.amount, 0);
+const refundLeft = m => Math.max(0, (m.refund_due || 0) - S.g.cur.filter(r => r.beneficiary_id === m.id && r.status !== 'open' && r.recorded_at && m.left_at && r.recorded_at > m.left_at).reduce((s, r) => s + (r.payout_amount || 0), 0));
+const canReshuffle = () => { const G = S.g; return G.officer && G.g.kind === 'rotation' && new Set(G.cur.filter(r => r.status === 'open' && M(r.beneficiary_id)?.status === 'active').map(r => r.beneficiary_id)).size >= 2; };
 function vMembers() { const G = S.g, forming = G.g.status === 'forming';
   const rows = G.members.map(m => { const isMe = G.me && G.me.id === m.id;
     const tags = [m.status !== 'active' ? `<span class="chip due">${esc(t(m.status))}</span>` : `<span class="chip neu">${esc(roleLabel(m))}</span>`,
+      m.status === 'left' ? `<span class="chip neu">${esc(t('getsBack'))} ${esc(fmt(refundLeft(m)))}</span>` : '',
       m.hands > 1 ? `<span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : '',
       m.status === 'active' && m.rules_version < G.g.rules_version ? `<span class="chip bad">${esc(t('rulesNo'))}</span>` : '',
       G.g.deposit && m.status === 'active' ? `<span class="chip ${m.deposit_paid ? 'ok' : 'due'}">${esc(t('depositPaid'))}${m.deposit_paid ? ' ✓' : ''}</span>` : '',
@@ -402,6 +409,7 @@ function vMembers() { const G = S.g, forming = G.g.status === 'forming';
     if (m.status === 'pending' && G.g.join_mode === 'vote') acts += `<a class="btn ghost sm" href="#g/${esc(G.g.id)}/votes">${esc(t('byVote'))}</a>`;
     const meAct = G.me && G.me.status === 'active', started = G.g.status === 'active';
     if (meAct && started && m.status === 'active' && m.role !== 'president') acts += `<button class="ghost sm" data-a="replace" data-id="${esc(m.id)}">${esc(t('replace'))}</button>`;
+    if (meAct && started && G.g.kind === 'rotation' && m.status === 'active' && m.role !== 'president' && (isMe || G.officer) && !hasReceived(m.id)) acts += `<button class="ghost sm" data-a="leave" data-id="${esc(m.id)}">${esc(isMe ? t('leaveBtn') : t('leaveFor'))}</button>`;
     if (meAct && started && G.g.kind === 'rotation' && m.status === 'active' && !isMe && hasOpenTurn(m.id) && hasOpenTurn(G.me.id)) acts += `<button class="ghost sm" data-a="swap" data-id="${esc(m.id)}">${esc(t('swapTurn'))}</button>`;
     if (G.officer && forming && m.status === 'active') acts += `<label class="inl">${esc(t('hands'))} <select data-hands="${esc(m.id)}" aria-label="${esc(t('hands'))}">${[1, 2, 3, 4, 5].map(h => `<option${(m.hands || 1) === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>`;
     if (G.officer && forming && m.role !== 'president' && !isMe) acts += `<button class="ghost sm" data-a="mstatus" data-id="${esc(m.id)}" data-s="removed">${esc(t('remove'))}</button>`;
@@ -466,6 +474,9 @@ function voteTitle(v) { const nm = id => M(id)?.display_name;
     case 'approve_member': return nm(v.action_member) ? `${t('welcomeV')} ${nm(v.action_member)}?` : v.question;
     case 'share_out': return `${t('shareV')} ${fmt(v.action_value)} · ${t('basis_' + v.action_key)}`;
     case 'withdraw_savings': return `${t('withdrawV')}: ${nm(v.action_member) || '?'} · ${fmt(v.action_value)}`;
+    case 'postpone_round': { const r = S.g.rounds.find(x => x.id === v.action_ref); return r ? `${t('postponeV')} ${r.idx + 1} → ${nice(addDays(r.due_date, v.status === 'passed' ? 0 : +v.action_value))}${v.action_key === 'all' ? ' · ' + t('andLater') : ''}` : v.question; }
+    case 'reshuffle': return t('reshuffleV');
+    case 'leave_group': return `${t('leaveV')}: ${nm(v.action_member) || '?'} · ${t('getsBack').toLowerCase()} ${fmt(v.action_value)}`;
     case 'savings_shareout': return `${t('savShareV')} · ${fmt(v.action_value)} ${t('earnedWord')}`;
     default: return v.question; } }
 function vVotes() { const G = S.g, me = G.me, n = G.active.length;
@@ -634,7 +645,7 @@ async function rpc(fn, args, ok) {
   if (error) { if (isNetErr(error)) { enqueue(fn, args); modal(''); toast(t('offlineSaved')); return true; } toast(errText(error)); return undefined; }
   if (ok) toast(ok); modal(''); await refresh(); return data ?? true; }
 function ask(msg, label, fn, withReason) { modal(`<p class="m0" style="font-weight:600">${esc(msg)}</p>${withReason ? `<label>${esc(t('reason'))}<textarea id="ask-r" rows="2" maxlength="300" required></textarea></label>` : ''}<div class="acts"><button class="pri" data-a="askyes">${esc(label)}</button><button class="ghost" data-a="close">${esc(t('cancel'))}</button></div>`); ask.fn = fn; }
-const methodSel = (id = 'pm-m') => `<select id="${id}">${['momo', 'om', 'cash', 'bank', 'other'].map(k => `<option value="${k}">${esc(t(k))}</option>`).join('')}</select>`;
+const methodSel = (id = 'pm-m', cover = false) => `<select id="${id}">${['momo', 'om', 'cash', 'bank', 'other', ...(cover ? ['guarantor', 'deposit'] : [])].map(k => `<option value="${k}">${esc(t(k))}</option>`).join('')}</select>`;
 const memberSel = (id, sel) => `<select id="${id}">${S.g.active.map(m => `<option value="${esc(m.id)}"${m.id === sel ? ' selected' : ''}>${esc(m.display_name)}</option>`).join('')}</select>`;
 const btns = (submit) => `<div class="acts"><button class="pri" type="submit">${esc(submit)}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div>`;
 
@@ -676,7 +687,7 @@ const A = {
     const tk = S.g.curRound.beneficiary_id === m.id ? 0 : S.g.token;
     modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount * (m.hands || 1) + tk))}</h3>${tk ? `<p class="mut m0">${esc(fmt(S.g.g.amount * (m.hands || 1)))} + ${esc(fmt(tk))} ${esc(t('tokenShort'))}</p>` : ''}
     ${C.payments && isMe ? `<div class="note stack"><label>${esc(t('payPhone'))}<input id="mm-phone" type="tel" inputmode="tel" value="${esc(m.phone || '')}"></label><button type="button" class="sun" data-a="paynow" data-id="${esc(m.id)}">${esc(t('payNow'))}</button></div>` : ''}
-    <label>${esc(t('method'))}${methodSel()}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
+    <label>${esc(t('method'))}${methodSel('pm-m', !isMe)}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
   async paynow(el) { const phone = $('mm-phone').value.trim(); if (!phone) return;
     const pid = await (async () => { const { data, error } = await sb.rpc('nj_pay', { p_round: S.g.curRound.id, p_member: el.dataset.id, p_method: 'momo', p_reference: null, p_proof: null, p_note: null }); if (error) { toast(errText(error)); return null; } return data; })();
     if (!pid) return; const { error } = await sb.functions.invoke('nj-payment-start', { body: { payment_id: pid, phone } });
@@ -725,6 +736,20 @@ const A = {
   replace(el) { const m = M(el.dataset.id); modal(`<form id="f-replace" class="stack" data-id="${esc(m.id)}"><h3>${esc(t('replace'))} · ${esc(m.display_name)}</h3><p class="mut m0">${esc(t('replaceHint'))}</p>
     <label>${esc(t('newMember'))}<input id="rp-n" required maxlength="60"></label><label>${esc(t('wa'))}<input id="rp-p" type="tel" inputmode="tel" required placeholder="677 12 34 56"></label>
     <label>${esc(t('days'))}<input id="rp-d" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
+  postpone(el) { const r = S.g.rounds.find(x => x.id === el.dataset.id), nxt = S.g.cur.find(x => x.idx === r.idx + 1);
+    modal(`<form id="f-postpone" class="stack" data-id="${esc(r.id)}"><h3>${esc(t('postponeBtn'))} · ${esc(t('round'))} ${r.idx + 1}</h3><p class="mut m0">${esc(t('postponeHint').replace('{date}', nice(r.due_date)))}</p>
+    <label>${esc(t('newDate'))}<input id="pp-d" type="date" required min="${esc(addDays(r.due_date, 1))}" max="${esc(addDays(r.due_date, 90))}" value="${esc(addDays(r.due_date, 7))}"></label>
+    ${nxt ? `<label class="inl"><input id="pp-all" type="checkbox"> ${esc(t('shiftAll'))}</label><p class="mut small m0">${esc(t('shiftAllHint').replace('{date}', nice(nxt.due_date)))}</p>` : ''}
+    <label>${esc(t('reason'))}<input id="pp-r" required minlength="3" maxlength="300"></label>
+    <label>${esc(t('days'))}<input id="pp-n" type="number" min="1" max="14" value="2" required></label>${btns(t('proposeVote'))}</form>`); },
+  reshuffle() { modal(`<form id="f-reshuffle" class="stack"><h3>${esc(t('reshuffleBtn'))}</h3><p class="mut m0">${esc(t('reshuffleHint'))}</p>
+    <label>${esc(t('reason'))}<input id="rs-r" maxlength="300"></label>
+    <label>${esc(t('days'))}<input id="rs-n" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
+  leave(el) { const m = M(el.dataset.id), isMe = S.g.me.id === m.id;
+    modal(`<form id="f-leave" class="stack" data-id="${esc(m.id)}"><h3>${esc(isMe ? t('leaveBtn') : t('leaveFor'))} · ${esc(m.display_name)}</h3>
+    <p class="m0">${esc(t('leaveHint').replace('{amount}', fmt(paidThisCycle(m.id))))}</p><p class="mut small m0">${esc(t('leaveRules'))}</p>
+    <label>${esc(t('reason'))}<input id="lv-r" maxlength="300"></label>
+    <label>${esc(t('days'))}<input id="lv-n" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
   swap(el) { const m = M(el.dataset.id); modal(`<form id="f-swap" class="stack" data-id="${esc(m.id)}"><h3>${esc(t('swapTurn'))} · ${esc(m.display_name)}</h3><p class="mut m0">${esc(t('swapHint').replace('{name}', m.display_name))}</p>
     <label>${esc(t('days'))}<input id="sw-d" type="number" min="1" max="14" value="3" required></label>${btns(t('proposeVote'))}</form>`); },
   minutes(el) { const mt = S.g.meetings.find(x => x.id === el.dataset.id); const lines = (mt.actions || []).map(a => [a.task, a.who || '', a.by || ''].join(' | ')).join('\n');
@@ -771,6 +796,9 @@ const FORMS = {
   async 'f-setting'() { if (await rpc('nj_propose_setting', { g: S.gid, p_key: $('st-k').value, p_value: +$('st-v').value, p_days: +$('st-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-share'() { if (await rpc('nj_propose_share_out', { g: S.gid, p_amount: +$('so-a').value, p_basis: $('so-b').value, p_days: +$('so-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-replace'(f) { if (await rpc('nj_propose_replacement', { p_member: f.dataset.id, p_name: $('rp-n').value.trim(), p_phone: $('rp-p').value.trim(), p_days: +$('rp-d').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-postpone'(f) { if (await rpc('nj_propose_postpone', { p_round: f.dataset.id, p_new_date: $('pp-d').value, p_shift_rest: !!$('pp-all')?.checked, p_reason: $('pp-r').value.trim(), p_days: +$('pp-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-reshuffle'() { if (await rpc('nj_propose_reshuffle', { g: S.gid, p_reason: $('rs-r').value.trim(), p_days: +$('rs-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-leave'(f) { if (await rpc('nj_request_leave', { p_member: f.dataset.id, p_reason: $('lv-r').value.trim(), p_days: +$('lv-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-swap'(f) { if (await rpc('nj_propose_swap', { p_other: f.dataset.id, p_days: +$('sw-d').value })) location.hash = 'g/' + S.gid + '/votes'; },
   'f-minutes'(f) { const actions = $('mn-a').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0]).slice(0, 30).map(([task, who, by]) => ({ task: task.slice(0, 200), who: (who || '').slice(0, 60), by: /^\d{4}-\d{2}-\d{2}$/.test(by || '') ? by : '' }));
     rpc('nj_minutes_save', { p_meeting: f.dataset.id, p_notes: $('mn-n').value, p_decisions: $('mn-d').value, p_actions: actions }, '✓'); },

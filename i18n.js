@@ -4,7 +4,7 @@ window.NJ_T = {
 en: {
   vice_president: 'Vice-president', secretary: 'Secretary', auditor: 'Auditor', hosting: 'Hosting', hasHosting: 'This njangi has hosting (members add a token for the host)', hostingHint: 'On each round, every member except the beneficiary adds this token. It goes to the beneficiary with the pot, to help with hosting.', hostToken: 'Hosting token per member', tokens: 'Hosting tokens', tokenShort: 'token',
   postMode: 'How posts are given', appointMode: 'The president appoints', electMode: 'Members elect by vote', appointHint: 'Posts are appointed by the president (or vice-president for other posts).', electHint: 'Posts are elected: anyone can propose a member for a post, and it applies when the vote passes.', changePost: 'Change post', proposePost: 'Propose for a post', post: 'Post', customTitle: 'Title used in your group (optional)', customTitlePh: 'e.g. Chief host, Censor', postPowers: 'Treasurer and vice-president handle money; the auditor can confirm as the second person; the secretary runs meetings. A custom title is a name only.', makePresidentConfirm: 'Hand over the presidency? You will become vice-president.',
-  tag: 'Your njangi, together.', out: 'Sign out', home: 'My njangis', round: 'Round', members: 'Members', ledger: 'History', fund: 'Fund & loans', social: 'Social fund', votes: 'Votes', meetings: 'Meetings', dash: 'Dashboard', setup: 'Setup',
+  tag: 'Save together. Grow together.', out: 'Sign out', home: 'My njangis', round: 'Round', members: 'Members', ledger: 'History', fund: 'Fund & loans', social: 'Social fund', votes: 'Votes', meetings: 'Meetings', dash: 'Dashboard', setup: 'Setup',
   langNext: 'Français',
   signin: 'Sign in', signinHint: 'We send you a sign-in code. No password to remember.', email: 'Email', phone: 'Phone number', sendCode: 'Send code', waCode: 'Send code by WhatsApp', code: 'Code from the message', verify: 'Sign in', useEmail: 'Use email', usePhone: 'Use WhatsApp instead', waNum: 'WhatsApp number', waSent: 'Code sent on WhatsApp. Open the chat from Ayongne Studio.', codeSent: 'Code sent. Check your messages (and spam).',
   profile: 'About you', profileHint: 'Your name is what your group sees. Your WhatsApp number lets officers invite you and remind you.', name: 'Full name', wa: 'WhatsApp number', shareRel: 'Let groups I am in see my payment track record', notifyEmail: 'Email me reminders', notifyPush: 'Phone notifications', save: 'Save',
@@ -47,7 +47,7 @@ en: {
 fr: {
   vice_president: 'Vice-président', secretary: 'Secrétaire', auditor: 'Commissaire aux comptes', hosting: 'Réception', hasHosting: 'Cette njangi a une réception (chaque membre ajoute une contribution pour l’hôte)', hostingHint: 'À chaque tour, chaque membre sauf le bénéficiaire ajoute cette contribution. Elle va au bénéficiaire avec la cagnotte, pour la réception.', hostToken: 'Contribution de réception par membre', tokens: 'Contributions de réception', tokenShort: 'réception',
   postMode: 'Attribution des postes', appointMode: 'Le président nomme', electMode: 'Les membres élisent par vote', appointHint: 'Les postes sont nommés par le président (ou le vice-président pour les autres postes).', electHint: 'Les postes sont élus : chacun peut proposer un membre, et le changement s’applique quand le vote est adopté.', changePost: 'Changer de poste', proposePost: 'Proposer pour un poste', post: 'Poste', customTitle: 'Titre utilisé dans votre groupe (facultatif)', customTitlePh: 'ex. Chef du protocole, Censeur', postPowers: 'Le trésorier et le vice-président gèrent l’argent ; le commissaire peut confirmer en deuxième personne ; le secrétaire gère les réunions. Un titre personnalisé n’est qu’un nom.', makePresidentConfirm: 'Passer la présidence ? Tu deviendras vice-président.',
-  tag: 'Ta njangi, ensemble.', out: 'Se déconnecter', home: 'Mes njangis', round: 'Tour', members: 'Membres', ledger: 'Historique', fund: 'Caisse & prêts', social: 'Caisse sociale', votes: 'Votes', meetings: 'Réunions', dash: 'Tableau de bord', setup: 'Réglages',
+  tag: 'Épargnons ensemble, grandissons ensemble.', out: 'Se déconnecter', home: 'Mes njangis', round: 'Tour', members: 'Membres', ledger: 'Historique', fund: 'Caisse & prêts', social: 'Caisse sociale', votes: 'Votes', meetings: 'Réunions', dash: 'Tableau de bord', setup: 'Réglages',
   langNext: 'Pidgin',
   signin: 'Connexion', signinHint: 'On t’envoie un code de connexion. Aucun mot de passe à retenir.', email: 'E-mail', phone: 'Numéro de téléphone', sendCode: 'Envoyer le code', waCode: 'Recevoir le code par WhatsApp', code: 'Code reçu', verify: 'Se connecter', useEmail: 'Utiliser l’e-mail', usePhone: 'Utiliser WhatsApp', waNum: 'Numéro WhatsApp', waSent: 'Code envoyé sur WhatsApp. Ouvre la discussion « Ayongne Studio ».', codeSent: 'Code envoyé. Regarde tes messages (et les spams).',
   profile: 'À propos de toi', profileHint: 'Ton groupe voit ton nom. Ton numéro WhatsApp permet aux responsables de t’inviter et de te rappeler.', name: 'Nom complet', wa: 'Numéro WhatsApp', shareRel: 'Montrer mon historique de paiements aux groupes dont je suis membre', notifyEmail: 'M’envoyer les rappels par e-mail', notifyPush: 'Notifications sur le téléphone', save: 'Enregistrer',
@@ -90,7 +90,7 @@ fr: {
 pcm: {
   vice_president: 'Vice-president', secretary: 'Secretary', auditor: 'Auditor', hosting: 'Hosting', hasHosting: 'Dis njangi get hosting (membas add small token for the host)', hostingHint: 'Every turn, every memba wey no di chop add dis token. E go to the person wey chop with the pot, for help am host.', hostToken: 'Hosting token for every memba', tokens: 'Hosting token dem', tokenShort: 'token',
   postMode: 'How dem di give post', appointMode: 'President di choose', electMode: 'Membas di vote', appointHint: 'Na president di give post (or vice-president for other post dem).', electHint: 'Na vote di give post: anybody fit propose memba, and e go apply wen vote pass.', changePost: 'Change post', proposePost: 'Propose for post', post: 'Post', customTitle: 'Name wey una di use (if you want)', customTitlePh: 'e.g. Chief host, Censor', postPowers: 'Treasurer and vice-president di handle money; auditor fit confirm as second person; secretary di run meeting. Custom name na only name.', makePresidentConfirm: 'Give president? You go become vice-president.',
-  tag: 'Ya njangi, wi all togeda.', out: 'Komot', home: 'Ma njangi dem', round: 'Turn', members: 'Membas', ledger: 'Wetin don happen', fund: 'Kesh box & loan', social: 'Social kesh', votes: 'Vote', meetings: 'Meeting', dash: 'Ova-view', setup: 'Settings',
+  tag: 'We save together, we grow together.', out: 'Komot', home: 'Ma njangi dem', round: 'Turn', members: 'Membas', ledger: 'Wetin don happen', fund: 'Kesh box & loan', social: 'Social kesh', votes: 'Vote', meetings: 'Meeting', dash: 'Ova-view', setup: 'Settings',
   langNext: 'English',
   signin: 'Enter', signinHint: 'We go send you code for enter. You no need password.', email: 'Email', phone: 'Phone numba', sendCode: 'Send code', waCode: 'Send code for WhatsApp', code: 'Code wey you receive', verify: 'Enter', useEmail: 'Use email', usePhone: 'Use WhatsApp', waNum: 'WhatsApp numba', waSent: 'We don send code for WhatsApp. Open the chat from Ayongne Studio.', codeSent: 'We don send code. Check ya message dem (and spam).',
   profile: 'Abaut you', profileHint: 'Ya group go see ya name. Ya WhatsApp numba go help bigman dem invite you and remind you.', name: 'Ya full name', wa: 'WhatsApp numba', shareRel: 'Make my groups fit see how I di pay', notifyEmail: 'Send me reminder for email', notifyPush: 'Notification for phone', save: 'Save',
@@ -349,4 +349,50 @@ Object.assign(window.NJ_LED.fr, {
   withdrawal_requested: '{name} demande à retirer {amount} de son épargne', withdrawal_approved: 'Par vote, {name} peut retirer {amount}',
   withdrawal_confirmed: '{a} a confirmé le retrait de {amount} pour {name}', savings_shareout_proposed: '{a} propose le partage de fin d’année (épargne rendue + {amount} de gains)',
   savings_shareout_done: 'Par vote, le partage de fin d’année est fait : épargne rendue + {amount} de gains'
+});
+
+/* ───────────── 011: postpone a round, leave and settle up, reshuffle ───────────── */
+Object.assign(window.NJ_T.en, {
+  left: 'Left', getsBack: 'Gets back', postponeBtn: 'Postpone this round', reshuffleBtn: 'Redraw the turns', leaveBtn: 'Leave the group', leaveFor: 'Leave and settle up',
+  postponeV: 'Postpone round', andLater: 'later rounds move too', reshuffleV: 'New random draw for the turns not yet received', leaveV: 'Leaves the group',
+  newDate: 'New date', shiftAll: 'Move all the later rounds by the same number of days', shiftAllHint: 'Without this, the new date must be before the next round ({date}).',
+  postponeHint: 'For an emergency. The group votes. Today this round is due on {date}. Loan interest dates do not change.',
+  reshuffleHint: 'A new random order for everyone who has not received the pot yet. Those who already received keep their place. The group votes, and the draw happens when the vote passes.',
+  leaveHint: 'Stops paying now. Their turn moves to the end of the cycle, and at that turn they get back what they paid in this cycle: {amount}. The rest of that pot goes to the group fund.',
+  leaveRules: 'Not possible after receiving the pot (then they keep paying, or their guarantor or deposit pays), with a loan or guarantee in progress, or with savings left. The group votes.',
+  leftBenNote: '{name} left the group. They get back {amount}; the rest of this pot goes to the group fund.'
+});
+Object.assign(window.NJ_T.en.err, {
+  overlaps_next: 'That date is after the next round. Tick “move all the later rounds” or choose an earlier date.',
+  nothing_to_shuffle: 'At least two members must still be waiting for their turn.', already_received: 'This member already received the pot. They must keep paying until the end of the cycle; their guarantor or deposit can pay for them.',
+  rotation_only: 'This is only possible in a rotation njangi. In a bidding njangi, use “Replace”.'
+});
+Object.assign(window.NJ_T.fr, {
+  left: 'Parti', getsBack: 'Récupère', postponeBtn: 'Reporter ce tour', reshuffleBtn: 'Retirer l’ordre au sort', leaveBtn: 'Quitter le groupe', leaveFor: 'Départ et règlement',
+  postponeV: 'Reporter le tour', andLater: 'les tours suivants bougent aussi', reshuffleV: 'Nouveau tirage pour les tours pas encore reçus', leaveV: 'Quitte le groupe',
+  newDate: 'Nouvelle date', shiftAll: 'Décaler tous les tours suivants du même nombre de jours', shiftAllHint: 'Sinon, la nouvelle date doit être avant le tour suivant ({date}).',
+  postponeHint: 'En cas d’urgence. Le groupe vote. Ce tour est prévu le {date}. Les dates d’intérêt des prêts ne changent pas.',
+  reshuffleHint: 'Un nouvel ordre au sort pour tous ceux qui n’ont pas encore reçu la cagnotte. Ceux qui l’ont reçue gardent leur place. Le groupe vote, et le tirage se fait quand le vote passe.',
+  leaveHint: 'Arrête de payer maintenant. Son tour passe à la fin du cycle, et à ce tour il récupère ce qu’il a versé ce cycle : {amount}. Le reste de cette cagnotte va à la caisse du groupe.',
+  leaveRules: 'Impossible après avoir reçu la cagnotte (il continue alors de payer, ou son garant ou sa caution paie), avec un prêt ou une garantie en cours, ou avec de l’épargne. Le groupe vote.',
+  leftBenNote: '{name} a quitté le groupe. Il récupère {amount} ; le reste de cette cagnotte va à la caisse du groupe.'
+});
+Object.assign(window.NJ_T.fr.err, {
+  overlaps_next: 'Cette date est après le tour suivant. Coche « décaler tous les tours suivants » ou choisis une date plus tôt.',
+  nothing_to_shuffle: 'Au moins deux membres doivent encore attendre leur tour.', already_received: 'Ce membre a déjà reçu la cagnotte. Il doit payer jusqu’à la fin du cycle ; son garant ou sa caution peut payer pour lui.',
+  rotation_only: 'Possible seulement dans une njangi à tour de rôle. Dans une njangi aux enchères, utilise « Remplacer ».'
+});
+Object.assign(window.NJ_T.pcm, {
+  left: 'Don comot', getsBack: 'Go collect', postponeBtn: 'Push dis turn forward', reshuffleBtn: 'Draw the turns again', leaveBtn: 'Comot for group', leaveFor: 'Comot and settle',
+  newDate: 'New date', postponeV: 'Push turn', leaveV: 'Di comot for group'
+});
+Object.assign(window.NJ_LED.en, {
+  postpone_proposed: '{a} proposed to postpone round {round} to {date}', round_postponed: 'By vote, round {round} moved to {date}',
+  reshuffle_proposed: '{a} proposed a new draw for the remaining turns', turns_reshuffled: 'By vote, the remaining turns were drawn again: {order}',
+  leave_requested: '{name} asked to leave the group (gets back {amount} at the end)', member_left: 'By vote, {name} left the group and gets back {amount} at the end of the cycle'
+});
+Object.assign(window.NJ_LED.fr, {
+  postpone_proposed: '{a} propose de reporter le tour {round} au {date}', round_postponed: 'Par vote, le tour {round} passe au {date}',
+  reshuffle_proposed: '{a} propose un nouveau tirage des tours restants', turns_reshuffled: 'Par vote, les tours restants ont été retirés : {order}',
+  leave_requested: '{name} demande à quitter le groupe (récupère {amount} à la fin)', member_left: 'Par vote, {name} quitte le groupe et récupère {amount} à la fin du cycle'
 });

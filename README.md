@@ -65,7 +65,7 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…010` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
+1. **Database**: apply `supabase/migrations/001…011` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://njangi.ayongnestudio.com/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
@@ -134,3 +134,14 @@ supabase/functions/nj-payment-webhook/   payment-provider callback (off until co
 - **Withdrawals** need a group vote, and are refused while the member has a loan in progress or guarantees one. An officer hands the money over and the member confirms receipt.
 - **Year-end share-out** (after a vote, with all loans repaid): everyone gets their savings back, and what the group earned (interest, fines) is shared by **amount × time saved** (amount × days since the last share-out).
 - A member with savings cannot be replaced until their savings are withdrawn. The ordinary fund share-out can never hand out members' savings.
+
+## Postpone, leave and redraw (migration 011)
+
+- **Postpone a round** (any member proposes, the group votes): move one round to a later date (it must stay before the next round), or move that round and all later rounds by the same number of days. Loan interest dates do not change.
+- **Leave and settle up** (the member or an officer proposes, the group votes): only before the member has received the pot. They stop paying, their turn moves to the end of the cycle, and at that turn they get back what they paid in this cycle; the rest of that pot goes to the group fund. Not possible with a loan or guarantee in progress, savings left, or for the president.
+- **Already received the pot?** They cannot leave: they keep paying, or an officer records the payment as paid by their **guarantor** or from their **deposit**.
+- **Redraw the turns** (an officer proposes, the group votes): a new random order for everyone who has not received the pot yet; those who already received keep their place, and members who left stay last.
+
+## Brand
+
+Logo: the Toghu ring (`icon.svg`, PNG sizes for phones and app stores in `assets/`). Slogan: **Save together. Grow together.** (FR: *Épargnons ensemble, grandissons ensemble.*). Concepts in Figma: https://www.figma.com/design/sWIVJGi4xl3H5FtHp3Fv9I
