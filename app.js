@@ -95,7 +95,7 @@ function route() { const p = location.hash.slice(1).split('/');
   if (p[0] === 'terms' || p[0] === 'privacy') return { name: p[0] };
   return { name: 'home' }; }
 addEventListener('hashchange', go);
-function chrome() { $('lang').textContent = t('langNext'); $('tag').textContent = t('tag'); $('out').textContent = t('out'); document.documentElement.lang = lang === 'pcm' ? 'en' : lang; }
+function chrome() { if ($('wm')) $('wm').hidden = true; $('lang').textContent = t('langNext'); $('tag').textContent = t('tag'); $('out').textContent = t('out'); document.documentElement.lang = lang === 'pcm' ? 'en' : lang; }
 async function go() {
   const r = route(); chrome(); renderQueue();
   if (r.name === 'view') return publicView(r.token);
@@ -282,7 +282,15 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const head = `<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status === 'active' ? 'ok' : G.g.status === 'done' ? 'neu' : 'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
   const view = { round: vRound, members: vMembers, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
-    + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : ''); }
+    + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
+  watermark(G.me && G.me.status === 'active' ? `${G.me.display_name} · ${when(new Date().toISOString())} · ${t('wmPrivate')}` : null); }
+/* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
+function watermark(text) { let el = $('wm');
+  if (!text) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'wm'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  const x = text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="190"><text x="170" y="95" text-anchor="middle" transform="rotate(-24 170 95)" font-family="Arial,sans-serif" font-size="14" fill="#8a8a8a" fill-opacity="0.22">${x}</text></svg>`;
+  el.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`; el.hidden = false; }
 function banners() { const G = S.g, me = G.me; if (!me) return ''; let h = '';
   if (me.status === 'pending') h += `<div class="note mb">${esc(G.g.join_mode === 'vote' ? t('pendingVote') : t('pending') + '…')}</div>`;
   (G.loanInfo || []).filter(l => l.status === 'requested' && l.guarantor_id === me.id && !l.guarantor_ok).forEach(l => { h += `<div class="note acts mb" style="align-items:center"><span style="flex:1 1 220px"><b>${esc(l.name)}</b> ${esc(t('loanGReq'))} ${esc(fmt(l.principal))}</span><button class="pri sm" data-a="loanguar" data-id="${esc(l.id)}" data-ok="1">${esc(t('accept'))}</button><button class="ghost sm" data-a="loanguar" data-id="${esc(l.id)}" data-ok="0">${esc(t('decline'))}</button></div>`; });

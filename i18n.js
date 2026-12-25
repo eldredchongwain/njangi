@@ -300,3 +300,5 @@ Object.assign(window.NJ_LED.fr, {
   vote_not_applied: 'Le vote est passé mais n’a pas pu s’appliquer : « {question} »', minutes_saved: '{a} a mis à jour le PV du {date}', minutes_signed: '{a} a signé le PV du {date}',
   minutes_approved: '{name} a approuvé le PV du {date}', minutes_adopted: 'Le PV du {date} a été adopté ({approvals} sur {members})'
 });
+
+Object.assign(window.NJ_T.en, { wmPrivate: 'Private' }); Object.assign(window.NJ_T.fr, { wmPrivate: 'Privé' }); Object.assign(window.NJ_T.pcm, { wmPrivate: 'Private' });
