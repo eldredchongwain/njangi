@@ -65,7 +65,7 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
-1. **Database**: apply `supabase/migrations/001…014` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
+1. **Database**: apply `supabase/migrations/001…015` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
 2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
 3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://njangi.ayongnestudio.com/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
@@ -159,3 +159,4 @@ Only app admins (`nj_app_admins`; today the owner's account) see an **Admin** ca
 - **Show "Send code by WhatsApp" to everyone** (replaces the `phoneAuth` switch in config.js; `?wa=1` still works for testing).
 - **Countries that can get WhatsApp codes**: all countries, or a list of country codes (checked again by `nj-send-otp`).
 - **Usage**: people signed up, njangis, WhatsApp codes sent in the last hour and day.
+- **Insights** (migration 015, admin only): totals across all njangis, never one group or person: people, members, njangis, money tracked by currency, on-time rate, pots handed over, cycles completed and renewed, loans, savings, where people are (from phone country codes), and month-by-month charts and table, with a CSV download.

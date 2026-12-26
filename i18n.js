@@ -467,3 +467,21 @@ Object.assign(window.NJ_T.fr, {
   codeSentWa: 'Code envoyé par WhatsApp.', linkTaken: 'Ce numéro a déjà son propre compte Njangi. Utilise un autre numéro, ou demande à l’admin de supprimer d’abord ce compte.'
 });
 Object.assign(window.NJ_T.pcm, { linkT: 'Sign in with WhatsApp too', linkSend: 'Send me WhatsApp code', linkConfirm: 'Add dis number' });
+
+/* ───────────── 015: admin insights ───────────── */
+Object.assign(window.NJ_T.en, {
+  insT: 'Insights', insHint: 'Totals across all njangis. No group or person is named.', insAsOf: 'As of',
+  insMembers: 'Members in njangis', insMoney: 'Money tracked', insOnTime: 'Paid on time', insPots: 'Pots handed over',
+  insCycles: 'Cycles completed', insRenewed: 'njangis started a new cycle', insLoans: 'Loans given', insSavings: 'Saved',
+  insSignups: 'People signing up', insMoneyMonth: 'Money tracked each month ({cur})', insActive: 'Active njangis',
+  insCountries: 'Where people are (from phone numbers)', insEmailOnly: 'Email only (country unknown)', insTable: 'Month by month',
+  insMonth: 'Month', insNewGroups: 'New njangis', insActiveMembers: 'Members who paid', insPayments: 'Payments confirmed'
+});
+Object.assign(window.NJ_T.fr, {
+  insT: 'Statistiques', insHint: 'Totaux de toutes les njangis. Aucun groupe ni aucune personne n’est nommé.', insAsOf: 'Au',
+  insMembers: 'Membres des njangis', insMoney: 'Argent suivi', insOnTime: 'Payé à temps', insPots: 'Cagnottes remises',
+  insCycles: 'Cycles terminés', insRenewed: 'njangis ont recommencé un cycle', insLoans: 'Prêts accordés', insSavings: 'Épargné',
+  insSignups: 'Inscriptions', insMoneyMonth: 'Argent suivi par mois ({cur})', insActive: 'Njangis actives',
+  insCountries: 'Où sont les gens (d’après les numéros)', insEmailOnly: 'E-mail seulement (pays inconnu)', insTable: 'Mois par mois',
+  insMonth: 'Mois', insNewGroups: 'Nouvelles njangis', insActiveMembers: 'Membres qui ont payé', insPayments: 'Paiements confirmés'
+});

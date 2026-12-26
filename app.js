@@ -179,7 +179,33 @@ async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#
     <div class="card stack"><h2>${esc(t('adminStatsT'))}</h2>
     <table><tr><td>${esc(t('adminUsers'))}</td><td>${o.users}</td></tr><tr><td>${esc(t('adminGroups'))}</td><td>${o.groups} (${o.groups_running} ${esc(t('adminRunning'))})</td></tr>
     <tr><td>${esc(t('adminCodes24'))}</td><td>${o.codes_24h}</td></tr><tr><td>${esc(t('adminCodes1h'))}</td><td>${o.codes_1h} / 300</td></tr></table>
-    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div>`; }
+    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
+  loadInsights(); }
+const moneyText = m => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).map(([c, v]) => fmt(v, c)).join(' · ') || '0';
+function barChart(title, months, key, fmtv) { // one series, one hue: a bar per month, value on hover and on the highest and latest bars
+  const vals = months.map(m => +(typeof key === 'function' ? key(m) : m[key]) || 0), max = Math.max(1, ...vals), W = 360, H = 150, top = 18, base = 122, bw = W / vals.length;
+  const hi = vals.indexOf(Math.max(...vals)), last = vals.length - 1;
+  const bars = vals.map((v, i) => { const h = v ? Math.max(3, (base - top) * v / max) : 0, w = Math.min(bw - 6, 36), x = i * bw + (bw - w) / 2, y = base - h;
+    const lab = fmtv(v), mo = new Date(months[i].month + '-01T12:00:00').toLocaleDateString(loc(), { month: 'short', year: '2-digit' });
+    return `<g><title>${esc(mo)}: ${esc(lab)}</title><rect x="${i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${h ? `<path d="M${x} ${base}V${y + 4}q0-4 4-4h${w - 8}q4 0 4 4V${base}z" fill="var(--red)"/>` : ''}
+      ${v && (i === hi || i === last) ? `<text x="${i === last ? x + w : x + w / 2}" y="${y - 5}" text-anchor="${i === last ? 'end' : 'middle'}" font-size="10" fill="currentColor">${esc(lab)}</text>` : ''}
+      ${i % 2 === last % 2 ? `<text x="${x + w / 2}" y="${H - 12}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">${esc(mo)}</text>` : ''}</g>`; }).join('');
+  return `<div class="card stack"><h3 class="m0">${esc(title)}</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(title)}"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="currentColor" opacity=".2"/>${bars}</svg></div>`; }
+async function loadInsights() { const box = $('insights'); if (!box) return;
+  const { data: d, error } = await sb.rpc('nj_admin_insights'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
+  A._ins = d; const T = d.totals, first = d.months.findIndex(m => m.signups || m.groups_new || m.payments), M = d.months.slice(Math.max(0, Math.min(first < 0 ? 9 : first, d.months.length - 3))), k = (l, v) => `<div><div class="mut">${esc(l)}</div><div class="kpi">${esc(String(v))}</div></div>`;
+  const cur = Object.entries(T.money || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || CUR;
+  const countries = Object.entries(d.countries || {}).sort((a, b) => b[1] - a[1]);
+  box.innerHTML = `<div class="sec"><h2>${esc(t('insT'))}</h2><button class="ghost sm" data-a="inscsv">${esc(t('csv'))}</button></div>
+   <p class="mut small">${esc(t('insHint'))} ${esc(t('insAsOf'))} ${esc(when(T.as_of))}.</p>
+   <div class="card"><div class="kpis">${k(t('adminUsers'), T.users)}${k(t('insMembers'), T.members)}${k(t('adminGroups'), `${T.groups} (${T.groups_running} ${t('adminRunning')})`)}
+    ${k(t('insMoney'), moneyText(T.money))}${k(t('insOnTime'), T.on_time_pct == null ? '–' : T.on_time_pct + ' %')}${k(t('insPots'), T.pots_received)}
+    ${k(t('insCycles'), `${T.cycles_completed} · ${T.groups_renewed} ${t('insRenewed')}`)}${k(t('insLoans'), `${T.loans} · ${moneyText(T.loans_money)}`)}${k(t('insSavings'), moneyText(T.savings_money))}</div></div>
+   <div class="grid mt8">${barChart(t('insSignups'), M, 'signups', v => String(v))}${barChart(t('insMoneyMonth').replace('{cur}', CURLBL[cur] || cur), M, m => (m.money || {})[cur] || 0, v => fmt(v, cur))}
+    ${barChart(t('insActive'), M, 'active_groups', v => String(v))}
+    <div class="card stack"><h3 class="m0">${esc(t('insCountries'))}</h3>${countries.map(([c, n]) => `<div class="row" style="justify-content:space-between"><span>${esc(c === 'Email only (unknown)' ? t('insEmailOnly') : c)}</span><b>${n}</b></div>`).join('')}</div></div>
+   <div class="card mt8" style="overflow-x:auto"><h3>${esc(t('insTable'))}</h3><table style="white-space:nowrap;font-size:14px"><tr><th>${esc(t('insMonth'))}</th><th>${esc(t('insSignups'))}</th><th>${esc(t('insNewGroups'))}</th><th>${esc(t('insActive'))}</th><th>${esc(t('insActiveMembers'))}</th><th>${esc(t('insPayments'))}</th><th>${esc(t('insOnTime'))}</th><th>${esc(t('insMoney'))}</th></tr>
+    ${M.slice().reverse().map(m => `<tr><td>${esc(m.month)}</td><td>${m.signups}</td><td>${m.groups_new}</td><td>${m.active_groups}</td><td>${m.active_members}</td><td>${m.payments}</td><td>${m.on_time_pct == null ? '–' : m.on_time_pct + ' %'}</td><td>${esc(moneyText(m.money))}</td></tr>`).join('')}</table></div>`; }
 function phoneCard() { const ph = S.session.user.phone, pend = S.linkPhone;
   return `<form id="f-link" class="card stack"><h2>${esc(t('linkT'))}</h2>
     <p class="mut m0">${esc(ph ? t('linkHas').replace('{phone}', '+' + ph.replace(/^\+/, '')) : t('linkHint'))}</p>
@@ -708,6 +734,9 @@ const memberSel = (id, sel) => `<select id="${id}">${S.g.active.map(m => `<optio
 const btns = (submit) => `<div class="acts"><button class="pri" type="submit">${esc(submit)}</button><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div>`;
 
 const A = {
+  inscsv() { const d = A._ins; if (!d) return; const curs = [...new Set(d.months.flatMap(m => Object.keys(m.money || {})))];
+    download('njangi-insights.csv', toCsv([['month', 'signups', 'new_njangis', 'active_njangis', 'active_members', 'payments', 'on_time_pct', ...curs.map(c => 'money_' + c)],
+      ...d.months.map(m => [m.month, m.signups, m.groups_new, m.active_groups, m.active_members, m.payments, m.on_time_pct ?? '', ...curs.map(c => (m.money || {})[c] || 0)])])); },
   close() { modal(''); }, ovclose(el, ev) { if (ev.target === el) modal(''); },
   askyes() { const r = $('ask-r'); if (r && r.value.trim().length < 3) { toast(errText({ message: 'reason_needed' })); return; } const f = ask.fn; ask.fn = null; f && f(r ? r.value.trim() : null); },
   authmode() { S.authMode = S.authMode === 'phone' ? 'email' : 'phone'; S.sentTo = null; signIn(); },
