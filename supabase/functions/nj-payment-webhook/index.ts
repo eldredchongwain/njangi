@@ -1,4 +1,4 @@
-// Njangi payment webhook.
+// NjangiKwat payment webhook.
 // A licensed payment aggregator (MTN MoMo / Orange Money collection) calls this URL when a
 // contribution succeeds. It marks the matching payment as proven by the provider, so neither
 // side has to confirm it by hand.
@@ -34,7 +34,7 @@ async function verify(req: Request, body: string): Promise<boolean> {
   return safeEqual(given, await hmacHex(body));
 }
 
-// Generic body: { payment_id, reference, amount, status }. The app puts the Njangi payment id
+// Generic body: { payment_id, reference, amount, status }. The app puts the NjangiKwat payment id
 // in the provider's "external reference" field when it starts a collection.
 function parse(json: Record<string, unknown>) {
   return {

@@ -1,5 +1,5 @@
-// Njangi service worker: opens on a weak connection and shows reminder notifications.
-const CACHE = 'njangi-v25';
+// NjangiKwat service worker: opens on a weak connection and shows reminder notifications.
+const CACHE = 'njangi-v26';
 const SHELL = ['./', './index.html', './app.js', './i18n.js', './config.js', './vendor/supabase-2.120.0.js', './manifest.webmanifest', './icon.svg', './icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -16,8 +16,8 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Njangi', body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Njangi', {
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'NjangiKwat', body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'NjangiKwat', {
     body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'njangi', data: { url: d.url || './' }
   }));
 });

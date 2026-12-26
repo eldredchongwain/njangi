@@ -1,5 +1,5 @@
 // Offline cache for the standalone (GitHub Pages / any static host) version.
-const CACHE = 'njangi-v1';
+const CACHE = 'njangi-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

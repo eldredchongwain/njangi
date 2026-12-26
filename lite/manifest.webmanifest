@@ -1,6 +1,6 @@
 {
-  "name": "Njangi",
-  "short_name": "Njangi",
+  "name": "NjangiKwat",
+  "short_name": "NjangiKwat",
   "description": "Run your njangi: members, rotation, contributions, payouts and WhatsApp reminders.",
   "start_url": "./index.html",
   "scope": "./",

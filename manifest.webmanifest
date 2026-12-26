@@ -1,6 +1,6 @@
 {
-  "name": "Njangi",
-  "short_name": "Njangi",
+  "name": "NjangiKwat",
+  "short_name": "NjangiKwat",
   "description": "Save together. Grow together. Run your njangi with two-person confirmation and a history nobody can edit.",
   "start_url": "./index.html",
   "scope": "./",

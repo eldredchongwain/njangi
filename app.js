@@ -1,4 +1,4 @@
-/* Njangi app. Every rule is enforced by the database; this file only shows and asks. */
+/* NjangiKwat app. Every rule is enforced by the database; this file only shows and asks. */
 {
 const C = window.NJ_CONFIG || {};
 // Hidden test switch: open the site with ?wa=1 to try WhatsApp sign-in before it is shown to everyone.
@@ -53,7 +53,7 @@ function needLock() { return !!ls.get(lockKey(), null); }
 function showLock() {
   if (!needLock() || $('lock')) return;
   const d = document.createElement('div'); d.id = 'lock'; d.className = 'lock';
-  d.innerHTML = `<form id="f-unlock" class="card stack" style="max-width:340px;width:100%"><img src="icon.svg" alt="" width="56" height="56" style="margin:auto"><h2 style="text-align:center">Njangi</h2>
+  d.innerHTML = `<form id="f-unlock" class="card stack" style="max-width:340px;width:100%"><img src="icon.svg" alt="" width="56" height="56" style="margin:auto"><h2 style="text-align:center">NjangiKwat</h2>
     <label>${esc(t('pin'))}<input id="u-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required></label>
     <button class="pri" type="submit">${esc(t('unlock'))}</button><button type="button" class="ghost" data-a="forgotpin">${esc(t('forgotPin'))}</button></form>`;
   document.body.append(d); setTimeout(() => $('u-pin') && $('u-pin').focus(), 50);

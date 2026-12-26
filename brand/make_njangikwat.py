@@ -37,3 +37,8 @@ png('njangikwat-x-header.png', svg(1500, 500, border(14, 1500, 30)+name(88, 545,
 nm, e = name(118, 1010, 720); off = 1280-(600+e)/2
 png('njangikwat-youtube-banner.png', svg(2560, 1440, f'<g transform="translate({off},0)">{ring(790, 720, 400)}{nm}{lines(1014, 792, 46)}</g>'))
 _, e = name(84, 0, 0); png('njangikwat-facebook-cover.png', svg(1640, 607, border(10, 1640, 24)+f'<g transform="translate({820-e/2},0)">{name(84, 0, 142)[0]}</g>'+lines(0, 204, 38, 820)))
+# Link preview (og-image.png)
+bar = ''.join(f'<rect x="{x}" y="616" width="400" height="14" fill="{c}"/>' for x, c in ((0, RED), (400, SUN), (800, LEAF)))
+png('og-image.png', svg(1200, 630, ring(225, 300, 420)+name(82, 440, 240)[0]+BODY.text('Save together. Grow together.', 44, 443, 318, SUN)[0]
+    + BODY.text('Your njangi on every phone. A fair draw,', 32, 443, 392, CREAM)[0] + BODY.text('and two people confirm every payment.', 32, 443, 434, CREAM)[0]
+    + BODY.text('njangikwat.ayongnestudio.com', 30, 443, 512, '#d9cbb0')[0] + bar))

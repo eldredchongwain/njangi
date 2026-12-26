@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /lite/
 
-Sitemap: https://njangi.ayongnestudio.com/sitemap.xml
+Sitemap: https://njangikwat.ayongnestudio.com/sitemap.xml

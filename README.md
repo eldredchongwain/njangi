@@ -1,12 +1,14 @@
-# Njangi
+# NjangiKwat
+
+> Called **Njangi** until December 2026. These keep the old name on purpose: the `nj_` database objects, the Android/iOS app ID `com.eldredchongwain.njangi` (changing it would make a different app), notification tags and this repo.
 
 A free, mobile-first web app for running a njangi **together**. Members sign in, and every contribution and payout needs a second person to confirm it. The draw can't be rigged, and the group's history can't be edited. It's part of the Cameroon low-cost apps series.
 
 | Path | What it is |
 |---|---|
-| `/` (`index.html`) | **Njangi**: the multi-user app (Supabase backend) |
+| `/` (`index.html`) | **NjangiKwat**: the multi-user app (Supabase backend) |
 | `/#view/<token>` | Read-only page for members. No sign-in, no phone numbers |
-| `/lite/` | **Njangi Lite**: the original single-phone book-keeper tool. Works offline, no account |
+| `/lite/` | **NjangiKwat Lite**: the original single-phone book-keeper tool. Works offline, no account |
 
 ## How trust works
 
@@ -63,11 +65,11 @@ Every rule is enforced **in the database**, through `security definer` functions
 
 ## Setup
 
-The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every Njangi table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
+The backend lives in the Supabase project **BayamShop** (`tkgeuzmchtypmmpbyjkx`). Every NjangiKwat table, function and bucket starts with `nj_`, so it doesn't touch BayamShop's data. The two apps do share one sign-in user list.
 
 1. **Database**: apply `supabase/migrations/001…015` in order (already applied to the BayamShop project). For 007, first create the Vault secrets listed at its top.
-2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your Njangi code: {{ .Token }}`. Both the link and the code work in the app.
-3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://njangi.ayongnestudio.com/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
+2. **Email code**: by default, Supabase emails contain a sign-in *link*. To show a 6-digit code as well, go to Authentication → Emails → "Magic Link" template and add `{{ .Token }}`, for example `Your NjangiKwat code: {{ .Token }}`. Both the link and the code work in the app.
+3. **Redirect URL**: go to Authentication → URL Configuration and add your site address (for example `https://njangikwat.ayongnestudio.com/`) to *Redirect URLs*. Set it as the *Site URL* too if BayamShop doesn't use that field.
 4. **Hosting**: GitHub Pages (Settings → Pages → `main` / root), or any static host. On a free GitHub plan, Pages needs the repo to be public. Every file here is safe to publish: `config.js` holds only the *publishable* key.
 5. **Email volume**: Supabase's built-in email sender is rate-limited and meant for testing. Before a real launch, connect your own SMTP service under Authentication → Emails → SMTP.
 
@@ -94,7 +96,7 @@ The app records payments made outside it and has them confirmed by both sides. T
 
 1. Sign up with a **licensed** payment aggregator for MTN MoMo and Orange Money collections in Cameroon. In the CEMAC zone, holding other people's money is regulated, so the app should never hold funds itself. Get legal advice before launch.
 2. Deploy `supabase/functions/nj-payment-webhook` (with JWT verification off; the function checks its own signature) and set the secret `NJ_WEBHOOK_SECRET`.
-3. Adapt `parse()` and `verify()` in that function to the aggregator's callback format. Then set `payments: true` in `config.js` and add a "Pay with MoMo" button that starts a collection, with the Njangi payment id as the external reference.
+3. Adapt `parse()` and `verify()` in that function to the aggregator's callback format. Then set `payments: true` in `config.js` and add a "Pay with MoMo" button that starts a collection, with the NjangiKwat payment id as the external reference.
 
 When a callback succeeds, the payment is marked settled with a "provider" tick and logged in the history. Until the secret is set, the webhook refuses every call.
 
@@ -151,7 +153,7 @@ Logo: the Toghu ring (`icon.svg`, PNG sizes for phones and app stores in `assets
 - **WhatsApp sign-in codes** only go to the countries allowed in the admin panel (all countries by default), at most 3 per number per 10 minutes, 8 per day and 300 in total per hour (`nj-send-otp`, `nj_otp_log` stores only a hash of the number).
 - **Your devices** (About you): every phone or computer signed in, with **Sign out of all other devices**. The top **Sign out** button now signs out this device only.
 - **New-phone alert**: when an account signs in on a new device, the member's other devices get a push notification (`nj-device-alert`) and a banner on the home screen: "Not you? Sign out of all other devices".
-- **Safety notice** on the sign-in page, the pay form and About you: Njangi never asks you to send money, your PIN or a code.
+- **Safety notice** on the sign-in page, the pay form and About you: NjangiKwat never asks you to send money, your PIN or a code.
 
 ## Admin panel (migration 014)
 

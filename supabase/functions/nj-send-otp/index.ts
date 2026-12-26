@@ -1,4 +1,4 @@
-// Njangi: Supabase "Send SMS" auth hook that delivers sign-in codes by WhatsApp.
+// NjangiKwat: Supabase "Send SMS" auth hook that delivers sign-in codes by WhatsApp.
 //
 // Supabase calls this function whenever someone asks for a phone sign-in code.
 // We check the request really comes from Supabase (signed with the hook secret),

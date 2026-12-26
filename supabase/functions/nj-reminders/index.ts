@@ -1,4 +1,4 @@
-// Njangi daily reminders: push notifications and emails.
+// NjangiKwat daily reminders: push notifications and emails.
 // Called once a day by a pg_cron job with the x-cron-secret header.
 //  - due in 2 days, due today, 2 and 7 days late (for members who have not paid)
 //  - "N things waiting for your confirmation"
@@ -10,7 +10,7 @@ import webpush from "npm:web-push@3.6.7";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
-const SITE = env("NJ_SITE_URL") || "https://njangi.ayongnestudio.com/";
+const SITE = env("NJ_SITE_URL") || "https://njangikwat.ayongnestudio.com/";
 
 type Item = { kind: string; group: string; group_id: string; round?: number; due?: string; amount?: number; currency?: string; count?: number };
 const CUR: Record<string, string> = { XAF: "FCFA", CAD: "CAD", EUR: "€", USD: "US$", GBP: "£" };
@@ -21,8 +21,8 @@ const TXT: Record<string, Record<string, (i: Item) => string>> = {
   fr: { due_soon: i => `${i.group} : ta cotisation de ${money(i.amount, i.currency)} (tour ${i.round}) est due dans 2 jours.`, due_today: i => `${i.group} : ta cotisation de ${money(i.amount, i.currency)} (tour ${i.round}) est due aujourd’hui.`, late: i => `${i.group} : ta cotisation du tour ${i.round} (${money(i.amount, i.currency)}) est en retard.`, confirm: i => `${i.group} : ${i.count} élément(s) attendent ta confirmation.` },
   pcm: { due_soon: i => `${i.group}: ya ${money(i.amount, i.currency)} for turn ${i.round} go reach in 2 days.`, due_today: i => `${i.group}: ya ${money(i.amount, i.currency)} for turn ${i.round} na today.`, late: i => `${i.group}: ya contribution for turn ${i.round} (${money(i.amount, i.currency)}) don late.`, confirm: i => `${i.group}: ${i.count} thing(s) di wait for you confirm.` },
 };
-const SUBJ: Record<string, string> = { en: "Njangi reminder", fr: "Rappel Njangi", pcm: "Njangi reminder" };
-const OPEN: Record<string, string> = { en: "Open Njangi", fr: "Ouvrir Njangi", pcm: "Open Njangi" };
+const SUBJ: Record<string, string> = { en: "NjangiKwat reminder", fr: "Rappel NjangiKwat", pcm: "NjangiKwat reminder" };
+const OPEN: Record<string, string> = { en: "Open NjangiKwat", fr: "Ouvrir NjangiKwat", pcm: "Open NjangiKwat" };
 const escHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 async function sendEmail(to: string, name: string, lang: string, lines: string[]) {
@@ -30,7 +30,7 @@ async function sendEmail(to: string, name: string, lang: string, lines: string[]
   const html = `<p>${escHtml(name || "")}</p><ul>${lines.map(l => `<li>${escHtml(l)}</li>`).join("")}</ul><p><a href="${SITE}">${OPEN[lang] ?? OPEN.en}</a></p>`;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "Njangi", email: env("BREVO_SENDER") }, to: [{ email: to, name }], subject: SUBJ[lang] ?? SUBJ.en, htmlContent: html, textContent: lines.join("\n") + "\n\n" + SITE }),
+    body: JSON.stringify({ sender: { name: "NjangiKwat", email: env("BREVO_SENDER") }, to: [{ email: to, name }], subject: SUBJ[lang] ?? SUBJ.en, htmlContent: html, textContent: lines.join("\n") + "\n\n" + SITE }),
   });
   return r.ok;
 }
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       for (const s of u.subs ?? []) {
         try {
           await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-            JSON.stringify({ title: "Njangi", body: lines.join("\n"), tag: "njangi-daily", url: firstGroup ? `./#g/${firstGroup}/round` : "./" }));
+            JSON.stringify({ title: "NjangiKwat", body: lines.join("\n"), tag: "njangi-daily", url: firstGroup ? `./#g/${firstGroup}/round` : "./" }));
           pushes++;
         } catch (e: any) {
           if (e?.statusCode === 404 || e?.statusCode === 410) { await admin.rpc("nj_push_gone", { p_endpoint: s.endpoint }); gone++; }

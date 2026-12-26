@@ -1,4 +1,4 @@
-// Njangi text in English, French and Cameroonian Pidgin.
+// NjangiKwat text in English, French and Cameroonian Pidgin.
 // Any key missing in fr/pcm falls back to English.
 window.NJ_T = {
 en: {
@@ -8,7 +8,7 @@ en: {
   langNext: 'Français',
   signin: 'Sign in', signinHint: 'We send you a sign-in code. No password to remember.', email: 'Email', phone: 'Phone number', sendCode: 'Send code', waCode: 'Send code by WhatsApp', code: 'Code from the message', verify: 'Sign in', useEmail: 'Use email', usePhone: 'Use WhatsApp instead', waNum: 'WhatsApp number', waSent: 'Code sent on WhatsApp. Open the chat from Ayongne Studio.', codeSent: 'Code sent. Check your messages (and spam).',
   profile: 'About you', profileHint: 'Your name is what your group sees. Your WhatsApp number lets officers invite you and remind you.', name: 'Full name', wa: 'WhatsApp number', shareRel: 'Let groups I am in see my payment track record', notifyEmail: 'Email me reminders', notifyPush: 'Phone notifications', save: 'Save',
-  notifyOn: 'Turn on reminders on this device', notifyDone: 'Reminders are on for this device', notifyBlocked: 'Notifications are blocked in this browser’s settings.', notifyNo: 'This browser cannot show notifications. On iPhone, add Njangi to your Home Screen first.',
+  notifyOn: 'Turn on reminders on this device', notifyDone: 'Reminders are on for this device', notifyBlocked: 'Notifications are blocked in this browser’s settings.', notifyNo: 'This browser cannot show notifications. On iPhone, add NjangiKwat to your Home Screen first.',
   lock: 'App lock', lockHint: 'Ask for a PIN when the app opens, so nobody using your phone can act in your groups.', pin: 'PIN (4 to 6 digits)', setPin: 'Set PIN', removePin: 'Remove PIN', unlock: 'Unlock', wrongPin: 'Wrong PIN', pinSet: 'PIN set', forgotPin: 'Forgot PIN? Sign out',
   create: 'New njangi', join: 'Join with a code', joinCode: 'Invite code', joinBtn: 'Join', noGroups: 'You are not in a njangi yet. Start one, or join with the code your group shared.',
   gname: 'Njangi name', kind: 'Type', rotation: 'Rotation (fixed order)', bidding: 'Bidding (highest bid takes the pot)', currency: 'Currency', amount: 'Contribution per hand', freq: 'How often', weekly: 'Weekly', biweekly: 'Every 2 weeks', monthly: 'Monthly', start: 'First round date', lateFine: 'Late fine', absFine: 'Absence fine', deposit: 'Deposit to join (0 for none)', socialAmt: 'Social fund contribution per round (0 for none)', reqG: 'Each member needs a guarantor', loans: 'Group fund lends to members', loanRate: 'Loan interest per loan (%)', rules: 'Group rules everyone accepts', rulesPh: 'e.g. Contributions due by 6 pm on the round date. A member who misses two rounds is replaced, and their guarantor covers what is owed.', createBtn: 'Create', cancel: 'Cancel',
@@ -51,7 +51,7 @@ fr: {
   langNext: 'Pidgin',
   signin: 'Connexion', signinHint: 'On t’envoie un code de connexion. Aucun mot de passe à retenir.', email: 'E-mail', phone: 'Numéro de téléphone', sendCode: 'Envoyer le code', waCode: 'Recevoir le code par WhatsApp', code: 'Code reçu', verify: 'Se connecter', useEmail: 'Utiliser l’e-mail', usePhone: 'Utiliser WhatsApp', waNum: 'Numéro WhatsApp', waSent: 'Code envoyé sur WhatsApp. Ouvre la discussion « Ayongne Studio ».', codeSent: 'Code envoyé. Regarde tes messages (et les spams).',
   profile: 'À propos de toi', profileHint: 'Ton groupe voit ton nom. Ton numéro WhatsApp permet aux responsables de t’inviter et de te rappeler.', name: 'Nom complet', wa: 'Numéro WhatsApp', shareRel: 'Montrer mon historique de paiements aux groupes dont je suis membre', notifyEmail: 'M’envoyer les rappels par e-mail', notifyPush: 'Notifications sur le téléphone', save: 'Enregistrer',
-  notifyOn: 'Activer les rappels sur cet appareil', notifyDone: 'Les rappels sont activés sur cet appareil', notifyBlocked: 'Les notifications sont bloquées dans les réglages du navigateur.', notifyNo: 'Ce navigateur ne peut pas afficher de notifications. Sur iPhone, ajoute d’abord Njangi à l’écran d’accueil.',
+  notifyOn: 'Activer les rappels sur cet appareil', notifyDone: 'Les rappels sont activés sur cet appareil', notifyBlocked: 'Les notifications sont bloquées dans les réglages du navigateur.', notifyNo: 'Ce navigateur ne peut pas afficher de notifications. Sur iPhone, ajoute d’abord NjangiKwat à l’écran d’accueil.',
   lock: 'Verrouillage', lockHint: 'Demander un code PIN à l’ouverture, pour que personne d’autre sur ton téléphone n’agisse dans tes groupes.', pin: 'PIN (4 à 6 chiffres)', setPin: 'Définir le PIN', removePin: 'Retirer le PIN', unlock: 'Déverrouiller', wrongPin: 'PIN incorrect', pinSet: 'PIN défini', forgotPin: 'PIN oublié ? Se déconnecter',
   create: 'Nouvelle njangi', join: 'Rejoindre avec un code', joinCode: 'Code d’invitation', joinBtn: 'Rejoindre', noGroups: 'Tu n’es dans aucune njangi. Crée-en une, ou rejoins-en une avec le code partagé par ton groupe.',
   gname: 'Nom de la njangi', kind: 'Type', rotation: 'Tour fixe', bidding: 'Aux enchères (la plus forte offre prend la cagnotte)', currency: 'Monnaie', amount: 'Cotisation par main', freq: 'Fréquence', weekly: 'Chaque semaine', biweekly: 'Toutes les 2 semaines', monthly: 'Chaque mois', start: 'Date du premier tour', lateFine: 'Amende de retard', absFine: 'Amende d’absence', deposit: 'Caution d’entrée (0 si aucune)', socialAmt: 'Cotisation à la caisse sociale par tour (0 si aucune)', reqG: 'Chaque membre doit avoir un garant', loans: 'La caisse prête aux membres', loanRate: 'Intérêt par prêt (%)', rules: 'Règlement accepté par tous', rulesPh: 'ex. Cotisation avant 18 h le jour du tour. Un membre qui rate deux tours est remplacé et son garant paie ce qui est dû.', createBtn: 'Créer', cancel: 'Annuler',
@@ -94,7 +94,7 @@ pcm: {
   langNext: 'English',
   signin: 'Enter', signinHint: 'We go send you code for enter. You no need password.', email: 'Email', phone: 'Phone numba', sendCode: 'Send code', waCode: 'Send code for WhatsApp', code: 'Code wey you receive', verify: 'Enter', useEmail: 'Use email', usePhone: 'Use WhatsApp', waNum: 'WhatsApp numba', waSent: 'We don send code for WhatsApp. Open the chat from Ayongne Studio.', codeSent: 'We don send code. Check ya message dem (and spam).',
   profile: 'Abaut you', profileHint: 'Ya group go see ya name. Ya WhatsApp numba go help bigman dem invite you and remind you.', name: 'Ya full name', wa: 'WhatsApp numba', shareRel: 'Make my groups fit see how I di pay', notifyEmail: 'Send me reminder for email', notifyPush: 'Notification for phone', save: 'Save',
-  notifyOn: 'On reminder for dis phone', notifyDone: 'Reminder don on for dis phone', notifyBlocked: 'Notification dem block for dis browser settings.', notifyNo: 'Dis browser no fit show notification. For iPhone, put Njangi for Home Screen first.',
+  notifyOn: 'On reminder for dis phone', notifyDone: 'Reminder don on for dis phone', notifyBlocked: 'Notification dem block for dis browser settings.', notifyNo: 'Dis browser no fit show notification. For iPhone, put NjangiKwat for Home Screen first.',
   lock: 'Lock app', lockHint: 'Ask PIN wen app open, so nobody wey take ya phone go fit do anything for ya group.', pin: 'PIN (4 reach 6 numba)', setPin: 'Put PIN', removePin: 'Comot PIN', unlock: 'Open', wrongPin: 'PIN no correct', pinSet: 'PIN don set', forgotPin: 'You forget PIN? Komot',
   create: 'New njangi', join: 'Join with code', joinCode: 'Invite code', joinBtn: 'Join', noGroups: 'You never dey for any njangi. Start one, or join with code wey ya group share.',
   gname: 'Njangi name', kind: 'Which kain', rotation: 'Turn by turn (fixed order)', bidding: 'Bidding (who bid pass, take pot)', currency: 'Money', amount: 'Contribution for one hand', freq: 'How often', weekly: 'Every week', biweekly: 'Every 2 week', monthly: 'Every month', start: 'Date for first turn', lateFine: 'Fine for late', absFine: 'Fine for absent', deposit: 'Deposit for enter (0 if no get)', socialAmt: 'Social kesh for every turn (0 if no get)', reqG: 'Every memba must get guarantor', loans: 'Kesh box fit borrow membas', loanRate: 'Interest for every loan (%)', rules: 'Law dem wey everybody accept', rulesPh: 'e.g. Pay before 6 o’clock for turn day. Who miss two turn, dem go change am, and ye guarantor go pay wetin e owe.', createBtn: 'Create', cancel: 'Leave am',
@@ -169,17 +169,17 @@ Object.assign(window.NJ_T.en, {
   privateMark: 'Private to members of {g}. Viewed by {who} on {date}. Sharing it outside the group is the sharer’s responsibility.',
   termsT: 'Terms of use', privacyT: 'Privacy notice', back: 'Back', legalUpdated: 'Last updated: December 2026',
   termsAgree: 'I agree to the Terms of use and the Privacy notice', termsGateT: 'Before you continue',
-  termsGate: 'Please read and accept the Terms of use and the Privacy notice. They explain that Njangi keeps your group’s records, never holds your money, and that records are private to your group.',
+  termsGate: 'Please read and accept the Terms of use and the Privacy notice. They explain that NjangiKwat keeps your group’s records, never holds your money, and that records are private to your group.',
   termsAccept: 'I accept',
   legal: {
     terms: [
-      ['What Njangi is', 'Njangi is a record-keeping tool made by Ayongne Studio for savings groups (njangi, tontine). It helps members keep a shared, confirmed history of contributions, payouts, loans, fines, votes and meetings. Ayongne Studio does not hold, lend, collect or move anyone’s money, and is not a bank or a microfinance institution.'],
+      ['What NjangiKwat is', 'NjangiKwat is a record-keeping tool made by Ayongne Studio for savings groups (njangi, tontine). It helps members keep a shared, confirmed history of contributions, payouts, loans, fines, votes and meetings. Ayongne Studio does not hold, lend, collect or move anyone’s money, and is not a bank or a microfinance institution.'],
       ['Your group’s rules', 'Each group sets its own rules: amounts, dates, fines, loan interest and who holds posts. Ayongne Studio does not set or enforce these rules and is not a party to agreements between members, including loans and guarantees.'],
       ['Your account', 'Use your real name and a phone number you control. Keep your sign-in codes and PIN to yourself. You are responsible for what is done with your account.'],
       ['Records and confirmations', 'Money entries are confirmed by two people and the history cannot be edited or deleted. If something was entered by mistake, it is corrected by a new entry that everyone can see.'],
-      ['Privacy of group records', 'Group records are for the members of that group. If you share screenshots, statements or minutes outside the group, you do so on your own responsibility. Do not use Njangi records to shame, threaten or harass anyone.'],
-      ['Disputes', 'Disagreements are settled between members, under the group’s rules. Njangi shows who entered and who confirmed each record, which can help, but Ayongne Studio does not decide disputes.'],
-      ['Availability', 'We work to keep Njangi available and correct, but it is provided as it is, without a guarantee that it will always work without interruption or error. Keep your own copy of important records (statements can be printed or downloaded).'],
+      ['Privacy of group records', 'Group records are for the members of that group. If you share screenshots, statements or minutes outside the group, you do so on your own responsibility. Do not use NjangiKwat records to shame, threaten or harass anyone.'],
+      ['Disputes', 'Disagreements are settled between members, under the group’s rules. NjangiKwat shows who entered and who confirmed each record, which can help, but Ayongne Studio does not decide disputes.'],
+      ['Availability', 'We work to keep NjangiKwat available and correct, but it is provided as it is, without a guarantee that it will always work without interruption or error. Keep your own copy of important records (statements can be printed or downloaded).'],
       ['Misuse', 'We may suspend accounts or groups used for fraud, harassment or anything illegal.'],
       ['Changes and contact', 'We may update these terms; the date above shows the latest version. Questions: admin@ayongnestudio.com.']
     ],
@@ -232,17 +232,17 @@ Object.assign(window.NJ_T.fr, {
   privateMark: 'Réservé aux membres de {g}. Consulté par {who} le {date}. Le partager hors du groupe engage la responsabilité de celui qui le partage.',
   termsT: 'Conditions d’utilisation', privacyT: 'Confidentialité', back: 'Retour', legalUpdated: 'Dernière mise à jour : décembre 2026',
   termsAgree: 'J’accepte les Conditions d’utilisation et la politique de Confidentialité', termsGateT: 'Avant de continuer',
-  termsGate: 'Lis et accepte les Conditions d’utilisation et la politique de Confidentialité. Elles expliquent que Njangi tient les registres de ton groupe, ne garde jamais ton argent, et que ces registres sont réservés au groupe.',
+  termsGate: 'Lis et accepte les Conditions d’utilisation et la politique de Confidentialité. Elles expliquent que NjangiKwat tient les registres de ton groupe, ne garde jamais ton argent, et que ces registres sont réservés au groupe.',
   termsAccept: 'J’accepte',
   legal: {
     terms: [
-      ['Ce qu’est Njangi', 'Njangi est un outil de tenue de registres créé par Ayongne Studio pour les groupes d’épargne (njangi, tontine). Il aide les membres à garder un historique partagé et confirmé des cotisations, remises, prêts, amendes, votes et réunions. Ayongne Studio ne garde, ne prête, ne collecte ni ne transfère l’argent de personne, et n’est ni une banque ni un établissement de microfinance.'],
+      ['Ce qu’est NjangiKwat', 'NjangiKwat est un outil de tenue de registres créé par Ayongne Studio pour les groupes d’épargne (njangi, tontine). Il aide les membres à garder un historique partagé et confirmé des cotisations, remises, prêts, amendes, votes et réunions. Ayongne Studio ne garde, ne prête, ne collecte ni ne transfère l’argent de personne, et n’est ni une banque ni un établissement de microfinance.'],
       ['Les règles de ton groupe', 'Chaque groupe fixe ses propres règles : montants, dates, amendes, intérêts et postes. Ayongne Studio ne fixe ni n’applique ces règles et n’est pas partie aux accords entre membres, y compris les prêts et garanties.'],
       ['Ton compte', 'Utilise ton vrai nom et un numéro que tu contrôles. Garde pour toi tes codes de connexion et ton code PIN. Tu es responsable de ce qui est fait avec ton compte.'],
       ['Registres et confirmations', 'Les opérations d’argent sont confirmées par deux personnes et l’historique ne peut être ni modifié ni effacé. Une erreur se corrige par une nouvelle opération visible par tous.'],
-      ['Confidentialité des registres', 'Les registres d’un groupe sont réservés à ses membres. Si tu partages des captures, relevés ou PV hors du groupe, tu le fais sous ta propre responsabilité. N’utilise pas les registres de Njangi pour humilier, menacer ou harceler qui que ce soit.'],
-      ['Litiges', 'Les désaccords se règlent entre membres, selon les règles du groupe. Njangi montre qui a saisi et qui a confirmé chaque opération, ce qui peut aider, mais Ayongne Studio ne tranche pas les litiges.'],
-      ['Disponibilité', 'Nous faisons notre possible pour que Njangi reste disponible et exact, mais il est fourni tel quel, sans garantie de fonctionnement sans interruption ni erreur. Garde ta propre copie des registres importants (les relevés peuvent être imprimés ou téléchargés).'],
+      ['Confidentialité des registres', 'Les registres d’un groupe sont réservés à ses membres. Si tu partages des captures, relevés ou PV hors du groupe, tu le fais sous ta propre responsabilité. N’utilise pas les registres de NjangiKwat pour humilier, menacer ou harceler qui que ce soit.'],
+      ['Litiges', 'Les désaccords se règlent entre membres, selon les règles du groupe. NjangiKwat montre qui a saisi et qui a confirmé chaque opération, ce qui peut aider, mais Ayongne Studio ne tranche pas les litiges.'],
+      ['Disponibilité', 'Nous faisons notre possible pour que NjangiKwat reste disponible et exact, mais il est fourni tel quel, sans garantie de fonctionnement sans interruption ni erreur. Garde ta propre copie des registres importants (les relevés peuvent être imprimés ou téléchargés).'],
       ['Abus', 'Nous pouvons suspendre les comptes ou groupes utilisés pour la fraude, le harcèlement ou toute activité illégale.'],
       ['Modifications et contact', 'Nous pouvons mettre à jour ces conditions ; la date ci-dessus indique la dernière version. Questions : admin@ayongnestudio.com.']
     ],
@@ -399,35 +399,35 @@ Object.assign(window.NJ_LED.fr, {
 
 /* ───────────── 013: account safety ───────────── */
 Object.assign(window.NJ_T.en, {
-  neverAsk: 'Njangi never asks you to send money, your PIN or a sign-in code. Pay contributions only to the treasurer of your group, whom you know.',
-  payOnlyTreasurer: 'Pay only to your group’s treasurer. Njangi never asks you to send money to a number by message.',
+  neverAsk: 'NjangiKwat never asks you to send money, your PIN or a sign-in code. Pay contributions only to the treasurer of your group, whom you know.',
+  payOnlyTreasurer: 'Pay only to your group’s treasurer. NjangiKwat never asks you to send money to a number by message.',
   waCountries: 'WhatsApp codes are not available for numbers in this country yet. Please use email.',
-  devicesT: 'Your devices', devicesHint: 'Phones and computers where your Njangi account is signed in. If you see one you do not know, sign out of all other devices.',
+  devicesT: 'Your devices', devicesHint: 'Phones and computers where your NjangiKwat account is signed in. If you see one you do not know, sign out of all other devices.',
   thisDevice: 'this device', lastUsed: 'last used', aDevice: 'A device', signOutOthers: 'Sign out of all other devices',
   signOutOthersQ: 'Sign out on every other phone and computer? They will need a new code to sign in again. This phone stays signed in.',
   signedOutOthers: 'Signed out on all other devices', itWasMe: 'It was me',
   newDeviceBanner: 'Your account was signed in on a new device: {device}, {when}. Not you?'
 });
 Object.assign(window.NJ_T.fr, {
-  neverAsk: 'Njangi ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code de connexion. Paie tes cotisations seulement au trésorier de ton groupe, que tu connais.',
-  payOnlyTreasurer: 'Paie seulement au trésorier de ton groupe. Njangi ne te demande jamais d’envoyer de l’argent à un numéro par message.',
+  neverAsk: 'NjangiKwat ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code de connexion. Paie tes cotisations seulement au trésorier de ton groupe, que tu connais.',
+  payOnlyTreasurer: 'Paie seulement au trésorier de ton groupe. NjangiKwat ne te demande jamais d’envoyer de l’argent à un numéro par message.',
   waCountries: 'Les codes WhatsApp ne sont pas encore disponibles pour les numéros de ce pays. Utilise l’e-mail.',
-  devicesT: 'Tes appareils', devicesHint: 'Les téléphones et ordinateurs où ton compte Njangi est connecté. Si tu en vois un que tu ne connais pas, déconnecte les autres appareils.',
+  devicesT: 'Tes appareils', devicesHint: 'Les téléphones et ordinateurs où ton compte NjangiKwat est connecté. Si tu en vois un que tu ne connais pas, déconnecte les autres appareils.',
   thisDevice: 'cet appareil', lastUsed: 'utilisé', aDevice: 'Un appareil', signOutOthers: 'Déconnecter les autres appareils',
   signOutOthersQ: 'Déconnecter tous les autres téléphones et ordinateurs ? Il faudra un nouveau code pour s’y reconnecter. Ce téléphone reste connecté.',
   signedOutOthers: 'Les autres appareils sont déconnectés', itWasMe: 'C’était moi',
   newDeviceBanner: 'Ton compte a été connecté sur un nouvel appareil : {device}, {when}. Ce n’est pas toi ?'
 });
 Object.assign(window.NJ_T.pcm, {
-  neverAsk: 'Njangi no go ever ask you make you send moni, ya PIN or sign-in code. Pay contribution only to ya group treasurer wey you sabi.',
-  payOnlyTreasurer: 'Pay only to ya group treasurer. Njangi no di ask make you send moni for number by message.',
+  neverAsk: 'NjangiKwat no go ever ask you make you send moni, ya PIN or sign-in code. Pay contribution only to ya group treasurer wey you sabi.',
+  payOnlyTreasurer: 'Pay only to ya group treasurer. NjangiKwat no di ask make you send moni for number by message.',
   devicesT: 'Ya phones', signOutOthers: 'Sign out for all other phones', itWasMe: 'Na me', thisDevice: 'dis phone',
   newDeviceBanner: 'Somebody sign in for ya account for new phone: {device}, {when}. No be you?'
 });
 
 /* ───────────── 014: admin panel ───────────── */
 Object.assign(window.NJ_T.en, {
-  adminT: 'Admin', adminHint: 'App-wide switches for Njangi. Only you can see this.', adminOpen: 'Open the admin panel', adminChanged: 'Changed',
+  adminT: 'Admin', adminHint: 'App-wide switches for NjangiKwat. Only you can see this.', adminOpen: 'Open the admin panel', adminChanged: 'Changed',
   adminWaT: 'WhatsApp sign-in', adminWaOn: 'Show “Send code by WhatsApp” to everyone',
   adminWaHint: 'Turn this on only once Meta has approved the WhatsApp template; before that, codes cannot be delivered. Email sign-in always stays available.',
   adminCountriesT: 'Countries that can get WhatsApp codes', adminAll: 'All countries', adminOnly: 'Only these country codes',
@@ -457,14 +457,14 @@ Object.assign(window.NJ_T.en, {
   linkHas: 'WhatsApp number on this account: {phone}. A WhatsApp code to this number or an email code both open this account.',
   linkSend: 'Send me a WhatsApp code', linkChange: 'Change the number', linkCode: 'Code sent by WhatsApp to {phone}', linkConfirm: 'Add this number',
   linkDone: 'Done. You can now sign in with this WhatsApp number too.', badPhone: 'Check the phone number, with the country code.',
-  codeSentWa: 'Code sent by WhatsApp.', linkTaken: 'This number already has its own Njangi account. Use another number, or ask the app admin to remove that account first.'
+  codeSentWa: 'Code sent by WhatsApp.', linkTaken: 'This number already has its own NjangiKwat account. Use another number, or ask the app admin to remove that account first.'
 });
 Object.assign(window.NJ_T.fr, {
   linkT: 'Se connecter aussi par WhatsApp', linkHint: 'Ajoute ton numéro WhatsApp à ce compte. Ensuite, un code WhatsApp ou un code par e-mail ouvrent le même compte et les mêmes groupes.',
   linkHas: 'Numéro WhatsApp de ce compte : {phone}. Un code WhatsApp à ce numéro ou un code par e-mail ouvrent ce compte.',
   linkSend: 'M’envoyer un code WhatsApp', linkChange: 'Changer le numéro', linkCode: 'Code envoyé par WhatsApp au {phone}', linkConfirm: 'Ajouter ce numéro',
   linkDone: 'C’est fait. Tu peux aussi te connecter avec ce numéro WhatsApp.', badPhone: 'Vérifie le numéro, avec l’indicatif du pays.',
-  codeSentWa: 'Code envoyé par WhatsApp.', linkTaken: 'Ce numéro a déjà son propre compte Njangi. Utilise un autre numéro, ou demande à l’admin de supprimer d’abord ce compte.'
+  codeSentWa: 'Code envoyé par WhatsApp.', linkTaken: 'Ce numéro a déjà son propre compte NjangiKwat. Utilise un autre numéro, ou demande à l’admin de supprimer d’abord ce compte.'
 });
 Object.assign(window.NJ_T.pcm, { linkT: 'Sign in with WhatsApp too', linkSend: 'Send me WhatsApp code', linkConfirm: 'Add dis number' });
 
@@ -488,8 +488,8 @@ Object.assign(window.NJ_T.fr, {
 
 /* ───────────── How it works (public page) ───────────── */
 Object.assign(window.NJ_T.en, {
-  howT: 'How Njangi works', howLead: 'Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.',
-  how1t: 'Open it and keep it.', how1: 'Go to njangi.ayongnestudio.com and add it to your home screen. Nothing to download from a store.',
+  howT: 'How NjangiKwat works', howLead: 'Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.',
+  how1t: 'Open it and keep it.', how1: 'Go to njangikwat.ayongnestudio.com and add it to your home screen. Nothing to download from a store.',
   how2t: 'Sign in with a code.', how2: 'Get a code on WhatsApp or by email. No password to remember.',
   how3t: 'Create your njangi.', how3: 'Set the amount, how often you pay, fines and your rules, then share the invite on WhatsApp. Members join with the code.',
   how4t: 'Draw the order fairly.', how4: 'The app draws the turns at random, or you enter the order you agreed. Everyone sees the result.',
@@ -497,12 +497,12 @@ Object.assign(window.NJ_T.en, {
   how6t: 'Hand over the pot.', how6: 'One officer records the handover, a second person approves it, and the receiver confirms they got it.',
   how7t: 'Decide together.', how7: 'Postponing a round, a member leaving, rule changes: the group votes and the app applies the result.',
   howAt: 'Also inside', howA: 'Loans with interest on the same deadlines as contributions, savings with a fair year-end share-out, a social fund, meetings and signed minutes, statements and a dashboard.',
-  howBt: 'Safe by design', howB: 'A history nobody can edit, two people for every franc, alerts when your account opens on a new phone, and a private watermark on every screen. Njangi never asks you to send money, your PIN or a code.',
+  howBt: 'Safe by design', howB: 'A history nobody can edit, two people for every franc, alerts when your account opens on a new phone, and a private watermark on every screen. NjangiKwat never asks you to send money, your PIN or a code.',
   howCt: 'For your whole family', howC: 'English, French and Pidgin. Works on a weak network and on any phone browser. Members can join from Cameroon or abroad.'
 });
 Object.assign(window.NJ_T.fr, {
-  howT: 'Comment marche Njangi', howLead: 'Ta njangi, sur le téléphone de chaque membre. Plus de cahier perdu, plus de disputes « j’ai déjà payé ».',
-  how1t: 'Ouvre-la et garde-la.', how1: 'Va sur njangi.ayongnestudio.com et ajoute-la à ton écran d’accueil. Rien à télécharger dans un store.',
+  howT: 'Comment marche NjangiKwat', howLead: 'Ta njangi, sur le téléphone de chaque membre. Plus de cahier perdu, plus de disputes « j’ai déjà payé ».',
+  how1t: 'Ouvre-la et garde-la.', how1: 'Va sur njangikwat.ayongnestudio.com et ajoute-la à ton écran d’accueil. Rien à télécharger dans un store.',
   how2t: 'Connecte-toi avec un code.', how2: 'Reçois un code sur WhatsApp ou par e-mail. Aucun mot de passe à retenir.',
   how3t: 'Crée ta njangi.', how3: 'Fixe le montant, la fréquence, les amendes et vos règles, puis partage l’invitation sur WhatsApp. Les membres rejoignent avec le code.',
   how4t: 'Tire l’ordre au sort.', how4: 'L’application tire les tours au hasard, ou tu saisis l’ordre convenu. Tout le monde voit le résultat.',
@@ -510,12 +510,12 @@ Object.assign(window.NJ_T.fr, {
   how6t: 'Remets la cagnotte.', how6: 'Un responsable enregistre la remise, une deuxième personne l’approuve, et le bénéficiaire confirme l’avoir reçue.',
   how7t: 'Décidez ensemble.', how7: 'Reporter un tour, le départ d’un membre, un changement de règle : le groupe vote et l’application applique le résultat.',
   howAt: 'Aussi dedans', howA: 'Des prêts avec intérêts aux mêmes échéances que les cotisations, une épargne avec un partage juste en fin d’année, une caisse sociale, des réunions et des procès-verbaux signés, des relevés et un tableau de bord.',
-  howBt: 'Sûr dès le départ', howB: 'Un historique que personne ne peut modifier, deux personnes pour chaque franc, des alertes quand ton compte s’ouvre sur un nouveau téléphone, et un filigrane privé sur chaque écran. Njangi ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code.',
+  howBt: 'Sûr dès le départ', howB: 'Un historique que personne ne peut modifier, deux personnes pour chaque franc, des alertes quand ton compte s’ouvre sur un nouveau téléphone, et un filigrane privé sur chaque écran. NjangiKwat ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code.',
   howCt: 'Pour toute la famille', howC: 'Anglais, français et pidgin. Marche avec un réseau faible et sur n’importe quel navigateur de téléphone. Les membres peuvent rejoindre depuis le Cameroun ou l’étranger.'
 });
 Object.assign(window.NJ_T.pcm, {
-  howT: 'How Njangi di work', howLead: 'Ya njangi, for every member e phone. No book wey go lost, no more “I don pay” palaver.',
-  how1t: 'Open am, keep am.', how1: 'Go for njangi.ayongnestudio.com, put am for ya home screen. You no need download for store.',
+  howT: 'How NjangiKwat di work', howLead: 'Ya njangi, for every member e phone. No book wey go lost, no more “I don pay” palaver.',
+  how1t: 'Open am, keep am.', how1: 'Go for njangikwat.ayongnestudio.com, put am for ya home screen. You no need download for store.',
   how2t: 'Sign in with code.', how2: 'Collect code for WhatsApp or email. No password wey you go forget.',
   how3t: 'Create ya njangi.', how3: 'Put di amount, how often wuna di pay, fines and wuna rules, then share di invite for WhatsApp. Members go join with di code.',
   how4t: 'Draw di order fair-fair.', how4: 'Di app go draw di turns anyhow, or you put di order wey wuna agree. Everybody go see am.',

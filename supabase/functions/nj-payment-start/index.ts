@@ -1,4 +1,4 @@
-// Njangi: start a mobile money collection (MTN MoMo / Orange Money) through a licensed aggregator.
+// NjangiKwat: start a mobile money collection (MTN MoMo / Orange Money) through a licensed aggregator.
 // OFF until PAYMENT_API_URL and PAYMENT_API_KEY are set as secrets. The provider later calls
 // nj-payment-webhook, which marks the payment as settled.
 // Each aggregator has its own API: adapt `startCollection()` to the provider you sign up with.
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   if (error || !p || p.status !== "pending") return Response.json({ error: "not_pending" }, { status: 400, headers: cors });
   const g: any = (p as any).nj_groups;
   try {
-    await startCollection({ reference: p.id, amount: p.amount + p.fine, currency: g?.currency ?? "XAF", phone: String(phone).replace(/\D/g, ""), description: `Njangi ${g?.name ?? ""}` });
+    await startCollection({ reference: p.id, amount: p.amount + p.fine, currency: g?.currency ?? "XAF", phone: String(phone).replace(/\D/g, ""), description: `NjangiKwat ${g?.name ?? ""}` });
     return Response.json({ started: true }, { headers: cors });
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 502, headers: cors });
