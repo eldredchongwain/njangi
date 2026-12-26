@@ -155,8 +155,7 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
   <label class="chk"><input type="checkbox" id="p-push" ${p.notify_push !== false ? 'checked' : ''}>${esc(t('notifyPush'))}</label>
   ${p.terms_accepted_at ? legalLinks() : `<label class="chk"><input type="checkbox" id="p-terms" required>${esc(t('termsAgree'))}</label>${legalLinks()}`}
   <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${S.profile ? `<a class="btn ghost" href="#home">${esc(t('cancel'))}</a>` : ''}</div></form>
-  ${S.profile ? `<div class="stack"><div class="card stack"><h2>${esc(t('notifyPush'))}</h2>${pushState}</div>
-  ${!S.offline && S.session ? phoneCard() : ''}
+  ${S.profile ? `<div class="stack">${!S.offline && S.session ? phoneCard() : ''}<div class="card stack"><h2>${esc(t('notifyPush'))}</h2>${pushState}</div>
   <div class="card stack" id="devices"><h2>${esc(t('devicesT'))}</h2><p class="mut m0">${esc(t('devicesHint'))}</p><div id="dev-list" class="mut small">…</div>
    <button type="button" class="ghost" data-a="signoutothers">${esc(t('signOutOthers'))}</button><p class="note small m0">${esc(t('neverAsk'))}</p></div>
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
