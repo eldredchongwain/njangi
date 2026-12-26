@@ -156,6 +156,7 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
   ${p.terms_accepted_at ? legalLinks() : `<label class="chk"><input type="checkbox" id="p-terms" required>${esc(t('termsAgree'))}</label>${legalLinks()}`}
   <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button>${S.profile ? `<a class="btn ghost" href="#home">${esc(t('cancel'))}</a>` : ''}</div></form>
   ${S.profile ? `<div class="stack"><div class="card stack"><h2>${esc(t('notifyPush'))}</h2>${pushState}</div>
+  ${!S.offline && S.session ? phoneCard() : ''}
   <div class="card stack" id="devices"><h2>${esc(t('devicesT'))}</h2><p class="mut m0">${esc(t('devicesHint'))}</p><div id="dev-list" class="mut small">…</div>
    <button type="button" class="ghost" data-a="signoutothers">${esc(t('signOutOthers'))}</button><p class="note small m0">${esc(t('neverAsk'))}</p></div>
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
@@ -179,6 +180,13 @@ async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#
     <table><tr><td>${esc(t('adminUsers'))}</td><td>${o.users}</td></tr><tr><td>${esc(t('adminGroups'))}</td><td>${o.groups} (${o.groups_running} ${esc(t('adminRunning'))})</td></tr>
     <tr><td>${esc(t('adminCodes24'))}</td><td>${o.codes_24h}</td></tr><tr><td>${esc(t('adminCodes1h'))}</td><td>${o.codes_1h} / 300</td></tr></table>
     <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div>`; }
+function phoneCard() { const ph = S.session.user.phone, pend = S.linkPhone;
+  return `<form id="f-link" class="card stack"><h2>${esc(t('linkT'))}</h2>
+    <p class="mut m0">${esc(ph ? t('linkHas').replace('{phone}', '+' + ph.replace(/^\+/, '')) : t('linkHint'))}</p>
+    ${pend ? `<label>${esc(t('linkCode').replace('{phone}', pend))}<input id="lk-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+      <div class="acts"><button class="pri" type="submit">${esc(t('linkConfirm'))}</button><button type="button" class="ghost" data-a="linkcancel">${esc(t('cancel'))}</button></div>`
+    : `<label>${esc(t('phone'))}<input id="lk-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+237 6… / +1 …" required></label>
+      <button class="sun" type="submit">${esc(ph ? t('linkChange') : t('linkSend'))}</button>`}</form>`; }
 async function loadDevices() { const box = $('dev-list'); if (!box) return;
   const { data, error } = await sb.from('nj_devices').select('device_id,label,first_seen,last_seen').order('last_seen', { ascending: false });
   if (error) { box.textContent = errText(error); return; }
@@ -853,6 +861,16 @@ const FORMS = {
   async 'f-postpone'(f) { if (await rpc('nj_propose_postpone', { p_round: f.dataset.id, p_new_date: $('pp-d').value, p_shift_rest: !!$('pp-all')?.checked, p_reason: $('pp-r').value.trim(), p_days: +$('pp-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-reshuffle'() { if (await rpc('nj_propose_reshuffle', { g: S.gid, p_reason: $('rs-r').value.trim(), p_days: +$('rs-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
   async 'f-leave'(f) { if (await rpc('nj_request_leave', { p_member: f.dataset.id, p_reason: $('lv-r').value.trim(), p_days: +$('lv-n').value })) location.hash = 'g/' + S.gid + '/votes'; },
+  async 'f-link'() {
+    if (S.linkPhone) { const { error } = await sb.auth.verifyOtp({ phone: S.linkPhone, token: $('lk-code').value.trim(), type: 'phone_change' });
+      if (error) return toast(errText(error)); S.linkPhone = null; const { data } = await sb.auth.getSession(); S.session = data.session; toast(t('linkDone')); return profileForm(); }
+    await pubSettings(); const p = '+' + phoneNo($('lk-phone').value);
+    if (p.length < 9) return toast(t('badPhone'));
+    if (!waCountryOk(p)) return toast(t('waCountries'));
+    const { error } = await sb.auth.updateUser({ phone: p });
+    if (error) return toast(/already|exists|registered/i.test(error.message || '') ? t('linkTaken') : errText(error));
+    S.linkPhone = p; toast(t('codeSentWa')); profileForm(); },
+  linkcancel() { S.linkPhone = null; profileForm(); },
   async 'f-adm-wa'() { const mode = document.querySelector('input[name=ad-cm]:checked').value;
     const codes = [...new Set($('ad-codes').value.split(/[^0-9]+/).filter(Boolean))];
     if (mode === 'list' && !codes.length) return toast(t('adminCodesNeeded'));

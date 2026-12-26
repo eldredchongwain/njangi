@@ -450,3 +450,20 @@ Object.assign(window.NJ_T.fr, {
 });
 Object.assign(window.NJ_T.en.err, { not_admin: 'Only the app admin can do that.' });
 Object.assign(window.NJ_T.fr.err, { not_admin: 'Seul l’admin de l’application peut faire cela.' });
+
+/* ───────────── link a WhatsApp number to an account ───────────── */
+Object.assign(window.NJ_T.en, {
+  linkT: 'Sign in with WhatsApp too', linkHint: 'Add your WhatsApp number to this account. Then a WhatsApp code or an email code both open the same account and groups.',
+  linkHas: 'WhatsApp number on this account: {phone}. A WhatsApp code to this number or an email code both open this account.',
+  linkSend: 'Send me a WhatsApp code', linkChange: 'Change the number', linkCode: 'Code sent by WhatsApp to {phone}', linkConfirm: 'Add this number',
+  linkDone: 'Done. You can now sign in with this WhatsApp number too.', badPhone: 'Check the phone number, with the country code.',
+  codeSentWa: 'Code sent by WhatsApp.', linkTaken: 'This number already has its own Njangi account. Use another number, or ask the app admin to remove that account first.'
+});
+Object.assign(window.NJ_T.fr, {
+  linkT: 'Se connecter aussi par WhatsApp', linkHint: 'Ajoute ton numéro WhatsApp à ce compte. Ensuite, un code WhatsApp ou un code par e-mail ouvrent le même compte et les mêmes groupes.',
+  linkHas: 'Numéro WhatsApp de ce compte : {phone}. Un code WhatsApp à ce numéro ou un code par e-mail ouvrent ce compte.',
+  linkSend: 'M’envoyer un code WhatsApp', linkChange: 'Changer le numéro', linkCode: 'Code envoyé par WhatsApp au {phone}', linkConfirm: 'Ajouter ce numéro',
+  linkDone: 'C’est fait. Tu peux aussi te connecter avec ce numéro WhatsApp.', badPhone: 'Vérifie le numéro, avec l’indicatif du pays.',
+  codeSentWa: 'Code envoyé par WhatsApp.', linkTaken: 'Ce numéro a déjà son propre compte Njangi. Utilise un autre numéro, ou demande à l’admin de supprimer d’abord ce compte.'
+});
+Object.assign(window.NJ_T.pcm, { linkT: 'Sign in with WhatsApp too', linkSend: 'Send me WhatsApp code', linkConfirm: 'Add dis number' });

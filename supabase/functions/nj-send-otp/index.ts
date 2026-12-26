@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
   // 1. Only accept requests signed by Supabase Auth.
   const payload = await req.text();
-  let event: { user?: { phone?: string }; sms?: { otp?: string } };
+  let event: { user?: { phone?: string; new_phone?: string; phone_change?: string }; sms?: { otp?: string; phone?: string } };
   try {
     const wh = new Webhook(hookSecret.replace(/^v1,whsec_/, ""));
     event = wh.verify(payload, Object.fromEntries(req.headers)) as typeof event;
@@ -47,7 +47,9 @@ Deno.serve(async (req) => {
     return fail(401, "Invalid signature");
   }
 
-  const digits = String(event.user?.phone ?? "").replace(/\D/g, "");
+  // When a member links a number to their account (phone change), the code goes to the new number.
+  const to = event.sms?.phone || event.user?.new_phone || event.user?.phone_change || event.user?.phone || "";
+  const digits = String(to).replace(/\D/g, "");
   const otp = String(event.sms?.otp ?? "");
   if (digits.length < 8 || !/^\d{4,10}$/.test(otp)) return fail(400, "Missing phone number or code");
 
