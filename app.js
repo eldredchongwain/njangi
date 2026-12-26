@@ -114,7 +114,13 @@ async function go() {
   if (r.name === 'admin') return adminPage();
   if (r.name === 'group') return openGroup(r.id, r.tab);
   return home(); }
-function setTabs(html) { $('tabs').innerHTML = html || ''; }
+function setTabs(html) { $('tabs').innerHTML = html || ''; showHow(); }
+// "How it works" sits under the sign-in card for visitors (and for search engines, as plain HTML); it disappears once signed in.
+function showHow() { const h = $('how'); if (!h) return; h.hidden = !!S.session; if (S.session || h.dataset.lang === lang) return;
+  h.dataset.lang = lang; const steps = [1, 2, 3, 4, 5, 6, 7];
+  h.innerHTML = `<h2 id="how-t">${esc(t('howT'))}</h2><p class="mut">${esc(t('howLead'))}</p>
+    <ol class="how-steps">${steps.map(i => `<li><span><b>${esc(t('how' + i + 't'))}</b>${esc(t('how' + i))}</span></li>`).join('')}</ol>
+    <div class="how-grid">${['A', 'B', 'C'].map(k => `<div class="card"><h3>${esc(t('how' + k + 't'))}</h3><p class="m0">${esc(t('how' + k))}</p></div>`).join('')}</div>`; }
 
 /* ───────────── sign-in & profile ───────────── */
 async function pubSettings() { if (S.pub) return S.pub; try { const { data } = await sb.rpc('nj_public_settings'); S.pub = data || {}; } catch (e) { S.pub = {}; } return S.pub; }

@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Njangi</title>
-<meta name="description" content="Run your njangi together: members sign in, every contribution and payout is confirmed by two people, the draw is fair and the history can't be edited.">
+<title>Njangi — Save together. Grow together. Run your njangi on your phone</title>
+<meta name="description" content="Njangi runs your njangi (tontine) on any phone: sign in with WhatsApp, invite members, draw the order fairly, and have two people confirm every payment. Loans, savings, votes and a history nobody can edit. English, French and Pidgin.">
+<link rel="canonical" href="https://njangi.ayongnestudio.com/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Njangi">
+<meta property="og:url" content="https://njangi.ayongnestudio.com/">
+<meta property="og:title" content="Njangi — Save together. Grow together.">
+<meta property="og:description" content="Run your njangi on your phone: WhatsApp sign-in, fair draw, every payment confirmed by two people, loans, savings and votes.">
+<meta property="og:image" content="https://njangi.ayongnestudio.com/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Njangi logo, the Toghu ring, with the words Save together. Grow together.">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Njangi — Save together. Grow together.">
+<meta name="twitter:description" content="Run your njangi on your phone: WhatsApp sign-in, fair draw, two-person confirmation, loans, savings and votes.">
+<meta name="twitter:image" content="https://njangi.ayongnestudio.com/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Njangi","url":"https://njangi.ayongnestudio.com/","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser), Android, iOS","inLanguage":["en","fr"],"browserRequirements":"Requires a modern web browser","description":"Run a njangi (rotating savings group, tontine) on your phone: WhatsApp or email sign-in, invitations, a fair draw, two-person confirmation of every payment and handover, loans, savings, social fund, votes, meetings and minutes, with a history nobody can edit.","image":"https://njangi.ayongnestudio.com/og-image.png","publisher":{"@id":"https://ayongnestudio.com/#org"}},
+{"@type":"Organization","@id":"https://ayongnestudio.com/#org","name":"Ayongne Studio","url":"https://ayongnestudio.com/","logo":"https://njangi.ayongnestudio.com/icon-512.png"}]}</script>
 <meta name="theme-color" content="#b3261e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -99,13 +117,39 @@ tr.now td{background:var(--soft)}
 @media print{body>*:not(#print){display:none!important}#print{display:block;color:#000;background:#fff;font:12pt/1.4 Outfit,Arial,sans-serif}#print h1{font-size:18pt;margin:0 0 6pt}#print h2{font-size:14pt;margin:14pt 0 6pt}#print table{width:100%;border-collapse:collapse}#print th,#print td{border:1px solid #999;padding:4pt 6pt;text-align:left;color:#000}}
 </style>
 <main class="wrap" id="view" aria-live="polite"><p class="mut">Loading…</p></main>
+<style>
+.how{padding:8px 16px 60px}.how h2{font-size:24px;margin:8px 0}
+.how-steps{display:grid;gap:12px;padding:0;margin:18px 0;list-style:none;counter-reset:s}
+.how-steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.how-steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--sun);color:#1d1512;font:800 18px Unbounded,Outfit,sans-serif;display:grid;place-items:center}
+.how-steps li b{display:block}
+.how-grid{display:grid;gap:14px}.how-grid .card{display:grid;gap:6px;align-content:start}@media(min-width:760px){.how-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.how-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="how" class="wrap how" aria-labelledby="how-t">
+  <h2 id="how-t">How Njangi works</h2>
+  <p class="mut" id="how-lead">Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.</p>
+  <ol class="how-steps">
+    <li><b>Open it and keep it.</b> Go to njangi.ayongnestudio.com and add it to your home screen. Nothing to download from a store.</li>
+    <li><b>Sign in with a code.</b> Get a code on WhatsApp or by email. No password to remember.</li>
+    <li><b>Create your njangi.</b> Set the amount, how often you pay, fines and your rules, then share the invite on WhatsApp. Members join with the code.</li>
+    <li><b>Draw the order fairly.</b> The app draws the turns at random, or you enter the order you agreed. Everyone sees the result.</li>
+    <li><b>Pay and confirm.</b> Each payment counts only when the member and an officer have both confirmed it. Late fines are added automatically.</li>
+    <li><b>Hand over the pot.</b> One officer records the handover, a second person approves it, and the receiver confirms they got it.</li>
+    <li><b>Decide together.</b> Postponing a round, a member leaving, rule changes: the group votes and the app applies the result.</li>
+  </ol>
+  <div class="how-grid">
+    <div class="card"><h3>Also inside</h3><p class="m0">Loans with interest on the same deadlines as contributions, savings with a fair year-end share-out, a social fund, meetings and signed minutes, statements and a dashboard.</p></div>
+    <div class="card"><h3>Safe by design</h3><p class="m0">A history nobody can edit, two people for every franc, alerts when your account opens on a new phone, and a private watermark on every screen. Njangi never asks you to send money, your PIN or a code.</p></div>
+    <div class="card"><h3>For your whole family</h3><p class="m0">English, French and Pidgin. Works on a weak network and on any phone browser. Members can join from Cameroon or abroad.</p></div>
+  </div>
+</section>
 <div id="modal"></div>
 <div id="print"></div>
 
 <script>window.addEventListener('error',function(){var v=document.getElementById('view');if(v&&/Loading/.test(v.textContent)){v.innerHTML='<p>Njangi could not start on this browser. Please update your browser or try Chrome. / Njangi ne démarre pas sur ce navigateur. Mets-le à jour ou essaie Chrome. <a href="">Reload / Recharger</a></p>';}});</script>
 <script src="vendor/supabase-2.120.0.js"></script>
-<script src="config.js?v=24"></script>
-<script src="i18n.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="i18n.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

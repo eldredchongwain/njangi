@@ -160,3 +160,10 @@ Only app admins (`nj_app_admins`; today the owner's account) see an **Admin** ca
 - **Countries that can get WhatsApp codes**: all countries, or a list of country codes (checked again by `nj-send-otp`).
 - **Usage**: people signed up, njangis, WhatsApp codes sent in the last hour and day.
 - **Insights** (migration 015, admin only): totals across all njangis, never one group or person: people, members, njangis, money tracked by currency, on-time rate, pots handed over, cycles completed and renewed, loans, savings, where people are (from phone country codes), and month-by-month charts and table, with a CSV download.
+
+## Search and link previews
+
+- `index.html` has a search-friendly title and description, a canonical URL, Open Graph and Twitter tags (WhatsApp and social link previews use `og-image.png`, 1200×630), and schema.org data (WebApplication + Organization).
+- A **How it works** section is written in plain HTML in `index.html`, so search engines can read it; the app translates it (EN/FR/Pidgin) and hides it once someone is signed in.
+- `robots.txt` and `sitemap.xml` at the site root.
+

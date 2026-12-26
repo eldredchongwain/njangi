@@ -485,3 +485,41 @@ Object.assign(window.NJ_T.fr, {
   insCountries: 'Où sont les gens (d’après les numéros)', insEmailOnly: 'E-mail seulement (pays inconnu)', insTable: 'Mois par mois',
   insMonth: 'Mois', insNewGroups: 'Nouvelles njangis', insActiveMembers: 'Membres qui ont payé', insPayments: 'Paiements confirmés'
 });
+
+/* ───────────── How it works (public page) ───────────── */
+Object.assign(window.NJ_T.en, {
+  howT: 'How Njangi works', howLead: 'Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.',
+  how1t: 'Open it and keep it.', how1: 'Go to njangi.ayongnestudio.com and add it to your home screen. Nothing to download from a store.',
+  how2t: 'Sign in with a code.', how2: 'Get a code on WhatsApp or by email. No password to remember.',
+  how3t: 'Create your njangi.', how3: 'Set the amount, how often you pay, fines and your rules, then share the invite on WhatsApp. Members join with the code.',
+  how4t: 'Draw the order fairly.', how4: 'The app draws the turns at random, or you enter the order you agreed. Everyone sees the result.',
+  how5t: 'Pay and confirm.', how5: 'Each payment counts only when the member and an officer have both confirmed it. Late fines are added automatically.',
+  how6t: 'Hand over the pot.', how6: 'One officer records the handover, a second person approves it, and the receiver confirms they got it.',
+  how7t: 'Decide together.', how7: 'Postponing a round, a member leaving, rule changes: the group votes and the app applies the result.',
+  howAt: 'Also inside', howA: 'Loans with interest on the same deadlines as contributions, savings with a fair year-end share-out, a social fund, meetings and signed minutes, statements and a dashboard.',
+  howBt: 'Safe by design', howB: 'A history nobody can edit, two people for every franc, alerts when your account opens on a new phone, and a private watermark on every screen. Njangi never asks you to send money, your PIN or a code.',
+  howCt: 'For your whole family', howC: 'English, French and Pidgin. Works on a weak network and on any phone browser. Members can join from Cameroon or abroad.'
+});
+Object.assign(window.NJ_T.fr, {
+  howT: 'Comment marche Njangi', howLead: 'Ta njangi, sur le téléphone de chaque membre. Plus de cahier perdu, plus de disputes « j’ai déjà payé ».',
+  how1t: 'Ouvre-la et garde-la.', how1: 'Va sur njangi.ayongnestudio.com et ajoute-la à ton écran d’accueil. Rien à télécharger dans un store.',
+  how2t: 'Connecte-toi avec un code.', how2: 'Reçois un code sur WhatsApp ou par e-mail. Aucun mot de passe à retenir.',
+  how3t: 'Crée ta njangi.', how3: 'Fixe le montant, la fréquence, les amendes et vos règles, puis partage l’invitation sur WhatsApp. Les membres rejoignent avec le code.',
+  how4t: 'Tire l’ordre au sort.', how4: 'L’application tire les tours au hasard, ou tu saisis l’ordre convenu. Tout le monde voit le résultat.',
+  how5t: 'Paie et confirme.', how5: 'Un paiement ne compte que quand le membre et un responsable l’ont tous deux confirmé. Les amendes de retard s’ajoutent toutes seules.',
+  how6t: 'Remets la cagnotte.', how6: 'Un responsable enregistre la remise, une deuxième personne l’approuve, et le bénéficiaire confirme l’avoir reçue.',
+  how7t: 'Décidez ensemble.', how7: 'Reporter un tour, le départ d’un membre, un changement de règle : le groupe vote et l’application applique le résultat.',
+  howAt: 'Aussi dedans', howA: 'Des prêts avec intérêts aux mêmes échéances que les cotisations, une épargne avec un partage juste en fin d’année, une caisse sociale, des réunions et des procès-verbaux signés, des relevés et un tableau de bord.',
+  howBt: 'Sûr dès le départ', howB: 'Un historique que personne ne peut modifier, deux personnes pour chaque franc, des alertes quand ton compte s’ouvre sur un nouveau téléphone, et un filigrane privé sur chaque écran. Njangi ne te demande jamais d’envoyer de l’argent, ton code PIN ou un code.',
+  howCt: 'Pour toute la famille', howC: 'Anglais, français et pidgin. Marche avec un réseau faible et sur n’importe quel navigateur de téléphone. Les membres peuvent rejoindre depuis le Cameroun ou l’étranger.'
+});
+Object.assign(window.NJ_T.pcm, {
+  howT: 'How Njangi di work', howLead: 'Ya njangi, for every member e phone. No book wey go lost, no more “I don pay” palaver.',
+  how1t: 'Open am, keep am.', how1: 'Go for njangi.ayongnestudio.com, put am for ya home screen. You no need download for store.',
+  how2t: 'Sign in with code.', how2: 'Collect code for WhatsApp or email. No password wey you go forget.',
+  how3t: 'Create ya njangi.', how3: 'Put di amount, how often wuna di pay, fines and wuna rules, then share di invite for WhatsApp. Members go join with di code.',
+  how4t: 'Draw di order fair-fair.', how4: 'Di app go draw di turns anyhow, or you put di order wey wuna agree. Everybody go see am.',
+  how5t: 'Pay and confirm.', how5: 'Payment count only when member and officer don confirm am both. Late fine go add by imsef.',
+  how6t: 'Give di pot.', how6: 'One officer write di handover, second person approve am, and di person wey collect go confirm say e don receive.',
+  how7t: 'Decide together.', how7: 'Push turn forward, member wey wan comot, change rule: di group vote and di app do wetin wuna decide.'
+});
