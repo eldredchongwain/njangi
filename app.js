@@ -1,5 +1,5 @@
 /* NjangiKwat app. Every rule is enforced by the database; this file only shows and asks. */
-{
+(() => {
 const C = window.NJ_CONFIG || {};
 // Hidden test switch: open the site with ?wa=1 to try WhatsApp sign-in before it is shown to everyone.
 try { if (/[?&]wa=1\b/.test(location.search)) localStorage.setItem('nj.watest', '1'); if (localStorage.getItem('nj.watest') === '1') C.phoneAuth = true; } catch (e) {}
@@ -937,4 +937,4 @@ let booted = false;
 const bootTimer = setTimeout(() => { if (booted) return; booted = true; try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); if (v && v.user) { S.session = v; S.offline = true; S.profile = ls.get('nj.profile', null); } } catch (e) {} go(); toast(t('slowNet')); }, 8000);
 sb.auth.getSession().then(async ({ data }) => { S.session = data.session; await loadProfile(); clearTimeout(bootTimer); if (booted) { go(); return; } booted = true; go(); flushQueue(); }).catch(() => { clearTimeout(bootTimer); if (!booted) { booted = true; go(); } });
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-}
+})();
