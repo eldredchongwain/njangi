@@ -916,7 +916,7 @@ const FORMS = {
     rpc('nj_minutes_save', { p_meeting: f.dataset.id, p_notes: $('mn-n').value, p_decisions: $('mn-d').value, p_actions: actions }, '✓'); },
   'f-inv'() { rpc('nj_invite', { g: S.gid, p_name: $('i-name').value.trim(), p_phone: $('i-phone').value.trim() }); },
   async 'f-pay'(f) { const btn = f.querySelector('[type=submit]'); btn.disabled = true; let path = null; const file = $('pm-file').files[0];
-    if (file) { if (!navigator.onLine) { btn.disabled = false; return toast(t('offlineSaved')); } path = S.gid + '/' + crypto.randomUUID() + '.' + ((file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')); const up = await sb.storage.from('nj-proofs').upload(path, file, { contentType: file.type }); if (up.error) { btn.disabled = false; return toast(up.error.message); } }
+    if (file) { if (!navigator.onLine) { btn.disabled = false; return toast(t('offlineSaved')); } path = S.gid + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)) + '.' + ((file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')); const up = await sb.storage.from('nj-proofs').upload(path, file, { contentType: file.type }); if (up.error) { btn.disabled = false; return toast(up.error.message); } }
     await rpc('nj_pay', { p_round: S.g.curRound.id, p_member: f.dataset.id, p_method: $('pm-m').value, p_reference: $('pm-ref').value, p_proof: path, p_note: $('pm-note').value }); btn.disabled = false; },
   'f-bid'() { rpc('nj_bid', { p_round: S.g.curRound.id, p_amount: +$('b-amt').value }); },
   'f-soc'() { rpc('nj_social_contribute', { g: S.gid, p_member: $('sc-m').value, p_amount: +$('sc-a').value, p_method: $('sc-meth').value, p_reference: $('sc-r').value }); },

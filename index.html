@@ -129,13 +129,13 @@ tr.now td{background:var(--soft)}
   <h2 id="how-t">How NjangiKwat works</h2>
   <p class="mut" id="how-lead">Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.</p>
   <ol class="how-steps">
-    <li><b>Open it and keep it.</b> Go to njangikwat.ayongnestudio.com and add it to your home screen. Nothing to download from a store.</li>
-    <li><b>Sign in with a code.</b> Get a code on WhatsApp or by email. No password to remember.</li>
-    <li><b>Create your njangi.</b> Set the amount, how often you pay, fines and your rules, then share the invite on WhatsApp. Members join with the code.</li>
-    <li><b>Draw the order fairly.</b> The app draws the turns at random, or you enter the order you agreed. Everyone sees the result.</li>
-    <li><b>Pay and confirm.</b> Each payment counts only when the member and an officer have both confirmed it. Late fines are added automatically.</li>
-    <li><b>Hand over the pot.</b> One officer records the handover, a second person approves it, and the receiver confirms they got it.</li>
-    <li><b>Decide together.</b> Postponing a round, a member leaving, rule changes: the group votes and the app applies the result.</li>
+    <li><span><b>Open it and keep it.</b> Go to njangikwat.ayongnestudio.com and add it to your home screen. Nothing to download from a store.</span></li>
+    <li><span><b>Sign in with a code.</b> Get a code on WhatsApp or by email. No password to remember.</span></li>
+    <li><span><b>Create your njangi.</b> Set the amount, how often you pay, fines and your rules, then share the invite on WhatsApp. Members join with the code.</span></li>
+    <li><span><b>Draw the order fairly.</b> The app draws the turns at random, or you enter the order you agreed. Everyone sees the result.</span></li>
+    <li><span><b>Pay and confirm.</b> Each payment counts only when the member and an officer have both confirmed it. Late fines are added automatically.</span></li>
+    <li><span><b>Hand over the pot.</b> One officer records the handover, a second person approves it, and the receiver confirms they got it.</span></li>
+    <li><span><b>Decide together.</b> Postponing a round, a member leaving, rule changes: the group votes and the app applies the result.</span></li>
   </ol>
   <div class="how-grid">
     <div class="card"><h3>Also inside</h3><p class="m0">Loans with interest on the same deadlines as contributions, savings with a fair year-end share-out, a social fund, meetings and signed minutes, statements and a dashboard.</p></div>
@@ -146,10 +146,16 @@ tr.now td{background:var(--soft)}
 <div id="modal"></div>
 <div id="print"></div>
 
-<script>window.addEventListener('error',function(){var v=document.getElementById('view');if(v&&/Loading/.test(v.textContent)){v.innerHTML='<p>NjangiKwat could not start on this browser. Please update your browser or try Chrome. / NjangiKwat ne démarre pas sur ce navigateur. Mets-le à jour ou essaie Chrome. <a href="">Reload / Recharger</a></p>';}});</script>
+<script>(function(){var errs=[];function note(m){try{errs.push(String(m).slice(0,200));}catch(e){}}
+window.addEventListener('error',function(e){note((e.message||'error')+(e.filename?' @ '+e.filename.split('/').pop()+':'+e.lineno:''));show();});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;note('promise: '+(r&&(r.message||r))||'unknown');});
+function show(){var v=document.getElementById('view');if(!v||!/Loading/.test(v.textContent))return;
+var d=errs.length?'<p style="font:12px monospace;word-break:break-word;color:#8a2a1a">'+errs.join('<br>').replace(/</g,'&lt;')+'<br>'+navigator.userAgent.replace(/</g,'&lt;')+'</p>':'';
+v.innerHTML='<div class="card"><p style="margin:0 0 10px">NjangiKwat could not start on this phone. Check your connection and reload. If it still does not start, update the phone (Settings, General, Software Update) or try Chrome.</p><p style="margin:0 0 12px">NjangiKwat ne d\u00e9marre pas sur ce t\u00e9l\u00e9phone. V\u00e9rifie ta connexion et recharge, ou mets le t\u00e9l\u00e9phone \u00e0 jour.</p>'+d+'<a class="btn pri" href="">Reload / Recharger</a></div>';}
+setTimeout(show,15000);})();</script>
 <script src="vendor/supabase-2.120.0.js"></script>
-<script src="config.js?v=25"></script>
-<script src="i18n.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="i18n.js?v=26"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
