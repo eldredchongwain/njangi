@@ -274,14 +274,20 @@ function newDeviceBanner(devs) { const me = deviceId(), seen = ls.get('nj.devAck
 async function home() {
   setTabs(`<a class="on" href="#home">${esc(t('home'))}</a>`); unsub();
   const uid = S.session.user.id; let mine, pays, rounds, devs = [];
+  const saved = ls.get('nj.home', null);
+  if (saved && saved.uid === uid) renderHome(uid, saved, [], true);
   try {
-    [mine, pays, rounds] = await Promise.all([
+    [mine, pays, rounds, devs] = await Promise.all([
       sb.from('nj_members').select('id,role,status,hands,group_id,nj_groups(*)').eq('user_id', uid).neq('status', 'removed').then(r => { if (r.error) throw r.error; return r.data; }),
       sb.from('nj_payments').select('id,group_id,member_id,member_ack_at,officer_ack_at,created_by,status').in('status', ['pending', 'disputed']).then(r => r.data || []),
-      sb.from('nj_rounds').select('id,group_id,status,beneficiary_id,recorded_by').in('status', ['recorded', 'approved']).then(r => r.data || [])]);
-    devs = await sb.from('nj_devices').select('device_id,label,first_seen').then(r => r.data || [], () => []);
-    ls.set('nj.home', { mine, pays, rounds }); S.offline = false;
+      sb.from('nj_rounds').select('id,group_id,status,beneficiary_id,recorded_by').in('status', ['recorded', 'approved']).then(r => r.data || []),
+      sb.from('nj_devices').select('device_id,label,first_seen').then(r => r.data || [], () => [])]);
+    ls.set('nj.home', { uid, mine, pays, rounds }); S.offline = false;
   } catch (e) { const c = ls.get('nj.home', null); if (!c) { $('view').innerHTML = `<div class="card">${esc(errText(e))}</div>`; return; } ({ mine, pays, rounds } = c); S.offline = true; }
+  if (route().name !== 'home' || S.session?.user?.id !== uid) return;
+  renderHome(uid, { mine, pays, rounds }, devs, false); }
+function renderHome(uid, { mine, pays, rounds }, devs, quick) {
+  const keep = $('j-code') ? $('j-code').value : '', focused = document.activeElement && document.activeElement.id === 'j-code';
   S.groups = (mine || []).filter(m => m.nj_groups);
   const count = {};
   for (const m of S.groups) { const g = m.group_id, off = m.role !== 'member' && m.status === 'active'; let c = 0;
@@ -293,13 +299,15 @@ async function home() {
     <div class="mut">${esc(fmt(g.amount, g.currency))} · ${esc(t(g.freq))} · ${esc(t(g.kind).split(' (')[0])}</div>
     <div><span class="chip ${g.status === 'active' ? 'ok' : g.status === 'done' ? 'neu' : 'due'}">${esc(t(g.status))}</span> <span class="chip neu">${esc(m.status === 'active' ? t(m.role) : t(m.status))}</span>${m.nj_groups.host_token ? ` <span class="chip neu">${esc(t('hosting'))}</span>` : ''}${m.hands > 1 ? ` <span class="chip neu">×${m.hands} ${esc(t('hands').toLowerCase())}</span>` : ''}</div></a>`; }).join('');
   const pushNudge = pushSupported() && !ls.get('nj.push', false) && !S.offline ? `<div class="note acts" style="align-items:center;margin-bottom:16px"><span style="flex:1 1 200px">${esc(t('notifyOn'))}</span><button class="sun sm" data-a="push">${esc(t('notifyOn').split(' ').slice(0, 3).join(' '))}</button></div>` : '';
-  if (!S.offline) sb.rpc('nj_is_app_admin').then(({ data }) => { const box = $('home-acts'); if (data && box && !$('home-admin')) box.insertAdjacentHTML('afterbegin', `<a id="home-admin" class="btn sun sm" href="#admin">${esc(t('adminT'))}</a>`); });
-  const devBanner = S.offline ? '' : newDeviceBanner(devs);
+  if (!S.offline && !quick) sb.rpc('nj_is_app_admin').then(({ data }) => { home.admin = !!data; const box = $('home-acts'); if (data && box && !$('home-admin')) box.insertAdjacentHTML('afterbegin', `<a id="home-admin" class="btn sun sm" href="#admin">${esc(t('adminT'))}</a>`); });
+  const devBanner = S.offline || quick ? '' : newDeviceBanner(devs);
   $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${devBanner}${pushNudge}
   <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><span class="acts" id="home-acts"><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></span></div>
   <div class="cards">${cards || `<div class="card"><p class="m0">${esc(t('noGroups'))}</p></div>`}</div>
   <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
-  <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`; }
+  <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`;
+  if (keep) { $('j-code').value = keep; if (focused) $('j-code').focus(); }
+  if (!quick && home.admin) { const box = $('home-acts'); if (box && !$('home-admin')) box.insertAdjacentHTML('afterbegin', `<a id="home-admin" class="btn sun sm" href="#admin">${esc(t('adminT'))}</a>`); } }
 
 function groupForm(g, locked) { g = g || { host_token: 0, post_mode: 'appoint', join_mode: 'officer', name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, late_grace_days: 0, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, loan_late_fine: 0, loan_cap: 0, loan_guarantor: false, rules: '' };
   const dis = locked ? 'disabled' : '', vdis = locked ? 'disabled' : '';
@@ -986,9 +994,12 @@ $('lang').addEventListener('click', () => { lang = LANGS[(LANGS.indexOf(lang) + 
 $('out').addEventListener('click', async () => { registerDevice.done = false; await sb.auth.signOut({ scope: 'local' }); S.profile = null; S.gid = null; location.hash = 'home'; });
 
 /* ───────────── boot ───────────── */
-sb.auth.onAuthStateChange(async (ev, session) => { const changed = (S.session?.user?.id) !== (session?.user?.id); S.session = session; if (changed) { await loadProfile(); S.sentTo = null; go(); } });
+sb.auth.onAuthStateChange(async (ev, session) => { if (ev === 'INITIAL_SESSION') return; const changed = (S.session?.user?.id) !== (session?.user?.id); S.session = session; if (changed) { await loadProfile(); S.sentTo = null; go(); } });
 let booted = false;
 const bootTimer = setTimeout(() => { if (booted) return; booted = true; try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); if (v && v.user) { S.session = v; S.offline = true; S.profile = ls.get('nj.profile', null); } } catch (e) {} go(); toast(t('slowNet')); }, 8000);
-sb.auth.getSession().then(async ({ data }) => { S.session = data.session; await loadProfile(); clearTimeout(bootTimer); if (booted) { go(); return; } booted = true; go(); flushQueue(); }).catch(() => { clearTimeout(bootTimer); if (!booted) { booted = true; go(); } });
+sb.auth.getSession().then(async ({ data }) => { S.session = data.session;
+  const sp = S.session && ls.get('nj.profile', null);
+  if (sp && sp.id === S.session.user.id) { S.profile = sp; clearTimeout(bootTimer); if (!booted) { booted = true; go(); } loadProfile().then(() => { if (!S.profile) go(); }); flushQueue(); return; }
+  await loadProfile(); clearTimeout(bootTimer); if (booted) { go(); return; } booted = true; go(); flushQueue(); }).catch(() => { clearTimeout(bootTimer); if (!booted) { booted = true; go(); } });
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 })();
