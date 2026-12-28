@@ -523,3 +523,55 @@ Object.assign(window.NJ_T.pcm, {
   how6t: 'Give di pot.', how6: 'One officer write di handover, second person approve am, and di person wey collect go confirm say e don receive.',
   how7t: 'Decide together.', how7: 'Push turn forward, member wey wan comot, change rule: di group vote and di app do wetin wuna decide.'
 });
+
+/* ───────────── 016: money PIN, two-thirds votes, votes decided at meetings, how votes count, where bids go ───────────── */
+Object.assign(window.NJ_T.en, {
+  pinT: 'Money PIN', pinAsk: 'Enter your money PIN to continue.', pinGo: 'Continue',
+  pinCreate: 'Create a money PIN of 4 to 6 digits. NjangiKwat asks for it before any money action, so nobody can use your phone to move money in your name.',
+  pinNew: 'New PIN', pinAgain: 'Type it again', pinOld: 'Current PIN', pinMismatch: 'The two PINs are not the same.',
+  pinWrong: 'Wrong PIN. After 5 wrong tries it locks for 15 minutes.', pinLockedT: 'Too many wrong tries. Try again after {time}.',
+  pinForgot: 'Forgot PIN?', pinForgotHow: 'To reset it: sign out, sign in again with a fresh code, then set a new PIN within 15 minutes.',
+  pinSignOut: 'Sign out to reset', pinSetNew: 'Set a new PIN', pinChange: 'Change PIN', pinSaved: 'PIN saved',
+  pinHint: 'Asked before payments, payouts, loans, savings and fund money. It is checked by the server, not just this phone. Separate from the screen lock.',
+  pinNone: 'No money PIN yet. You will be asked to create one at your first money action.', pinIsSet: 'Your money PIN is set.',
+  twoThirds: 'Needs two-thirds', twoThirdsHint: 'For big decisions: passes only when at least 2 of every 3 members say yes.',
+  byHands: 'Counted by hands', atMeeting: 'Decide at the meeting on {date}', atMeetingHint: 'Members vote ahead in the app. The vote stays open until the end of the meeting day, so the group can discuss first.',
+  closesAtMeeting: 'Decided at the meeting on {date}', toDecide: 'To decide at this meeting',
+  voteRule: 'Simple questions pass when more than half of members vote yes. Big decisions (a member leaving or replaced, money rules, redrawing turns, share-outs) need two-thirds. At the deadline, the result counts the members who voted.',
+  vhands: 'Votes count', vhands0: 'One vote per person', vhands1: 'By hands (2 hands = 2 votes)',
+  bshare: 'Bids go to', bshare0: 'The group fund', bshare1: 'Members still waiting for their turn', bshareHint: 'Only used in bidding njangis. Changing either rule after the start needs a two-thirds vote.',
+  k_vote_by_hands: 'How votes count', k_bids_to_members: 'Where bids go'
+});
+Object.assign(window.NJ_T.en.err, { pin_needed: 'Enter your money PIN first.', bad_pin: 'The PIN must be 4 to 6 digits.', wrong_pin: 'Wrong PIN.', pin_locked: 'Too many wrong tries. Wait 15 minutes.', no_pin: 'Create a money PIN first.', bad_meeting: 'Pick a planned meeting in the next 60 days.' });
+Object.assign(window.NJ_T.fr, {
+  pinT: 'Code secret argent', pinAsk: 'Entre ton code secret pour continuer.', pinGo: 'Continuer',
+  pinCreate: 'Crée un code secret de 4 à 6 chiffres. NjangiKwat le demande avant chaque action d’argent, pour que personne ne puisse utiliser ton téléphone pour bouger l’argent à ta place.',
+  pinNew: 'Nouveau code', pinAgain: 'Retape-le', pinOld: 'Code actuel', pinMismatch: 'Les deux codes ne sont pas pareils.',
+  pinWrong: 'Mauvais code. Après 5 erreurs, il est bloqué 15 minutes.', pinLockedT: 'Trop d’erreurs. Réessaie après {time}.',
+  pinForgot: 'Code oublié ?', pinForgotHow: 'Pour le changer : déconnecte-toi, reconnecte-toi avec un nouveau code reçu, puis choisis un nouveau code dans les 15 minutes.',
+  pinSignOut: 'Se déconnecter pour changer', pinSetNew: 'Choisir un nouveau code', pinChange: 'Changer le code', pinSaved: 'Code enregistré',
+  pinHint: 'Demandé avant les paiements, remises, prêts, épargne et argent de la caisse. Vérifié par le serveur, pas seulement par ce téléphone. Différent du verrou d’écran.',
+  pinNone: 'Pas encore de code secret. Il te sera demandé à ta première action d’argent.', pinIsSet: 'Ton code secret est en place.',
+  twoThirds: 'Deux tiers requis', twoThirdsHint: 'Pour les grandes décisions : passe seulement si au moins 2 membres sur 3 disent oui.',
+  byHands: 'Compté par mains', atMeeting: 'Décider à la réunion du {date}', atMeetingHint: 'Les membres votent à l’avance dans l’appli. Le vote reste ouvert jusqu’à la fin du jour de réunion, pour en discuter d’abord.',
+  closesAtMeeting: 'Décidé à la réunion du {date}', toDecide: 'À décider à cette réunion',
+  voteRule: 'Les questions simples passent si plus de la moitié des membres votent oui. Les grandes décisions (départ ou remplacement d’un membre, règles d’argent, nouveau tirage, partages) demandent deux tiers. À la date limite, on compte les membres qui ont voté.',
+  vhands: 'Les votes comptent', vhands0: 'Une voix par personne', vhands1: 'Par mains (2 mains = 2 voix)',
+  bshare: 'Les enchères vont à', bshare0: 'La caisse du groupe', bshare1: 'Les membres qui attendent leur tour', bshareHint: 'Seulement pour les njangis à enchères. Changer l’une de ces règles après le début demande un vote des deux tiers.',
+  k_vote_by_hands: 'Façon de compter les votes', k_bids_to_members: 'Où vont les enchères'
+});
+Object.assign(window.NJ_T.fr.err, { pin_needed: 'Entre d’abord ton code secret.', bad_pin: 'Le code doit avoir 4 à 6 chiffres.', wrong_pin: 'Mauvais code.', pin_locked: 'Trop d’erreurs. Attends 15 minutes.', no_pin: 'Crée d’abord un code secret.', bad_meeting: 'Choisis une réunion prévue dans les 60 prochains jours.' });
+Object.assign(window.NJ_T.pcm, {
+  pinT: 'Money PIN', pinAsk: 'Put your money PIN make you continue.', pinGo: 'Continue',
+  pinCreate: 'Make money PIN wey get 4 to 6 number. NjangiKwat go ask am before any money business, so nobody fit use your phone move money for your name.',
+  pinNew: 'New PIN', pinAgain: 'Write am again', pinOld: 'Old PIN', pinMismatch: 'The two PIN no be the same.',
+  pinWrong: 'PIN no correct. If you miss 5 times, e go lock for 15 minutes.', pinLockedT: 'You don miss too much. Try again after {time}.',
+  pinForgot: 'You forget PIN?', pinForgotHow: 'For change am: sign out, sign in again with new code, then put new PIN before 15 minutes pass.',
+  pinSignOut: 'Sign out make you change am', pinSetNew: 'Put new PIN', pinChange: 'Change PIN', pinSaved: 'PIN don save',
+  twoThirds: 'Need two-thirds', twoThirdsHint: 'For big matter: e pass only when at least 2 for every 3 memba talk yes.',
+  byHands: 'Na hands dem count', atMeeting: 'Decide for meeting of {date}', closesAtMeeting: 'Dem go decide for meeting of {date}', toDecide: 'Wetin we go decide for dis meeting',
+  vhands: 'How vote di count', vhands0: 'One person, one vote', vhands1: 'By hands (2 hands = 2 votes)',
+  bshare: 'Bid money go', bshare0: 'For group box', bshare1: 'For people wey never collect'
+});
+Object.assign(window.NJ_LED.en, { bid_shared: 'Bid of {amount} on round {round} shared with members still waiting ({per_hand} per hand)', vote_linked_meeting: 'Vote “{question}” will be decided at the meeting on {date}' });
+Object.assign(window.NJ_LED.fr, { bid_shared: 'Enchère de {amount} au tour {round} partagée entre les membres qui attendent ({per_hand} par main)', vote_linked_meeting: 'Le vote « {question} » sera décidé à la réunion du {date}' });
