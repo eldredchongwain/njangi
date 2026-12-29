@@ -137,7 +137,7 @@ function route() { const p = location.hash.slice(1).split('/');
   if (p[0] === 'terms' || p[0] === 'privacy') return { name: p[0] };
   return { name: 'home' }; }
 addEventListener('hashchange', go);
-function chrome() { if ($('wm')) $('wm').hidden = true; $('lang').textContent = t('langNext'); $('tag').textContent = t('tag'); $('out').textContent = t('out'); document.documentElement.lang = lang === 'pcm' ? 'en' : lang; }
+function chrome() { if ($('wm')) $('wm').hidden = true; $('lang').textContent = t('langNext'); $('tag').textContent = t('tag'); if ($('follow')) $('follow').textContent = t('follow'); $('out').textContent = t('out'); document.documentElement.lang = lang === 'pcm' ? 'en' : lang; }
 async function go() {
   const r = route(); chrome(); renderQueue();
   if (r.name === 'view') return publicView(r.token);

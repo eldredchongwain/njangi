@@ -488,7 +488,7 @@ Object.assign(window.NJ_T.fr, {
 
 /* ───────────── How it works (public page) ───────────── */
 Object.assign(window.NJ_T.en, {
-  howT: 'How NjangiKwat works', howLead: 'Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.',
+  follow: 'Follow NjangiKwat', howT: 'How NjangiKwat works', howLead: 'Your njangi, on every member’s phone. No book to lose, no “I don pay” arguments.',
   how1t: 'Open it and keep it.', how1: 'Go to njangikwat.ayongnestudio.com and add it to your home screen. Nothing to download from a store.',
   how2t: 'Sign in with a code.', how2: 'Get a code on WhatsApp or by email. No password to remember.',
   how3t: 'Create your njangi.', how3: 'Set the amount, how often you pay, fines and your rules, then share the invite on WhatsApp. Members join with the code.',
@@ -501,7 +501,7 @@ Object.assign(window.NJ_T.en, {
   howCt: 'For your whole family', howC: 'English, French and Pidgin. Works on a weak network and on any phone browser. Members can join from Cameroon or abroad.'
 });
 Object.assign(window.NJ_T.fr, {
-  howT: 'Comment marche NjangiKwat', howLead: 'Ta njangi, sur le téléphone de chaque membre. Plus de cahier perdu, plus de disputes « j’ai déjà payé ».',
+  follow: 'Suivre NjangiKwat', howT: 'Comment marche NjangiKwat', howLead: 'Ta njangi, sur le téléphone de chaque membre. Plus de cahier perdu, plus de disputes « j’ai déjà payé ».',
   how1t: 'Ouvre-la et garde-la.', how1: 'Va sur njangikwat.ayongnestudio.com et ajoute-la à ton écran d’accueil. Rien à télécharger dans un store.',
   how2t: 'Connecte-toi avec un code.', how2: 'Reçois un code sur WhatsApp ou par e-mail. Aucun mot de passe à retenir.',
   how3t: 'Crée ta njangi.', how3: 'Fixe le montant, la fréquence, les amendes et vos règles, puis partage l’invitation sur WhatsApp. Les membres rejoignent avec le code.',
@@ -514,7 +514,7 @@ Object.assign(window.NJ_T.fr, {
   howCt: 'Pour toute la famille', howC: 'Anglais, français et pidgin. Marche avec un réseau faible et sur n’importe quel navigateur de téléphone. Les membres peuvent rejoindre depuis le Cameroun ou l’étranger.'
 });
 Object.assign(window.NJ_T.pcm, {
-  howT: 'How NjangiKwat di work', howLead: 'Ya njangi, for every member e phone. No book wey go lost, no more “I don pay” palaver.',
+  follow: 'Follow NjangiKwat', howT: 'How NjangiKwat di work', howLead: 'Ya njangi, for every member e phone. No book wey go lost, no more “I don pay” palaver.',
   how1t: 'Open am, keep am.', how1: 'Go for njangikwat.ayongnestudio.com, put am for ya home screen. You no need download for store.',
   how2t: 'Sign in with code.', how2: 'Collect code for WhatsApp or email. No password wey you go forget.',
   how3t: 'Create ya njangi.', how3: 'Put di amount, how often wuna di pay, fines and wuna rules, then share di invite for WhatsApp. Members go join with di code.',
