@@ -111,12 +111,12 @@ main{padding:20px 0 60px}
 @media(max-width:760px){body.has-bnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);box-shadow:0 -4px 18px rgba(29,21,18,.10);border-top:1px solid var(--line);justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
 .bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--mut);text-decoration:none;background:none;border:0;min-height:44px;padding:2px 0;border-radius:0;position:relative}
-.bnav .ic,.bsheet .ic{width:24px;height:24px}.bnav .on{color:var(--red);font-weight:600}
+.bnav .ic,.bsheet .ic{width:24px;height:24px}.bnav a,.bnav a.on,.bnav button{background:none;opacity:1;box-shadow:none}.bnav .on{color:var(--red);font-weight:600}
 .bnav .badge{position:absolute;top:-3px;left:calc(50% + 6px);margin:0;background:var(--red);color:#fff;border-radius:999px;font-size:10px;font-weight:700;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
 body.has-bnav #tabs a:not(:first-child){display:none}body.has-bnav #tag{display:none}body.has-bnav header{padding-top:calc(10px + env(safe-area-inset-top))}
 body.has-bnav .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
-body.has-bnav .top{flex-wrap:nowrap;gap:8px;padding-bottom:10px}body.has-bnav .logo h1{font-size:21px}body.has-bnav .logo img{width:34px;height:34px}body.has-bnav .hb{min-height:38px;padding:0 11px;font-size:14px}
-body.has-bnav #tabs a.on{display:none}body.has-bnav #tabs:not(:has(a:not(.on))){display:none}}
+body.has-bnav .top{flex-wrap:nowrap;gap:8px;padding-bottom:10px}body.has-bnav .logo{min-width:0;flex:1 1 auto;overflow:hidden}body.has-bnav .logo div{min-width:0}body.has-bnav .logo h1{font-size:clamp(15px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.has-bnav .logo img{width:32px;height:32px;flex:none}body.has-bnav .hb{flex:none;min-height:36px;padding:0 10px;font-size:13.5px}
+body.has-bnav #tabs a.on{display:none}body.has-bnav #home-admin{display:none}body.has-bnav #tabs:not(:has(a:not(.on))){display:none}}
 .bsheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bsheet a{display:flex;align-items:center;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;font-weight:600;min-height:52px}.bsheet a.on{border-color:var(--red);color:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:30;max-width:90vw}
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:11;pointer-events:none;animation:fall 1.8s ease-in forwards}
@@ -168,8 +168,8 @@ var d=errs.length?'<p style="font:12px monospace;word-break:break-word;color:#8a
 v.innerHTML='<div class="card"><p style="margin:0 0 10px">NjangiKwat could not start on this phone. Check your connection and reload. If it still does not start, update the phone (Settings, General, Software Update) or try Chrome.</p><p style="margin:0 0 12px">NjangiKwat ne d\u00e9marre pas sur ce t\u00e9l\u00e9phone. V\u00e9rifie ta connexion et recharge, ou mets le t\u00e9l\u00e9phone \u00e0 jour.</p>'+d+'<a class="btn pri" href="">Reload / Recharger</a></div>';}
 setTimeout(show,15000);})();</script>
 <script src="vendor/supabase-2.120.0.js"></script>
-<script src="config.js?v=33"></script>
-<script src="i18n.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="config.js?v=34"></script>
+<script src="i18n.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
