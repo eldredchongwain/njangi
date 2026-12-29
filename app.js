@@ -155,7 +155,27 @@ async function go() {
   if (r.name === 'ads') return adsPage();
   if (r.name === 'group') return openGroup(r.id, r.tab);
   return home(); }
-function setTabs(html) { $('tabs').innerHTML = html || ''; showHow(); }
+function setTabs(html) { $('tabs').innerHTML = html || ''; showHow(); setBnav(null); }
+/* bottom bar on phones, as in Boutikwat: your pages (home, offers, admin, me) or a group's (round, members, votes, money, more) */
+const BN_IC = { home: 'M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z', offers: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zm13-3a5 5 0 0 1 0 8m2.5-10.5a8.5 8.5 0 0 1 0 13',
+  admin: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c1-4 4-6 8-6s7 2 8 6',
+  round: 'M12 3.5a8.5 8.5 0 1 0 8.5 8.5M12 3.5v4M12 12l3-3', members: 'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 19c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M17 6.5a2.5 2.5 0 0 1 0 5M18 14c2 .4 3.3 1.8 3.7 4',
+  votes: 'M3 13h18v7H3zM8 7l3 3 5-6', money: 'M2.5 6h19v13h-19zM12 15.3a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  ledger: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', setup: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' };
+const bnIc = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${BN_IC[n]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function setBnav(items, active) { document.querySelector('.bnav')?.remove(); document.body.classList.toggle('has-bnav', !!items); if (!items) return;
+  const n = document.createElement('nav'); n.className = 'bnav'; n.setAttribute('aria-label', t('navMain'));
+  n.innerHTML = items.map(it => { const on = it.key === active || (it.group || []).includes(active), b = it.badge ? `<span class="badge">${it.badge}</span>` : '';
+    const inner = `${bnIc(it.icon)}${b}<span>${esc(it.label)}</span>`;
+    return it.sheet ? `<button type="button" class="${on ? 'on' : ''}" data-a="bnsheet" data-k="${esc(it.key)}" ${on ? 'aria-current="page"' : ''}>${inner}</button>`
+      : `<a href="${esc(it.href)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${inner}</a>`; }).join('');
+  setBnav.items = items; document.body.appendChild(n); }
+function userBnav(active) { const pub = S.pub || {};
+  setBnav([{ key: 'home', href: '#home', icon: 'home', label: t('navHome') },
+    ...(pub.ads_enabled === true ? [{ key: 'ads', href: '#ads', icon: 'offers', label: t('adsT') }] : []),
+    ...(home.admin ? [{ key: 'admin', href: '#admin', icon: 'admin', label: t('adminT') }] : []),
+    { key: 'me', href: '#me', icon: 'me', label: t('navMe') }], active);
+  if (!S.pub && S.session) pubSettings().then(() => { if (S.pub && S.pub.ads_enabled === true && document.querySelector('.bnav') && !document.querySelector('.bnav [href="#ads"]') && ['home', 'me', 'admin', 'ads'].includes(route().name)) userBnav(active); }); }
 // "How it works" sits under the sign-in card for visitors (and for search engines, as plain HTML); it disappears once signed in.
 function showHow() { const h = $('how'); if (!h) return; h.hidden = !!S.session; if (S.session || h.dataset.lang === lang) return;
   h.dataset.lang = lang; const steps = [1, 2, 3, 4, 5, 6, 7];
@@ -192,7 +212,7 @@ async function loadProfile() { if (!S.session) { S.profile = null; return; }
   const { data, error } = await sb.from('nj_profiles').select('*').eq('id', S.session.user.id).maybeSingle();
   if (error && isNetErr(error)) { S.offline = true; S.profile = ls.get('nj.profile', null); return; }
   S.offline = false; S.profile = data; if (data) registerDevice(); if (data) { ls.set('nj.profile', data); if (data.lang && LANGS.includes(data.lang) && !ls.get('nj.lang', null)) lang = data.lang; } }
-function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile || {}; const hasPin = needLock();
+function profileForm() { setTabs(`<a href="#home">←</a>`); if (S.profile) userBnav('me'); const p = S.profile || {}; const hasPin = needLock();
   const pushState = !pushSupported() ? `<p class="mut m0">${esc(t('notifyNo'))}</p>` : (typeof Notification !== 'undefined' && Notification.permission === 'granted' && ls.get('nj.push', false)) ? `<p class="m0"><span class="chip ok">✓ ${esc(t('notifyDone'))}</span></p>` : `<button type="button" class="sun" data-a="push">${esc(t('notifyOn'))}</button>`;
   $('view').innerHTML = `<div class="grid"><form id="f-prof" class="card stack"><h2>${esc(t('profile'))}</h2><p class="mut m0">${esc(t('profileHint'))}</p>
   <label>${esc(t('name'))}<input id="p-name" required maxlength="60" autocomplete="name" value="${esc(p.full_name || '')}"></label>
@@ -231,7 +251,7 @@ async function fillAds(place, slotId, many) { const el = $(slotId); if (!el || S
   const pick = many ? list : list.length ? [list[Math.floor(Date.now() / 36e5) % list.length]] : []; // one card, a different one each hour
   box.innerHTML = pick.map(ad => adCard(ad, place)).join('') || (many ? `<div class="card mut">${esc(t('adNone'))}</div>` : '');
   pick.forEach(ad => { const k = ad.id + place; if (!adsSeen.has(k)) { adsSeen.add(k); sb.rpc('nj_ad_event', { p_ad: ad.id, p_place: place, p_click: false }); } }); }
-async function adsPage() { setTabs(`<a href="#home">←</a><a class="on" href="#ads">${esc(t('adsT'))}</a>`);
+async function adsPage() { setTabs(`<a href="#home">←</a><a class="on" href="#ads">${esc(t('adsT'))}</a>`); userBnav('ads');
   $('view').innerHTML = `<div class="sec"><h2 style="font-size:26px">${esc(t('adsT'))}</h2></div><p class="note small">${esc(t('adsSafe'))}</p><div id="ad-page" class="cards"><div class="card mut">…</div></div>`;
   fillAds('page', 'ad-page', true); }
 async function adminAds() { const box = $('adm-ads'); if (!box) return;
@@ -263,7 +283,7 @@ function adForm(ad) { ad = ad || { places: ['page', 'home'], active: true };
   <div class="two"><label>${esc(t('adFrom'))}<input id="ad-st" type="date" value="${esc(ad.starts_on || '')}"></label><label>${esc(t('adTo'))}<input id="ad-en" type="date" value="${esc(ad.ends_on || '')}"></label></div>
   <label class="chk"><input type="checkbox" id="ad-ac" ${ad.active ? 'checked' : ''}>${esc(t('adActive'))}</label>
   ${btns(t('save'))}</form>`); }
-async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#admin">${esc(t('adminT'))}</a>`);
+async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#admin">${esc(t('adminT'))}</a>`); home.admin = true; userBnav('admin');
   const { data: o, error } = await sb.rpc('nj_admin_overview');
   if (error) { $('view').innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
   S.pub = null; const list = Array.isArray(o.wa_countries) ? o.wa_countries : null, upd = o.updated || {};
@@ -328,7 +348,7 @@ function newDeviceBanner(devs) { const me = deviceId(), seen = ls.get('nj.devAck
 
 /* ───────────── home ───────────── */
 async function home() {
-  setTabs(`<a class="on" href="#home">${esc(t('home'))}</a>`); unsub();
+  setTabs(`<a class="on" href="#home">${esc(t('home'))}</a>`); unsub(); if (S.session) userBnav('home');
   const uid = S.session.user.id; let mine, pays, rounds, devs = [];
   const saved = ls.get('nj.home', null);
   if (saved && saved.uid === uid) renderHome(uid, saved, [], true);
@@ -479,6 +499,12 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const badges = { round: needsMe().length, social: act ? socialNeeds() : 0, votes: act ? voteNeeds() : 0, savings: act ? savNeeds() : 0 };
   const tabs = ['round', 'members', ...(act ? [...(G.g.savings_enabled ? ['savings'] : []), 'social', 'votes', 'meetings', 'fund', 'dash'] : []), 'ledger', 'setup'];
   setTabs(`<a href="#home">←</a>` + tabs.map(k => `<a href="#g/${esc(G.g.id)}/${k}" class="${S.tab === k ? 'on' : ''}">${esc(t(k))}${badges[k] ? `<span class="badge">${badges[k]}</span>` : ''}</a>`).join(''));
+  const base = '#g/' + esc(G.g.id) + '/', moneyTabs = act ? [...(G.g.savings_enabled ? ['savings'] : []), 'social', 'fund', 'dash'] : [], moreTabs = act ? ['meetings', 'ledger', 'setup'] : ['ledger', 'setup'];
+  setBnav([{ key: 'round', href: base + 'round', icon: 'round', label: t('round'), badge: badges.round },
+    { key: 'members', href: base + 'members', icon: 'members', label: t('members') },
+    ...(act ? [{ key: 'votes', href: base + 'votes', icon: 'votes', label: t('votes'), badge: badges.votes },
+      { key: 'money', icon: 'money', label: t('navMoney'), sheet: moneyTabs, group: moneyTabs, badge: (badges.savings || 0) + (badges.social || 0) || 0 }] : []),
+    { key: 'more', icon: 'more', label: t('navMore'), sheet: moreTabs, group: moreTabs }], S.tab || 'round');
   const head = `<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status === 'active' ? 'ok' : G.g.status === 'done' ? 'neu' : 'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
   const view = { round: vRound, members: vMembers, savings: vSavings, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
@@ -990,6 +1016,10 @@ const A = {
 };
 const ONCE = new Set(['savconfirm', 'loanguar', 'sharegot', 'minapprove', 'acceptterms', 'confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
 Object.assign(A, {
+  bnsheet(el) { const it = (setBnav.items || []).find(x => x.key === el.dataset.k); if (!it || !S.g) return; const base = '#g/' + S.g.g.id + '/';
+    const icon = { savings: 'money', social: 'members', fund: 'money', dash: 'round', meetings: 'members', ledger: 'ledger', setup: 'setup' };
+    modal(`<div class="stack"><h3 class="m0">${esc(it.label)}</h3><div class="bsheet">${it.sheet.map(k => `<a href="${esc(base + k)}" data-a="close" class="${S.tab === k ? 'on' : ''}">${bnIc(icon[k] || 'more')}<span>${esc(t(k))}</span></a>`).join('')}</div>
+      <div class="acts"><button class="ghost" type="button" data-a="close">${esc(t('cancel'))}</button></div></div>`); },
   adgo(el) { sb.rpc('nj_ad_event', { p_ad: el.dataset.id, p_place: el.dataset.place, p_click: true }); },
   adplay(el) { const id = el.dataset.yt; if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return; sb.rpc('nj_ad_play', { p_ad: el.dataset.id, p_place: el.dataset.place });
     const f = document.createElement('iframe'); f.className = 'advid'; f.title = el.getAttribute('aria-label') || 'Video';

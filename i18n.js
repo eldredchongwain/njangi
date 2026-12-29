@@ -623,3 +623,8 @@ Object.assign(window.NJ_T.fr, { adVuOn: 'Autoriser l’envoi de courtes vidéos 
   adVideoFile: 'Ou envoyer une courte vidéo (MP4, 5 Mo au plus)', adVideoFileHint: 'Moins de 30 secondes. Elle se lit seulement quand un membre la touche.', adVideoKept: 'Cette publicité a une vidéo envoyée. L’envoi de vidéos est éteint : on peut la garder ou la retirer, pas la remplacer.',
   adVideoRemove: 'Retirer la vidéo envoyée', adOneVideo: 'Utilise soit un lien YouTube, soit une vidéo envoyée, pas les deux.', adVideoTooBig: 'La vidéo doit être un MP4 de 5 Mo au plus.' });
 Object.assign(window.NJ_T.fr.err, { video_off: 'L’envoi de vidéos est éteint dans le panneau Admin.' });
+
+/* ───────────── bottom bar on phones ───────────── */
+Object.assign(window.NJ_T.en, { navHome: 'Home', navMain: 'Main', navMoney: 'Money', navMore: 'More', navMe: 'Me' });
+Object.assign(window.NJ_T.fr, { navHome: 'Accueil', navMain: 'Menu principal', navMoney: 'Argent', navMore: 'Plus', navMe: 'Moi' });
+Object.assign(window.NJ_T.pcm, { navHome: 'Home', navMain: 'Main', navMoney: 'Money', navMore: 'More', navMe: 'Me' });
