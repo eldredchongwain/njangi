@@ -604,3 +604,22 @@ Object.assign(window.NJ_T.pcm, {
   adsSafe: 'Offers from NjangiKwat partners. NjangiKwat no go ever ask you pay your njangi, or give your PIN or code, through advert.',
   edit: 'Change', saved: 'E don save'
 });
+
+/* ───────────── 018: YouTube video adverts ───────────── */
+Object.assign(window.NJ_T.en, { adPlay: 'Play video', adTapPlay: 'Tap to play · uses mobile data', adPlays: 'plays',
+  adVideo: 'YouTube video link (optional)', adVideoHint: 'Paste a YouTube link (youtube.com or youtu.be). The video plays from YouTube, so it uses no NjangiKwat storage, and only when a member taps it. Your picture, if any, shows before it plays.',
+  adBadVideo: 'Use a YouTube link, for example https://youtu.be/…' });
+Object.assign(window.NJ_T.fr, { adPlay: 'Lire la vidéo', adTapPlay: 'Touche pour lire · utilise des données', adPlays: 'lectures',
+  adVideo: 'Lien vidéo YouTube (facultatif)', adVideoHint: 'Colle un lien YouTube (youtube.com ou youtu.be). La vidéo est lue depuis YouTube, donc elle n’utilise pas le stockage de NjangiKwat, et seulement quand un membre la touche. Ton image, s’il y en a une, s’affiche avant.',
+  adBadVideo: 'Utilise un lien YouTube, par exemple https://youtu.be/…' });
+Object.assign(window.NJ_T.pcm, { adPlay: 'Play video', adTapPlay: 'Touch am make e play · e go use data' });
+
+/* ───────────── 019: switchable video uploads ───────────── */
+Object.assign(window.NJ_T.en, { adVuOn: 'Allow short video uploads (uses storage)', adVuHint: 'Off by default. Off: no new video file can be uploaded; videos already uploaded keep playing. Storage used by videos: {mb} MB.',
+  adVideoFile: 'Or upload a short video (MP4, up to 5 MB)', adVideoFileHint: 'Keep it under 30 seconds. It plays only when a member taps it.', adVideoKept: 'This advert has an uploaded video. Video uploads are switched off, so it cannot be replaced, only kept or removed.',
+  adVideoRemove: 'Remove the uploaded video', adOneVideo: 'Use either a YouTube link or an uploaded video, not both.', adVideoTooBig: 'The video must be an MP4 of 5 MB or less.' });
+Object.assign(window.NJ_T.en.err, { video_off: 'Video uploads are switched off in the Admin panel.' });
+Object.assign(window.NJ_T.fr, { adVuOn: 'Autoriser l’envoi de courtes vidéos (utilise du stockage)', adVuHint: 'Éteint par défaut. Éteint : aucune nouvelle vidéo ne peut être envoyée ; les vidéos déjà envoyées restent lisibles. Stockage utilisé par les vidéos : {mb} Mo.',
+  adVideoFile: 'Ou envoyer une courte vidéo (MP4, 5 Mo au plus)', adVideoFileHint: 'Moins de 30 secondes. Elle se lit seulement quand un membre la touche.', adVideoKept: 'Cette publicité a une vidéo envoyée. L’envoi de vidéos est éteint : on peut la garder ou la retirer, pas la remplacer.',
+  adVideoRemove: 'Retirer la vidéo envoyée', adOneVideo: 'Utilise soit un lien YouTube, soit une vidéo envoyée, pas les deux.', adVideoTooBig: 'La vidéo doit être un MP4 de 5 Mo au plus.' });
+Object.assign(window.NJ_T.fr.err, { video_off: 'L’envoi de vidéos est éteint dans le panneau Admin.' });

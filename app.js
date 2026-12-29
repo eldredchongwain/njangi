@@ -212,9 +212,16 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
 /* ───────────── adverts: added by the app admin only; one switch turns them on or off for everyone; only counts are kept ───────────── */
 const adsSeen = new Set();
 const adImg = p => p ? sb.storage.from('nj-ads').getPublicUrl(p).data.publicUrl : '';
+const YT_RE = /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
+document.addEventListener('play', ev => { const v = ev.target; if (!v.matches || !v.matches('video[data-ad]') || v.dataset.counted) return; v.dataset.counted = '1';
+  sb.rpc('nj_ad_play', { p_ad: v.dataset.ad, p_place: v.dataset.place }); }, true);
+const ytId = u => { const m = YT_RE.exec(u || ''); return m ? m[4] : null; };
 function adCard(ad, place) { return `<div class="card adcard stack">
   <div class="sec m0"><span class="chip neu">${esc(t('adLabel'))}</span><span class="mut small">${esc(ad.sponsor)}</span></div>
-  ${ad.image_path ? `<img class="adimg" src="${esc(adImg(ad.image_path))}" alt="${esc(ad.title)}" loading="lazy">` : ''}
+  ${ytId(ad.video_url) ? `<button type="button" class="advid" data-a="adplay" data-id="${esc(ad.id)}" data-place="${place}" data-yt="${esc(ytId(ad.video_url))}" aria-label="${esc(t('adPlay'))}: ${esc(ad.title)}">
+     <img src="${esc(ad.image_path ? adImg(ad.image_path) : 'https://i.ytimg.com/vi/' + ytId(ad.video_url) + '/hqdefault.jpg')}" alt="" loading="lazy"><span class="adplay" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="adtap">${esc(t('adTapPlay'))}</span></button>`
+   : ad.video_path ? `<video class="advid" controls preload="none" playsinline data-ad="${esc(ad.id)}" data-place="${place}" ${ad.image_path ? `poster="${esc(adImg(ad.image_path))}"` : ''} src="${esc(adImg(ad.video_path))}" aria-label="${esc(t('adPlay'))}: ${esc(ad.title)}"></video>`
+   : ad.image_path ? `<img class="adimg" src="${esc(adImg(ad.image_path))}" alt="${esc(ad.title)}" loading="lazy">` : ''}
   <h3 class="m0">${esc(ad.title)}</h3>${ad.body ? `<p class="m0">${esc(ad.body)}</p>` : ''}
   ${ad.link_url ? `<div><a class="btn sun sm" href="${esc(ad.link_url)}" target="_blank" rel="noopener sponsored" data-a="adgo" data-id="${esc(ad.id)}" data-place="${place}">${esc(ad.link_label || t('adOpen'))}</a></div>` : ''}</div>`; }
 async function fillAds(place, slotId, many) { const el = $(slotId); if (!el || S.offline) return;
@@ -229,13 +236,14 @@ async function adsPage() { setTabs(`<a href="#home">←</a><a class="on" href="#
   fillAds('page', 'ad-page', true); }
 async function adminAds() { const box = $('adm-ads'); if (!box) return;
   const { data: d, error } = await sb.rpc('nj_admin_ads'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
-  S.adminAds = d.ads || [];
+  S.adminAds = d.ads || []; S.adminVU = !!d.video_uploads;
   const place = p => p.map(x => t('adPl_' + x)).join(' · ');
-  const rows = S.adminAds.map(ad => `<tr><td><b>${esc(ad.title)}</b><div class="mut small">${esc(ad.sponsor)} · ${esc(place(ad.places))}${ad.starts_on || ad.ends_on ? ` · ${esc(ad.starts_on ? nice(ad.starts_on) : '…')} → ${esc(ad.ends_on ? nice(ad.ends_on) : '…')}` : ''}</div></td>
-    <td><span class="chip ${ad.active ? 'ok' : 'neu'}">${esc(ad.active ? t('adActive') : t('adPaused'))}</span></td><td class="small">${ad.views} ${esc(t('adViews'))}<br>${ad.clicks} ${esc(t('adClicks'))}</td>
+  const rows = S.adminAds.map(ad => `<tr><td><b>${esc(ad.title)}</b><div class="mut small">${ad.video_url || ad.video_path ? '▶ ' : ''}${esc(ad.sponsor)} · ${esc(place(ad.places))}${ad.starts_on || ad.ends_on ? ` · ${esc(ad.starts_on ? nice(ad.starts_on) : '…')} → ${esc(ad.ends_on ? nice(ad.ends_on) : '…')}` : ''}</div></td>
+    <td><span class="chip ${ad.active ? 'ok' : 'neu'}">${esc(ad.active ? t('adActive') : t('adPaused'))}</span></td><td class="small">${ad.views} ${esc(t('adViews'))}<br>${ad.clicks} ${esc(t('adClicks'))}${ad.video_url || ad.video_path ? `<br>${ad.plays || 0} ${esc(t('adPlays'))}` : ''}</td>
     <td><div class="acts nowrap"><button class="ghost sm" data-a="adedit" data-id="${esc(ad.id)}">${esc(t('edit'))}</button><button class="ghost sm" data-a="addel" data-id="${esc(ad.id)}">${esc(t('adDelete'))}</button></div></td></tr>`).join('');
   box.innerHTML = `<form id="f-adm-ads" class="card stack"><div class="sec m0"><h2>${esc(t('adsAdminT'))}</h2><button class="sun sm" type="button" data-a="adnew">+ ${esc(t('adNew'))}</button></div>
     <label class="chk"><input type="checkbox" id="ad-on" ${d.enabled ? 'checked' : ''}>${esc(t('adsOn'))}</label><p class="mut small m0">${esc(t('adsOnHint'))}</p>
+    <label class="chk"><input type="checkbox" id="ad-vu" ${d.video_uploads ? 'checked' : ''}>${esc(t('adVuOn'))}</label><p class="mut small m0">${esc(t('adVuHint').replace('{mb}', d.video_mb || 0))}</p>
     <div class="acts"><button class="pri sm" type="submit">${esc(t('save'))}</button></div>
     ${rows ? `<div class="scroll"><table>${rows}</table></div>` : `<p class="mut m0">${esc(t('adNoneAdmin'))}</p>`}</form>`; }
 function adForm(ad) { ad = ad || { places: ['page', 'home'], active: true };
@@ -245,6 +253,10 @@ function adForm(ad) { ad = ad || { places: ['page', 'home'], active: true };
   <label>${esc(t('adBody'))}<textarea id="ad-bo" maxlength="280" rows="3">${esc(ad.body || '')}</textarea></label>
   <div class="two"><label>${esc(t('adLink'))}<input id="ad-li" type="url" inputmode="url" placeholder="https://" value="${esc(ad.link_url || '')}"></label>
   <label>${esc(t('adLinkLabel'))}<input id="ad-ll" maxlength="30" placeholder="${esc(t('adOpen'))}" value="${esc(ad.link_label || '')}"></label></div>
+  <label>${esc(t('adVideo'))}<input id="ad-vi" type="url" inputmode="url" placeholder="https://youtu.be/…" value="${esc(ad.video_url || '')}"></label>
+  <p class="mut small m0">${esc(t('adVideoHint'))}</p>
+  ${S.adminVU ? `<label>${esc(t('adVideoFile'))}<input id="ad-vf" type="file" accept="video/mp4"></label><p class="mut small m0">${esc(t('adVideoFileHint'))}</p>` : ad.video_path ? `<p class="note small m0">${esc(t('adVideoKept'))}</p>` : ''}
+  ${ad.video_path ? `<label class="chk"><input type="checkbox" id="ad-vfx">${esc(t('adVideoRemove'))}</label>` : ''}
   <label>${esc(t('adImage'))}<input id="ad-im" type="file" accept="image/jpeg,image/png,image/webp"></label>
   ${ad.image_path ? `<label class="chk"><input type="checkbox" id="ad-imx">${esc(t('adImageRemove'))}</label>` : ''}
   <fieldset class="stack"><legend>${esc(t('adWhere'))}</legend>${['page', 'home', 'group'].map(p => `<label class="chk"><input type="checkbox" name="ad-pl" value="${p}" ${ad.places.includes(p) ? 'checked' : ''}>${esc(t('adPl_' + p))}</label>`).join('')}</fieldset>
@@ -979,11 +991,15 @@ const A = {
 const ONCE = new Set(['savconfirm', 'loanguar', 'sharegot', 'minapprove', 'acceptterms', 'confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
 Object.assign(A, {
   adgo(el) { sb.rpc('nj_ad_event', { p_ad: el.dataset.id, p_place: el.dataset.place, p_click: true }); },
+  adplay(el) { const id = el.dataset.yt; if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return; sb.rpc('nj_ad_play', { p_ad: el.dataset.id, p_place: el.dataset.place });
+    const f = document.createElement('iframe'); f.className = 'advid'; f.title = el.getAttribute('aria-label') || 'Video';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; el.replaceWith(f); },
   adnew() { adForm(); },
   adedit(el) { adForm((S.adminAds || []).find(x => x.id === el.dataset.id)); },
   async addel(el) { const ad = (S.adminAds || []).find(x => x.id === el.dataset.id); if (!ad || !confirm(t('adDeleteAsk').replace('{title}', ad.title))) return;
     const { error } = await sb.rpc('nj_admin_ad_delete', { p_id: ad.id }); if (error) return toast(errText(error));
-    if (ad.image_path) sb.storage.from('nj-ads').remove([ad.image_path]); adminAds(); } });
+    const files = [ad.image_path, ad.video_path].filter(Boolean); if (files.length) sb.storage.from('nj-ads').remove(files); adminAds(); } });
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (!f) return; if (el.dataset.a !== 'ovclose' && el.tagName !== 'A') ev.preventDefault();
   if (ONCE.has(el.dataset.a)) { if (el.disabled) return; el.disabled = true; setTimeout(() => { el.disabled = false; }, 4000); } f(el, ev); });
 document.addEventListener('change', ev => { const tg = ev.target.closest('[data-toggle]'); if (tg) { const box = $(tg.dataset.toggle); if (box) box.hidden = !tg.checked; }
@@ -1020,17 +1036,27 @@ const FORMS = {
     if (error) return toast(/already|exists|registered/i.test(error.message || '') ? t('linkTaken') : errText(error));
     S.linkPhone = p; toast(t('codeSentWa')); profileForm(); },
   linkcancel() { S.linkPhone = null; profileForm(); },
-  async 'f-adm-ads'() { const { error } = await sb.rpc('nj_admin_set', { p_key: 'ads_enabled', p_value: $('ad-on').checked }); if (error) return toast(errText(error)); S.pub = null; toast(t('saved')); adminAds(); },
+  async 'f-adm-ads'() { let { error } = await sb.rpc('nj_admin_set', { p_key: 'ads_enabled', p_value: $('ad-on').checked }); if (error) return toast(errText(error));
+    ({ error } = await sb.rpc('nj_admin_set', { p_key: 'video_uploads', p_value: $('ad-vu').checked })); if (error) return toast(errText(error)); S.pub = null; toast(t('saved')); adminAds(); },
   async 'f-ad'(f) { const link = $('ad-li').value.trim(); if (link && !/^https:\/\/\S+$/.test(link)) return toast(t('adBadLink'));
+    const video = $('ad-vi').value.trim(); if (video && !ytId(video)) return toast(t('adBadVideo'));
     const places = [...document.querySelectorAll('input[name=ad-pl]:checked')].map(x => x.value); if (!places.length) return toast(t('adPickPlace'));
     const p = { id: f.dataset.id || null, sponsor: $('ad-sp').value, title: $('ad-ti').value, body: $('ad-bo').value, link_url: link, link_label: $('ad-ll').value,
-      places, starts_on: $('ad-st').value, ends_on: $('ad-en').value, active: $('ad-ac').checked };
+      video_url: video, places, starts_on: $('ad-st').value, ends_on: $('ad-en').value, active: $('ad-ac').checked };
+    const vfile = $('ad-vf') && $('ad-vf').files[0], old = (S.adminAds || []).find(x => x.id === f.dataset.id) || {};
+    if (vfile && video) return toast(t('adOneVideo'));
+    if (vfile && (vfile.type !== 'video/mp4' || vfile.size > 5242880)) return toast(t('adVideoTooBig'));
     const file = $('ad-im').files[0], btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    if (vfile) { const vp = 'ads/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.mp4';
+      const vu = await sb.storage.from('nj-ads').upload(vp, vfile, { contentType: 'video/mp4', upsert: false }); if (vu.error) { btn.disabled = false; return toast(errText(vu.error)); } p.video_path = vp; }
+    else if (video || ($('ad-vfx') && $('ad-vfx').checked)) p.video_path = '';
+    const dropVideo = old.video_path && p.video_path !== undefined && p.video_path !== old.video_path ? old.video_path : null;
     if (file) { if (file.size > 1048576) { btn.disabled = false; return toast(t('adTooBig')); }
       const path = 'ads/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
       const up = await sb.storage.from('nj-ads').upload(path, file, { contentType: file.type, upsert: false }); if (up.error) { btn.disabled = false; return toast(up.error.message); } p.image_path = path; }
     else if ($('ad-imx') && $('ad-imx').checked) p.image_path = '';
-    const { error } = await sb.rpc('nj_admin_ad_save', { p }); btn.disabled = false; if (error) return toast(errText(error)); modal(''); toast(t('saved')); adminAds(); },
+    const { error } = await sb.rpc('nj_admin_ad_save', { p }); btn.disabled = false; if (error) return toast(errText(error));
+    if (dropVideo) sb.storage.from('nj-ads').remove([dropVideo]); modal(''); toast(t('saved')); adminAds(); },
   async 'f-adm-wa'() { const mode = document.querySelector('input[name=ad-cm]:checked').value;
     const codes = [...new Set($('ad-codes').value.split(/[^0-9]+/).filter(Boolean))];
     if (mode === 'list' && !codes.length) return toast(t('adminCodesNeeded'));
