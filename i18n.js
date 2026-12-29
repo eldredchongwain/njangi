@@ -575,3 +575,32 @@ Object.assign(window.NJ_T.pcm, {
 });
 Object.assign(window.NJ_LED.en, { bid_shared: 'Bid of {amount} on round {round} shared with members still waiting ({per_hand} per hand)', vote_linked_meeting: 'Vote “{question}” will be decided at the meeting on {date}' });
 Object.assign(window.NJ_LED.fr, { bid_shared: 'Enchère de {amount} au tour {round} partagée entre les membres qui attendent ({per_hand} par main)', vote_linked_meeting: 'Le vote « {question} » sera décidé à la réunion du {date}' });
+
+/* ───────────── 017: adverts ───────────── */
+Object.assign(window.NJ_T.en, {
+  adsT: 'Offers', adLabel: 'Sponsored', adOpen: 'Find out more', adNone: 'No offers right now.',
+  adsSafe: 'Offers from NjangiKwat partners. NjangiKwat never asks you to pay your njangi, or share your PIN or a code, through an advert.',
+  adsAdminT: 'Adverts', adsOn: 'Show adverts in the app', adsOnHint: 'One switch for everyone. Off: no advert shows anywhere. Only view and tap counts are kept, never who saw what.',
+  adNew: 'New advert', adNoneAdmin: 'No adverts yet.', adActive: 'Showing', adPaused: 'Paused', adViews: 'views', adClicks: 'taps',
+  adDelete: 'Delete', adDeleteAsk: 'Delete the advert “{title}”? This cannot be undone.', edit: 'Edit', saved: 'Saved',
+  adSponsor: 'Advertiser', adTitle: 'Headline', adBody: 'Text (up to 280 characters)', adLink: 'Link (https://…)', adLinkLabel: 'Button words',
+  adImage: 'Picture (JPG, PNG or WebP, up to 1 MB)', adImageRemove: 'Remove the picture', adWhere: 'Where it shows',
+  adPl_page: 'Offers page', adPl_home: 'Home card', adPl_group: 'Group card', adFrom: 'From (optional)', adTo: 'Until (optional)',
+  adBadLink: 'The link must start with https://', adPickPlace: 'Choose at least one place.', adTooBig: 'The picture is over 1 MB.'
+});
+Object.assign(window.NJ_T.fr, {
+  adsT: 'Offres', adLabel: 'Sponsorisé', adOpen: 'En savoir plus', adNone: 'Pas d’offre pour le moment.',
+  adsSafe: 'Offres des partenaires de NjangiKwat. NjangiKwat ne te demande jamais de payer ta njangi, ni de donner ton code secret ou un code reçu, par une publicité.',
+  adsAdminT: 'Publicités', adsOn: 'Afficher les publicités dans l’appli', adsOnHint: 'Un seul bouton pour tout le monde. Éteint : aucune publicité nulle part. Seuls les nombres de vues et de clics sont gardés, jamais qui a vu quoi.',
+  adNew: 'Nouvelle publicité', adNoneAdmin: 'Pas encore de publicité.', adActive: 'En ligne', adPaused: 'En pause', adViews: 'vues', adClicks: 'clics',
+  adDelete: 'Supprimer', adDeleteAsk: 'Supprimer la publicité « {title} » ? C’est définitif.', edit: 'Modifier', saved: 'Enregistré',
+  adSponsor: 'Annonceur', adTitle: 'Titre', adBody: 'Texte (280 caractères au plus)', adLink: 'Lien (https://…)', adLinkLabel: 'Texte du bouton',
+  adImage: 'Image (JPG, PNG ou WebP, 1 Mo au plus)', adImageRemove: 'Retirer l’image', adWhere: 'Où elle s’affiche',
+  adPl_page: 'Page Offres', adPl_home: 'Carte d’accueil', adPl_group: 'Carte dans les groupes', adFrom: 'Du (facultatif)', adTo: 'Au (facultatif)',
+  adBadLink: 'Le lien doit commencer par https://', adPickPlace: 'Choisis au moins un endroit.', adTooBig: 'L’image dépasse 1 Mo.'
+});
+Object.assign(window.NJ_T.pcm, {
+  adsT: 'Offers', adLabel: 'Sponsored', adOpen: 'Check am', adNone: 'No offer now.',
+  adsSafe: 'Offers from NjangiKwat partners. NjangiKwat no go ever ask you pay your njangi, or give your PIN or code, through advert.',
+  edit: 'Change', saved: 'E don save'
+});

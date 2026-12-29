@@ -133,6 +133,7 @@ function route() { const p = location.hash.slice(1).split('/');
   if (p[0] === 'g') return { name: 'group', id: p[1], tab: p[2] || 'round' };
   if (p[0] === 'me') return { name: 'me' };
   if (p[0] === 'admin') return { name: 'admin' };
+  if (p[0] === 'ads') return { name: 'ads' };
   if (p[0] === 'terms' || p[0] === 'privacy') return { name: p[0] };
   return { name: 'home' }; }
 addEventListener('hashchange', go);
@@ -151,6 +152,7 @@ async function go() {
     const { data, error } = await sb.rpc('nj_join', { p_code: code }); if (error) { toast(errText(error)); location.hash = 'home'; return; } location.hash = 'g/' + data + '/members'; return; }
   if (r.name === 'me') return profileForm();
   if (r.name === 'admin') return adminPage();
+  if (r.name === 'ads') return adsPage();
   if (r.name === 'group') return openGroup(r.id, r.tab);
   return home(); }
 function setTabs(html) { $('tabs').innerHTML = html || ''; showHow(); }
@@ -207,6 +209,48 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); const p = S.profile
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
    ${hasPin ? `<button type="button" class="ghost" data-a="rmpin">${esc(t('removePin'))}</button>` : `<label>${esc(t('pin'))}<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label><button class="sun" type="submit">${esc(t('setPin'))}</button>`}</form></div>` : ''}</div>`;
   if (S.profile && !S.offline) { loadDevices(); pinCard(); sb.rpc('nj_is_app_admin').then(({ data }) => { if (data && $('devices')) $('devices').insertAdjacentHTML('beforebegin', `<div class="card stack"><h2>${esc(t('adminT'))}</h2><p class="mut m0">${esc(t('adminHint'))}</p><a class="btn sun" href="#admin">${esc(t('adminOpen'))}</a></div>`); }); } }
+/* ───────────── adverts: added by the app admin only; one switch turns them on or off for everyone; only counts are kept ───────────── */
+const adsSeen = new Set();
+const adImg = p => p ? sb.storage.from('nj-ads').getPublicUrl(p).data.publicUrl : '';
+function adCard(ad, place) { return `<div class="card adcard stack">
+  <div class="sec m0"><span class="chip neu">${esc(t('adLabel'))}</span><span class="mut small">${esc(ad.sponsor)}</span></div>
+  ${ad.image_path ? `<img class="adimg" src="${esc(adImg(ad.image_path))}" alt="${esc(ad.title)}" loading="lazy">` : ''}
+  <h3 class="m0">${esc(ad.title)}</h3>${ad.body ? `<p class="m0">${esc(ad.body)}</p>` : ''}
+  ${ad.link_url ? `<div><a class="btn sun sm" href="${esc(ad.link_url)}" target="_blank" rel="noopener sponsored" data-a="adgo" data-id="${esc(ad.id)}" data-place="${place}">${esc(ad.link_label || t('adOpen'))}</a></div>` : ''}</div>`; }
+async function fillAds(place, slotId, many) { const el = $(slotId); if (!el || S.offline) return;
+  const pub = await pubSettings(); if (pub.ads_enabled !== true) { el.innerHTML = ''; return; }
+  const { data } = await sb.rpc('nj_ads_list', { p_place: place }); const list = Array.isArray(data) ? data : [];
+  const box = $(slotId); if (!box) return;
+  const pick = many ? list : list.length ? [list[Math.floor(Date.now() / 36e5) % list.length]] : []; // one card, a different one each hour
+  box.innerHTML = pick.map(ad => adCard(ad, place)).join('') || (many ? `<div class="card mut">${esc(t('adNone'))}</div>` : '');
+  pick.forEach(ad => { const k = ad.id + place; if (!adsSeen.has(k)) { adsSeen.add(k); sb.rpc('nj_ad_event', { p_ad: ad.id, p_place: place, p_click: false }); } }); }
+async function adsPage() { setTabs(`<a href="#home">←</a><a class="on" href="#ads">${esc(t('adsT'))}</a>`);
+  $('view').innerHTML = `<div class="sec"><h2 style="font-size:26px">${esc(t('adsT'))}</h2></div><p class="note small">${esc(t('adsSafe'))}</p><div id="ad-page" class="cards"><div class="card mut">…</div></div>`;
+  fillAds('page', 'ad-page', true); }
+async function adminAds() { const box = $('adm-ads'); if (!box) return;
+  const { data: d, error } = await sb.rpc('nj_admin_ads'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
+  S.adminAds = d.ads || [];
+  const place = p => p.map(x => t('adPl_' + x)).join(' · ');
+  const rows = S.adminAds.map(ad => `<tr><td><b>${esc(ad.title)}</b><div class="mut small">${esc(ad.sponsor)} · ${esc(place(ad.places))}${ad.starts_on || ad.ends_on ? ` · ${esc(ad.starts_on ? nice(ad.starts_on) : '…')} → ${esc(ad.ends_on ? nice(ad.ends_on) : '…')}` : ''}</div></td>
+    <td><span class="chip ${ad.active ? 'ok' : 'neu'}">${esc(ad.active ? t('adActive') : t('adPaused'))}</span></td><td class="small">${ad.views} ${esc(t('adViews'))}<br>${ad.clicks} ${esc(t('adClicks'))}</td>
+    <td><div class="acts nowrap"><button class="ghost sm" data-a="adedit" data-id="${esc(ad.id)}">${esc(t('edit'))}</button><button class="ghost sm" data-a="addel" data-id="${esc(ad.id)}">${esc(t('adDelete'))}</button></div></td></tr>`).join('');
+  box.innerHTML = `<form id="f-adm-ads" class="card stack"><div class="sec m0"><h2>${esc(t('adsAdminT'))}</h2><button class="sun sm" type="button" data-a="adnew">+ ${esc(t('adNew'))}</button></div>
+    <label class="chk"><input type="checkbox" id="ad-on" ${d.enabled ? 'checked' : ''}>${esc(t('adsOn'))}</label><p class="mut small m0">${esc(t('adsOnHint'))}</p>
+    <div class="acts"><button class="pri sm" type="submit">${esc(t('save'))}</button></div>
+    ${rows ? `<div class="scroll"><table>${rows}</table></div>` : `<p class="mut m0">${esc(t('adNoneAdmin'))}</p>`}</form>`; }
+function adForm(ad) { ad = ad || { places: ['page', 'home'], active: true };
+  modal(`<form id="f-ad" class="stack" data-id="${esc(ad.id || '')}"><h3 class="m0">${esc(ad.id ? t('edit') : t('adNew'))}</h3>
+  <label>${esc(t('adSponsor'))}<input id="ad-sp" required maxlength="60" value="${esc(ad.sponsor || '')}"></label>
+  <label>${esc(t('adTitle'))}<input id="ad-ti" required maxlength="80" value="${esc(ad.title || '')}"></label>
+  <label>${esc(t('adBody'))}<textarea id="ad-bo" maxlength="280" rows="3">${esc(ad.body || '')}</textarea></label>
+  <div class="two"><label>${esc(t('adLink'))}<input id="ad-li" type="url" inputmode="url" placeholder="https://" value="${esc(ad.link_url || '')}"></label>
+  <label>${esc(t('adLinkLabel'))}<input id="ad-ll" maxlength="30" placeholder="${esc(t('adOpen'))}" value="${esc(ad.link_label || '')}"></label></div>
+  <label>${esc(t('adImage'))}<input id="ad-im" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  ${ad.image_path ? `<label class="chk"><input type="checkbox" id="ad-imx">${esc(t('adImageRemove'))}</label>` : ''}
+  <fieldset class="stack"><legend>${esc(t('adWhere'))}</legend>${['page', 'home', 'group'].map(p => `<label class="chk"><input type="checkbox" name="ad-pl" value="${p}" ${ad.places.includes(p) ? 'checked' : ''}>${esc(t('adPl_' + p))}</label>`).join('')}</fieldset>
+  <div class="two"><label>${esc(t('adFrom'))}<input id="ad-st" type="date" value="${esc(ad.starts_on || '')}"></label><label>${esc(t('adTo'))}<input id="ad-en" type="date" value="${esc(ad.ends_on || '')}"></label></div>
+  <label class="chk"><input type="checkbox" id="ad-ac" ${ad.active ? 'checked' : ''}>${esc(t('adActive'))}</label>
+  ${btns(t('save'))}</form>`); }
 async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#admin">${esc(t('adminT'))}</a>`);
   const { data: o, error } = await sb.rpc('nj_admin_overview');
   if (error) { $('view').innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
@@ -224,8 +268,8 @@ async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#
     <div class="card stack"><h2>${esc(t('adminStatsT'))}</h2>
     <table><tr><td>${esc(t('adminUsers'))}</td><td>${o.users}</td></tr><tr><td>${esc(t('adminGroups'))}</td><td>${o.groups} (${o.groups_running} ${esc(t('adminRunning'))})</td></tr>
     <tr><td>${esc(t('adminCodes24'))}</td><td>${o.codes_24h}</td></tr><tr><td>${esc(t('adminCodes1h'))}</td><td>${o.codes_1h} / 300</td></tr></table>
-    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
-  loadInsights(); }
+    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="adm-ads" class="mt8"></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
+  adminAds(); loadInsights(); }
 const moneyText = m => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).map(([c, v]) => fmt(v, c)).join(' · ') || '0';
 function barChart(title, months, key, fmtv) { // one series, one hue: a bar per month, value on hover and on the highest and latest bars
   const vals = months.map(m => +(typeof key === 'function' ? key(m) : m[key]) || 0), max = Math.max(1, ...vals), W = 360, H = 150, top = 18, base = 122, bw = W / vals.length;
@@ -303,10 +347,12 @@ function renderHome(uid, { mine, pays, rounds }, devs, quick) {
   const devBanner = S.offline || quick ? '' : newDeviceBanner(devs);
   $('view').innerHTML = `${S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : ''}${devBanner}${pushNudge}
   <div class="sec"><h2 style="font-size:26px">${esc(t('home'))}</h2><span class="acts" id="home-acts"><a class="btn ghost sm" href="#me">${esc(S.profile?.full_name || '')}</a></span></div>
-  <div class="cards">${cards || `<div class="card"><p class="m0">${esc(t('noGroups'))}</p></div>`}</div>
+  <div class="cards">${cards || `<div class="card"><p class="m0">${esc(t('noGroups'))}</p></div>`}</div><div id="ad-home" class="mt8"></div>
   <div class="two" style="margin-top:20px"><button class="pri" data-a="newgroup">${esc(t('create'))}</button>
   <form id="f-join" class="acts nowrap"><input id="j-code" placeholder="${esc(t('joinCode'))}" maxlength="10" style="text-transform:uppercase" aria-label="${esc(t('joinCode'))}"><button class="sun" type="submit">${esc(t('joinBtn'))}</button></form></div>`;
   if (keep) { $('j-code').value = keep; if (focused) $('j-code').focus(); }
+  if (!quick && !S.offline) pubSettings().then(pub => { if (pub.ads_enabled !== true || route().name !== 'home') return; const box = $('home-acts');
+    if (box && !$('home-ads')) box.insertAdjacentHTML('afterbegin', `<a id="home-ads" class="btn ghost sm" href="#ads">${esc(t('adsT'))}</a>`); fillAds('home', 'ad-home'); });
   if (!quick && home.admin) { const box = $('home-acts'); if (box && !$('home-admin')) box.insertAdjacentHTML('afterbegin', `<a id="home-admin" class="btn sun sm" href="#admin">${esc(t('adminT'))}</a>`); } }
 
 function groupForm(g, locked) { g = g || { host_token: 0, post_mode: 'appoint', join_mode: 'officer', name: '', kind: 'rotation', currency: 'XAF', amount: 10000, freq: 'monthly', start_date: today(), late_fine: 500, late_grace_days: 0, absence_fine: 0, deposit: 0, social_amount: 0, require_guarantor: false, loans_enabled: false, loan_rate: 5, loan_late_fine: 0, loan_cap: 0, loan_guarantor: false, rules: '' };
@@ -424,7 +470,9 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const head = `<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status === 'active' ? 'ok' : G.g.status === 'done' ? 'neu' : 'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
   const view = { round: vRound, members: vMembers, savings: vSavings, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
+    + ((S.tab || 'round') === 'round' ? '<div id="ad-group" class="mt8"></div>' : '')
     + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
+  if ((S.tab || 'round') === 'round') fillAds('group', 'ad-group');
   watermark(G.me && ['active', 'left'].includes(G.me.status) ? `${G.me.display_name} · ${stamp()}` : null); }
 /* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
 function watermark(text) { let el = $('wm');
@@ -929,6 +977,13 @@ const A = {
   minprint(el) { printDoc(minutesHtml(S.g.meetings.find(x => x.id === el.dataset.id))); }
 };
 const ONCE = new Set(['savconfirm', 'loanguar', 'sharegot', 'minapprove', 'acceptterms', 'confirmpay', 'apppayout', 'recvpayout', 'socconfirm', 'socdecide', 'socrecv', 'vote', 'finepaid', 'loandecide', 'loandisb', 'loanack', 'repconfirm', 'acceptrules', 'guar', 'deposit', 'role', 'setguar']);
+Object.assign(A, {
+  adgo(el) { sb.rpc('nj_ad_event', { p_ad: el.dataset.id, p_place: el.dataset.place, p_click: true }); },
+  adnew() { adForm(); },
+  adedit(el) { adForm((S.adminAds || []).find(x => x.id === el.dataset.id)); },
+  async addel(el) { const ad = (S.adminAds || []).find(x => x.id === el.dataset.id); if (!ad || !confirm(t('adDeleteAsk').replace('{title}', ad.title))) return;
+    const { error } = await sb.rpc('nj_admin_ad_delete', { p_id: ad.id }); if (error) return toast(errText(error));
+    if (ad.image_path) sb.storage.from('nj-ads').remove([ad.image_path]); adminAds(); } });
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const f = A[el.dataset.a]; if (!f) return; if (el.dataset.a !== 'ovclose' && el.tagName !== 'A') ev.preventDefault();
   if (ONCE.has(el.dataset.a)) { if (el.disabled) return; el.disabled = true; setTimeout(() => { el.disabled = false; }, 4000); } f(el, ev); });
 document.addEventListener('change', ev => { const tg = ev.target.closest('[data-toggle]'); if (tg) { const box = $(tg.dataset.toggle); if (box) box.hidden = !tg.checked; }
@@ -965,6 +1020,17 @@ const FORMS = {
     if (error) return toast(/already|exists|registered/i.test(error.message || '') ? t('linkTaken') : errText(error));
     S.linkPhone = p; toast(t('codeSentWa')); profileForm(); },
   linkcancel() { S.linkPhone = null; profileForm(); },
+  async 'f-adm-ads'() { const { error } = await sb.rpc('nj_admin_set', { p_key: 'ads_enabled', p_value: $('ad-on').checked }); if (error) return toast(errText(error)); S.pub = null; toast(t('saved')); adminAds(); },
+  async 'f-ad'(f) { const link = $('ad-li').value.trim(); if (link && !/^https:\/\/\S+$/.test(link)) return toast(t('adBadLink'));
+    const places = [...document.querySelectorAll('input[name=ad-pl]:checked')].map(x => x.value); if (!places.length) return toast(t('adPickPlace'));
+    const p = { id: f.dataset.id || null, sponsor: $('ad-sp').value, title: $('ad-ti').value, body: $('ad-bo').value, link_url: link, link_label: $('ad-ll').value,
+      places, starts_on: $('ad-st').value, ends_on: $('ad-en').value, active: $('ad-ac').checked };
+    const file = $('ad-im').files[0], btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    if (file) { if (file.size > 1048576) { btn.disabled = false; return toast(t('adTooBig')); }
+      const path = 'ads/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const up = await sb.storage.from('nj-ads').upload(path, file, { contentType: file.type, upsert: false }); if (up.error) { btn.disabled = false; return toast(up.error.message); } p.image_path = path; }
+    else if ($('ad-imx') && $('ad-imx').checked) p.image_path = '';
+    const { error } = await sb.rpc('nj_admin_ad_save', { p }); btn.disabled = false; if (error) return toast(errText(error)); modal(''); toast(t('saved')); adminAds(); },
   async 'f-adm-wa'() { const mode = document.querySelector('input[name=ad-cm]:checked').value;
     const codes = [...new Set($('ad-codes').value.split(/[^0-9]+/).filter(Boolean))];
     if (mode === 'list' && !codes.length) return toast(t('adminCodesNeeded'));
