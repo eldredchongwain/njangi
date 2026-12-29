@@ -628,3 +628,47 @@ Object.assign(window.NJ_T.fr.err, { video_off: 'L’envoi de vidéos est éteint
 Object.assign(window.NJ_T.en, { navHome: 'Home', navMain: 'Main', navMoney: 'Money', navMore: 'More', navMe: 'Me' });
 Object.assign(window.NJ_T.fr, { navHome: 'Accueil', navMain: 'Menu principal', navMoney: 'Argent', navMore: 'Plus', navMe: 'Moi' });
 Object.assign(window.NJ_T.pcm, { navHome: 'Home', navMain: 'Main', navMoney: 'Money', navMore: 'More', navMe: 'Me' });
+
+/* ───────────── 020: group plans ───────────── */
+Object.assign(window.NJ_T.en, {
+  planT: 'NjangiKwat plan', planSt_free: 'Free access', planSt_small: 'Free (small group)', planSt_active: 'Paid', planSt_trial: 'Free trial', planSt_grace: 'Renew soon', planSt_expired: 'Ended', planSt_off: 'Off',
+  planFree: 'This group has free access to NjangiKwat.', planSmall: 'Groups of up to {n} members use NjangiKwat for free.', planActive: 'Paid until {date}.', planTrial: 'Free trial until {date}.',
+  planGrace: 'The plan has ended. Everything still works until {date}; renew to keep starting new cycles.', planExpired: 'The plan has ended. Everything already started keeps working, but a new draw or cycle waits until it is renewed.',
+  planWhat: 'One plan for the whole group, paid by the president or treasurer. Members never pay NjangiKwat. Your records always stay, even if the plan ends.',
+  planPay: 'Pay for', planMonths1: '1 month', planMonths3: '3 months', planMonths12: '12 months', planCard: 'Card', planPhone: 'MoMo / Orange Money number',
+  planGo: 'Continue to secure payment', planSafe: 'You pay on Flutterwave’s secure page. NjangiKwat never sees your PIN or card number.',
+  planPrice: 'Price: {price} a month.', planAskOfficer: 'The president or treasurer can renew it.', planRenew: 'Renew the plan',
+  planOpening: 'Opening the payment page…', planChecking: 'Checking your payment…', planPaidOk: 'Payment received. Thank you!', planPaidFail: 'The payment did not go through. Nothing was taken.',
+  planPending: 'Payment still being confirmed. Check again in a few minutes.', planBadPhone: 'Enter the MoMo or Orange Money number, like 6XX XX XX XX.',
+  payAdminT: 'Payments and group plans', payOn: 'Turn on group plans and payments', payOnHint: 'Off: nobody sees plans or prices and nothing is limited. On: every group starts its free trial today.',
+  payTrial: 'Free trial (days)', payGrace: 'Extra days after a plan ends', payFreeMembers: 'Free for groups of up to (members)', payFreeMembersHint: '0 = no free size. Example: 5 lets groups of 5 or fewer use it for free.',
+  payRevenue: 'Received', payPrices: 'Prices by currency', payPricesHint: 'Each group pays in its own currency. A group whose currency has no price cannot pay yet.',
+  payCurrency: 'Currency (3 letters)', payMonthly: 'Price per month', payYearly: 'Price for 12 months (optional)', payPriceSave: 'Save price', payPriceBad: 'Enter a 3-letter currency and a monthly price.',
+  payPriceDelAsk: 'Remove the {cur} price?', payMonth: 'month', payYear: 'year', payGroups: 'Groups', payPaidTo: 'paid to', payTrialTo: 'trial to',
+  payFree: 'Give free access', payUnfree: 'Remove free access', payFreeAsk: 'Give {name} free access?', payUnfreeAsk: 'Remove free access from {name}?'
+});
+Object.assign(window.NJ_T.en.err, { plan_expired: 'The group’s NjangiKwat plan has ended. The president or treasurer can renew it in Setup.', payments_off: 'Payments are not switched on yet.',
+  momo_xaf_only: 'MoMo and Orange Money work for groups in FCFA. Use a card.', too_fast: 'A payment was just started. Wait two minutes.', not_configured: 'Payments are not set up yet.',
+  bad_phone: 'Check the phone number.', provider_error: 'The payment page could not open. Try again later.' });
+Object.assign(window.NJ_T.fr, {
+  planT: 'Abonnement NjangiKwat', planSt_free: 'Accès gratuit', planSt_small: 'Gratuit (petit groupe)', planSt_active: 'Payé', planSt_trial: 'Essai gratuit', planSt_grace: 'À renouveler', planSt_expired: 'Terminé', planSt_off: 'Éteint',
+  planFree: 'Ce groupe a un accès gratuit à NjangiKwat.', planSmall: 'Les groupes de {n} membres ou moins utilisent NjangiKwat gratuitement.', planActive: 'Payé jusqu’au {date}.', planTrial: 'Essai gratuit jusqu’au {date}.',
+  planGrace: 'L’abonnement est terminé. Tout marche encore jusqu’au {date} ; renouvelle pour continuer à lancer de nouveaux cycles.', planExpired: 'L’abonnement est terminé. Ce qui est commencé continue, mais un nouveau tirage ou cycle attend le renouvellement.',
+  planWhat: 'Un seul abonnement pour tout le groupe, payé par le président ou le trésorier. Les membres ne paient jamais NjangiKwat. Vos données restent toujours, même si l’abonnement se termine.',
+  planPay: 'Payer pour', planMonths1: '1 mois', planMonths3: '3 mois', planMonths12: '12 mois', planCard: 'Carte', planPhone: 'Numéro MoMo / Orange Money',
+  planGo: 'Continuer vers le paiement sécurisé', planSafe: 'Tu paies sur la page sécurisée de Flutterwave. NjangiKwat ne voit jamais ton code ni ta carte.',
+  planPrice: 'Prix : {price} par mois.', planAskOfficer: 'Le président ou le trésorier peut le renouveler.', planRenew: 'Renouveler',
+  planOpening: 'Ouverture de la page de paiement…', planChecking: 'Vérification du paiement…', planPaidOk: 'Paiement reçu. Merci !', planPaidFail: 'Le paiement n’a pas abouti. Rien n’a été pris.',
+  planPending: 'Paiement en cours de confirmation. Revérifie dans quelques minutes.', planBadPhone: 'Entre le numéro MoMo ou Orange Money, comme 6XX XX XX XX.',
+  payAdminT: 'Paiements et abonnements', payOn: 'Activer les abonnements et paiements', payOnHint: 'Éteint : personne ne voit d’abonnement ni de prix, rien n’est limité. Allumé : chaque groupe commence son essai gratuit aujourd’hui.',
+  payTrial: 'Essai gratuit (jours)', payGrace: 'Jours en plus après la fin', payFreeMembers: 'Gratuit pour les groupes jusqu’à (membres)', payFreeMembersHint: '0 = pas de gratuité par taille. Exemple : 5 rend gratuits les groupes de 5 ou moins.',
+  payRevenue: 'Reçu', payPrices: 'Prix par monnaie', payPricesHint: 'Chaque groupe paie dans sa monnaie. Un groupe dont la monnaie n’a pas de prix ne peut pas encore payer.',
+  payCurrency: 'Monnaie (3 lettres)', payMonthly: 'Prix par mois', payYearly: 'Prix pour 12 mois (facultatif)', payPriceSave: 'Enregistrer le prix', payPriceBad: 'Entre une monnaie de 3 lettres et un prix mensuel.',
+  payPriceDelAsk: 'Retirer le prix en {cur} ?', payMonth: 'mois', payYear: 'an', payGroups: 'Groupes', payPaidTo: 'payé au', payTrialTo: 'essai au',
+  payFree: 'Donner l’accès gratuit', payUnfree: 'Retirer l’accès gratuit', payFreeAsk: 'Donner l’accès gratuit à {name} ?', payUnfreeAsk: 'Retirer l’accès gratuit à {name} ?'
+});
+Object.assign(window.NJ_T.fr.err, { plan_expired: 'L’abonnement NjangiKwat du groupe est terminé. Le président ou le trésorier peut le renouveler dans Réglages.', payments_off: 'Les paiements ne sont pas encore activés.',
+  momo_xaf_only: 'MoMo et Orange Money marchent pour les groupes en FCFA. Utilise une carte.', too_fast: 'Un paiement vient d’être lancé. Attends deux minutes.', not_configured: 'Les paiements ne sont pas encore configurés.',
+  bad_phone: 'Vérifie le numéro.', provider_error: 'La page de paiement n’a pas pu s’ouvrir. Réessaie plus tard.' });
+Object.assign(window.NJ_T.pcm, { planT: 'NjangiKwat plan', planWhat: 'One plan for the whole group; na president or treasurer di pay am. Members no di pay NjangiKwat. Your records no go loss.',
+  planGo: 'Go pay for safe page', planAskOfficer: 'President or treasurer fit renew am.' });

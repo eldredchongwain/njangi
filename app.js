@@ -229,6 +229,37 @@ function profileForm() { setTabs(`<a href="#home">←</a>`); if (S.profile) user
   <form id="f-pin" class="card stack"><h2>${esc(t('lock'))}</h2><p class="mut m0">${esc(t('lockHint'))}</p>
    ${hasPin ? `<button type="button" class="ghost" data-a="rmpin">${esc(t('removePin'))}</button>` : `<label>${esc(t('pin'))}<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" required></label><button class="sun" type="submit">${esc(t('setPin'))}</button>`}</form></div>` : ''}</div>`;
   if (S.profile && !S.offline) { loadDevices(); pinCard(); sb.rpc('nj_is_app_admin').then(({ data }) => { if (data && $('devices')) $('devices').insertAdjacentHTML('beforebegin', `<div class="card stack"><h2>${esc(t('adminT'))}</h2><p class="mut m0">${esc(t('adminHint'))}</p><a class="btn sun" href="#admin">${esc(t('adminOpen'))}</a></div>`); }); } }
+/* ───────────── group plans (switched off until the admin turns payments on) ───────────── */
+const money = (n, cur) => fmt(n, cur);
+async function loadPlan() { const G = S.g; if (!G) return; const gid = G.g.id;
+  const { data: p } = await sb.rpc('nj_group_plan', { g: gid }); if (!p || !S.g || S.g.g.id !== gid) return; G.plan = p;
+  const note = $('plan-note'), card = $('plan-card'); if (p.status === 'off') { if (note) note.innerHTML = ''; if (card) card.innerHTML = ''; return; }
+  if (note) note.innerHTML = ['grace', 'expired'].includes(p.status) || (p.status === 'trial' && p.until && daysTo(p.until) <= 7)
+    ? `<div class="note ${p.status === 'expired' ? 'warn' : ''} mt8">${esc(planLine(p))} ${p.can_pay ? `<a href="#g/${esc(gid)}/setup">${esc(t('planRenew'))}</a>` : esc(t('planAskOfficer'))}</div>` : '';
+  if (card) card.innerHTML = planCard(p); }
+const daysTo = d => Math.round((new Date(d + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5);
+function planLine(p) { const d = p.until ? nice(p.until) : '';
+  return { free: t('planFree'), small: t('planSmall').replace('{n}', p.free_members), active: t('planActive').replace('{date}', d), trial: t('planTrial').replace('{date}', d),
+    grace: t('planGrace').replace('{date}', p.grace_until ? nice(p.grace_until) : ''), expired: t('planExpired') }[p.status] || ''; }
+function planCard(p) { const G = S.g, xaf = p.currency === 'XAF';
+  const chip = { free: 'ok', small: 'ok', active: 'ok', trial: 'due', grace: 'late', expired: 'bad' }[p.status] || 'neu';
+  const opts = [1, 3, 12].map(m => { const amt = m === 12 && p.yearly ? p.yearly : p.monthly * m;
+    return `<label class="chk"><input type="radio" name="pl-m" value="${m}" ${m === 3 ? 'checked' : ''}>${esc(t('planMonths' + m))} · <b>${esc(money(amt, p.currency))}</b></label>`; }).join('');
+  return `<form id="f-gplan" class="card stack"><div class="sec m0"><h2>${esc(t('planT'))}</h2><span class="chip ${chip}">${esc(t('planSt_' + p.status))}</span></div>
+    <p class="m0">${esc(planLine(p))}</p><p class="mut small m0">${esc(t('planWhat'))}</p>
+    ${p.can_pay && !['free', 'small'].includes(p.status) ? `<fieldset class="stack"><legend>${esc(t('planPay'))}</legend>${opts}</fieldset>
+      <div class="acts">${xaf ? `<label class="chk"><input type="radio" name="pl-w" value="momo" checked>MTN MoMo / Orange Money</label>` : ''}<label class="chk"><input type="radio" name="pl-w" value="card" ${xaf ? '' : 'checked'}>${esc(t('planCard'))}</label></div>
+      ${xaf ? `<label>${esc(t('planPhone'))}<input id="pl-ph" type="tel" inputmode="tel" placeholder="6XX XX XX XX" value="${esc((S.profile && S.profile.phone || '').replace(/^\+?237/, ''))}"></label>` : ''}
+      <div class="acts"><button class="pri" type="submit">${esc(t('planGo'))}</button></div><p class="mut small m0">${esc(t('planSafe'))}</p>`
+    : p.monthly ? `<p class="mut small m0">${esc(t('planPrice').replace('{price}', money(p.monthly, p.currency)))}${p.can_pay ? '' : ' ' + esc(t('planAskOfficer'))}</p>` : ''}</form>`; }
+// coming back from Flutterwave's page: ?plan=<payment id>
+async function planReturn() { const id = new URLSearchParams(location.search).get('plan'); if (!id || !/^[0-9a-f-]{36}$/i.test(id) || !S.session) return;
+  history.replaceState(null, '', location.pathname + location.hash); toast(t('planChecking'));
+  for (let i = 0; i < 6; i++) { const { data, error } = await sb.functions.invoke('nj-sub-pay', { body: { action: 'check', payment_id: id } });
+    if (error || !data) break; if (data.status === 'paid' || data.status === 'failed') { toast(t(data.status === 'paid' ? 'planPaidOk' : 'planPaidFail'));
+      if (data.group_id) location.hash = 'g/' + data.group_id + '/setup'; if (S.g) loadPlan(); return; }
+    await new Promise(r => setTimeout(r, 5000)); }
+  toast(t('planPending')); }
 /* ───────────── adverts: added by the app admin only; one switch turns them on or off for everyone; only counts are kept ───────────── */
 const adsSeen = new Set();
 const adImg = p => p ? sb.storage.from('nj-ads').getPublicUrl(p).data.publicUrl : '';
@@ -254,6 +285,24 @@ async function fillAds(place, slotId, many) { const el = $(slotId); if (!el || S
 async function adsPage() { setTabs(`<a href="#home">←</a><a class="on" href="#ads">${esc(t('adsT'))}</a>`); userBnav('ads');
   $('view').innerHTML = `<div class="sec"><h2 style="font-size:26px">${esc(t('adsT'))}</h2></div><p class="note small">${esc(t('adsSafe'))}</p><div id="ad-page" class="cards"><div class="card mut">…</div></div>`;
   fillAds('page', 'ad-page', true); }
+async function adminPay() { const box = $('adm-pay'); if (!box) return;
+  const { data: d, error } = await sb.rpc('nj_admin_pay'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
+  const chip = { free: 'ok', small: 'ok', active: 'ok', trial: 'due', grace: 'late', expired: 'bad', off: 'neu' };
+  const prices = d.prices.map(p => `<tr><td><b>${esc(p.currency)}</b></td><td>${esc(num(p.monthly))} / ${esc(t('payMonth'))}</td><td>${p.yearly ? esc(num(p.yearly)) + ' / ' + esc(t('payYear')) : '–'}</td><td><button class="ghost sm" type="button" data-a="pricedel" data-cur="${esc(p.currency)}">${esc(t('adDelete'))}</button></td></tr>`).join('');
+  const groups = d.groups.map(x => `<tr><td><b>${esc(x.name)}</b><div class="mut small">${x.members} ${esc(t('members').toLowerCase())} · ${esc(x.currency)}${x.note ? ' · ' + esc(x.note) : ''}</div></td>
+    <td><span class="chip ${chip[x.state] || 'neu'}">${esc(t('planSt_' + x.state))}</span><div class="mut small">${x.paid_until ? esc(t('payPaidTo')) + ' ' + esc(nice(x.paid_until)) : x.trial_ends ? esc(t('payTrialTo')) + ' ' + esc(nice(x.trial_ends)) : ''}</div></td>
+    <td><button class="ghost sm" type="button" data-a="planfree" data-id="${esc(x.id)}" data-name="${esc(x.name)}" data-free="${x.free ? 'true' : 'false'}">${esc(t(x.free ? 'payUnfree' : 'payFree'))}</button></td></tr>`).join('');
+  box.innerHTML = `<form id="f-adm-pay" class="card stack"><h2>${esc(t('payAdminT'))}</h2>
+    <label class="chk"><input type="checkbox" id="ap-on" ${d.enabled ? 'checked' : ''}>${esc(t('payOn'))}</label><p class="mut small m0">${esc(t('payOnHint'))}</p>
+    <div class="two"><label>${esc(t('payTrial'))}<input id="ap-tr" type="number" min="0" max="366" value="${d.trial_days}"></label><label>${esc(t('payGrace'))}<input id="ap-gr" type="number" min="0" max="366" value="${d.grace_days}"></label></div>
+    <label>${esc(t('payFreeMembers'))}<input id="ap-fm" type="number" min="0" max="366" value="${d.free_members}"></label><p class="mut small m0">${esc(t('payFreeMembersHint'))}</p>
+    <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button></div>
+    ${d.revenue.length ? `<p class="m0"><b>${esc(t('payRevenue'))}:</b> ${d.revenue.map(r => esc(money(r.total, r.currency)) + ` (${r.count})`).join(' · ')}</p>` : ''}</form>
+  <form id="f-adm-price" class="card stack mt8"><h3 class="m0">${esc(t('payPrices'))}</h3><p class="mut small m0">${esc(t('payPricesHint'))}</p>
+    ${prices ? `<div class="scroll"><table>${prices}</table></div>` : ''}
+    <div class="two"><label>${esc(t('payCurrency'))}<input id="pp-c" maxlength="3" placeholder="XAF" autocapitalize="characters"></label><label>${esc(t('payMonthly'))}<input id="pp-m" type="number" min="1" inputmode="numeric"></label></div>
+    <label>${esc(t('payYearly'))}<input id="pp-y" type="number" min="1" inputmode="numeric"></label><div class="acts"><button class="sun" type="submit">${esc(t('payPriceSave'))}</button></div></form>
+  <div class="card stack mt8"><h3 class="m0">${esc(t('payGroups'))}</h3>${groups ? `<div class="scroll"><table>${groups}</table></div>` : `<p class="mut m0">${esc(t('noGroups'))}</p>`}</div>`; }
 async function adminAds() { const box = $('adm-ads'); if (!box) return;
   const { data: d, error } = await sb.rpc('nj_admin_ads'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
   S.adminAds = d.ads || []; S.adminVU = !!d.video_uploads;
@@ -300,8 +349,8 @@ async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#
     <div class="card stack"><h2>${esc(t('adminStatsT'))}</h2>
     <table><tr><td>${esc(t('adminUsers'))}</td><td>${o.users}</td></tr><tr><td>${esc(t('adminGroups'))}</td><td>${o.groups} (${o.groups_running} ${esc(t('adminRunning'))})</td></tr>
     <tr><td>${esc(t('adminCodes24'))}</td><td>${o.codes_24h}</td></tr><tr><td>${esc(t('adminCodes1h'))}</td><td>${o.codes_1h} / 300</td></tr></table>
-    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="adm-ads" class="mt8"></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
-  adminAds(); loadInsights(); }
+    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="adm-pay" class="mt8"></div><div id="adm-ads" class="mt8"></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
+  adminPay(); adminAds(); loadInsights(); }
 const moneyText = m => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).map(([c, v]) => fmt(v, c)).join(' · ') || '0';
 function barChart(title, months, key, fmtv) { // one series, one hue: a bar per month, value on hover and on the highest and latest bars
   const vals = months.map(m => +(typeof key === 'function' ? key(m) : m[key]) || 0), max = Math.max(1, ...vals), W = 360, H = 150, top = 18, base = 122, bw = W / vals.length;
@@ -508,9 +557,10 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
   const head = `<div class="sec"><h2 style="font-size:26px">${esc(G.g.name)}</h2><span class="chip ${G.g.status === 'active' ? 'ok' : G.g.status === 'done' ? 'neu' : 'due'}">${esc(t(G.g.status))} · ${esc(t('cycle'))} ${G.g.cycle}</span></div>`;
   const view = { round: vRound, members: vMembers, savings: vSavings, social: vSocial, votes: vVotes, meetings: vMeetings, fund: vFund, dash: vDash, ledger: vLedger, setup: vSetup }[S.tab] || vRound;
   $('view').innerHTML = (S.offline ? `<div class="note warn" style="margin-bottom:14px">${esc(t('offlineView'))}</div>` : '') + head + banners() + view()
-    + ((S.tab || 'round') === 'round' ? '<div id="ad-group" class="mt8"></div>' : '')
+    + ((S.tab || 'round') === 'round' ? '<div id="plan-note"></div><div id="ad-group" class="mt8"></div>' : '')
     + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
   if ((S.tab || 'round') === 'round') fillAds('group', 'ad-group');
+  if (!S.offline) loadPlan();
   watermark(G.me && ['active', 'left'].includes(G.me.status) ? `${G.me.display_name} · ${stamp()}` : null); }
 /* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
 function watermark(text) { let el = $('wm');
@@ -832,7 +882,7 @@ function vLedger() { const G = S.g;
 
 /* ───────────── setup ───────────── */
 function vSetup() { const G = S.g, g = G.g, locked = g.status !== 'forming';
-  return `<div class="grid"><form id="f-gset" class="card stack"><h2>${esc(t('settings'))}</h2>${locked ? `<p class="mut m0">${esc(t('lockedHint'))}</p>` : ''}
+  return `<div id="plan-card"></div><div class="grid"><form id="f-gset" class="card stack"><h2>${esc(t('settings'))}</h2>${locked ? `<p class="mut m0">${esc(t('lockedHint'))}</p>` : ''}
    <fieldset class="bare" ${G.officer ? '' : 'disabled'}>${groupForm(g, locked)}</fieldset>${G.officer ? `<button class="pri" type="submit">${esc(t('save'))}</button>` : ''}</form>
   <div class="card stack"><h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p>
    <div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + g.share_token)}">${esc(t('copyLink'))}</button>${G.officer ? `<button class="ghost" data-a="resetlink">${esc(t('resetLink'))}</button>` : ''}</div>
@@ -1026,6 +1076,9 @@ Object.assign(A, {
     f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; el.replaceWith(f); },
   adnew() { adForm(); },
+  async pricedel(el) { if (!confirm(t('payPriceDelAsk').replace('{cur}', el.dataset.cur))) return; const { error } = await sb.rpc('nj_admin_price_set', { p_currency: el.dataset.cur, p_monthly: null, p_yearly: null }); if (error) return toast(errText(error)); adminPay(); },
+  async planfree(el) { const on = el.dataset.free !== 'true'; if (!confirm(t(on ? 'payFreeAsk' : 'payUnfreeAsk').replace('{name}', el.dataset.name))) return;
+    const { error } = await sb.rpc('nj_admin_group_plan', { g: el.dataset.id, p: { free: on } }); if (error) return toast(errText(error)); adminPay(); },
   adedit(el) { adForm((S.adminAds || []).find(x => x.id === el.dataset.id)); },
   async addel(el) { const ad = (S.adminAds || []).find(x => x.id === el.dataset.id); if (!ad || !confirm(t('adDeleteAsk').replace('{title}', ad.title))) return;
     const { error } = await sb.rpc('nj_admin_ad_delete', { p_id: ad.id }); if (error) return toast(errText(error));
@@ -1066,6 +1119,20 @@ const FORMS = {
     if (error) return toast(/already|exists|registered/i.test(error.message || '') ? t('linkTaken') : errText(error));
     S.linkPhone = p; toast(t('codeSentWa')); profileForm(); },
   linkcancel() { S.linkPhone = null; profileForm(); },
+  async 'f-gplan'(f) { const G = S.g, p = G && G.plan; if (!p) return;
+    const months = +(f.querySelector('input[name=pl-m]:checked') || {}).value || 1, method = (f.querySelector('input[name=pl-w]:checked') || {}).value || 'card';
+    const phone = $('pl-ph') ? $('pl-ph').value : ''; if (method === 'momo' && !/^(\+?237)?\s*6[\d\s]{8,12}$/.test(phone.trim())) return toast(t('planBadPhone'));
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; toast(t('planOpening'));
+    const { data, error } = await sb.functions.invoke('nj-sub-pay', { body: { action: 'start', group_id: G.g.id, months, method, phone } }); btn.disabled = false;
+    if (data && data.url) { location.href = data.url; return; }
+    let code = data && data.error; if (!code && error && error.context) { try { code = (await error.context.json()).error; } catch (e) { } }
+    toast(errText({ message: code || 'provider_error' })); },
+  async 'f-adm-pay'() { const v = id => $(id).value.trim();
+    const { error } = await sb.rpc('nj_admin_pay_set', { p: { enabled: $('ap-on').checked, trial_days: +v('ap-tr'), grace_days: +v('ap-gr'), free_members: +v('ap-fm') } });
+    if (error) return toast(errText(error)); S.pub = null; toast(t('saved')); adminPay(); },
+  async 'f-adm-price'() { const cur = $('pp-c').value.trim().toUpperCase(), mo = parseInt($('pp-m').value, 10), yr = parseInt($('pp-y').value, 10) || null;
+    if (!/^[A-Z]{3}$/.test(cur) || !(mo > 0)) return toast(t('payPriceBad'));
+    const { error } = await sb.rpc('nj_admin_price_set', { p_currency: cur, p_monthly: mo, p_yearly: yr }); if (error) return toast(errText(error)); toast(t('saved')); adminPay(); },
   async 'f-adm-ads'() { let { error } = await sb.rpc('nj_admin_set', { p_key: 'ads_enabled', p_value: $('ad-on').checked }); if (error) return toast(errText(error));
     ({ error } = await sb.rpc('nj_admin_set', { p_key: 'video_uploads', p_value: $('ad-vu').checked })); if (error) return toast(errText(error)); S.pub = null; toast(t('saved')); adminAds(); },
   async 'f-ad'(f) { const link = $('ad-li').value.trim(); if (link && !/^https:\/\/\S+$/.test(link)) return toast(t('adBadLink'));
@@ -1119,7 +1186,7 @@ $('out').addEventListener('click', async () => { registerDevice.done = false; aw
 sb.auth.onAuthStateChange(async (ev, session) => { if (ev === 'INITIAL_SESSION') return; const changed = (S.session?.user?.id) !== (session?.user?.id); S.session = session; if (changed) { await loadProfile(); S.sentTo = null; go(); } });
 let booted = false;
 const bootTimer = setTimeout(() => { if (booted) return; booted = true; try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); if (v && v.user) { S.session = v; S.offline = true; S.profile = ls.get('nj.profile', null); } } catch (e) {} go(); toast(t('slowNet')); }, 8000);
-sb.auth.getSession().then(async ({ data }) => { S.session = data.session;
+sb.auth.getSession().then(async ({ data }) => { S.session = data.session; setTimeout(planReturn, 1500);
   const sp = S.session && ls.get('nj.profile', null);
   if (sp && sp.id === S.session.user.id) { S.profile = sp; clearTimeout(bootTimer); if (!booted) { booted = true; go(); } loadProfile().then(() => { if (!S.profile) go(); }); flushQueue(); return; }
   await loadProfile(); clearTimeout(bootTimer); if (booted) { go(); return; } booted = true; go(); flushQueue(); }).catch(() => { clearTimeout(bootTimer); if (!booted) { booted = true; go(); } });
