@@ -1,3 +1,6 @@
+// ⚠️ DO NOT DEPLOY OR SWITCH ON AS IT IS. This is an unfinished template: it collects contributions into NjangiKwat's own
+// merchant account and nothing passes the money on to the group. It must be rebuilt on Flutterwave subaccounts, so each
+// contribution settles straight into the group's own payout account (nj_group_payouts, migration 021), before any use.
 // NjangiKwat: start a mobile money collection (MTN MoMo / Orange Money) through a licensed aggregator.
 // OFF until PAYMENT_API_URL and PAYMENT_API_KEY are set as secrets. The provider later calls
 // nj-payment-webhook, which marks the payment as settled.

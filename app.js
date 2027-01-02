@@ -285,6 +285,26 @@ async function fillAds(place, slotId, many) { const el = $(slotId); if (!el || S
 async function adsPage() { setTabs(`<a href="#home">←</a><a class="on" href="#ads">${esc(t('adsT'))}</a>`); userBnav('ads');
   $('view').innerHTML = `<div class="sec"><h2 style="font-size:26px">${esc(t('adsT'))}</h2></div><p class="note small">${esc(t('adsSafe'))}</p><div id="ad-page" class="cards"><div class="card mut">…</div></div>`;
   fillAds('page', 'ad-page', true); }
+/* ───────────── how members pay contributions: each other (default) or through NjangiKwat into the group's own account ───────────── */
+async function loadPayMode() { const G = S.g; if (!G) return; const gid = G.g.id;
+  const { data: p } = await sb.rpc('nj_group_pay', { g: gid }); if (!p || !S.g || S.g.g.id !== gid) return; G.pay = p;
+  const card = $('pay-card'); if (card) card.innerHTML = payCard(p); }
+function payCard(p) { if (!p.on) return '';
+  const line = p.effective === 'platform' ? t('payModePlatformOn').replace('{acct}', p.payout_label || '') : t('payModeDirectOn');
+  if (!p.can_set) return `<div class="card stack"><h2>${esc(t('payModeT'))}</h2><p class="m0">${esc(line)}</p></div>`;
+  return `<form id="f-paymode" class="card stack"><h2>${esc(t('payModeT'))}</h2>
+    <label class="chk"><input type="radio" name="pmode" value="direct" ${p.mode === 'direct' ? 'checked' : ''}>${esc(t('payModeDirect'))}</label>
+    <label class="chk"><input type="radio" name="pmode" value="platform" ${p.mode === 'platform' ? 'checked' : ''} ${p.payout_ready ? '' : 'disabled'}>${esc(t('payModePlatform'))}</label>
+    <p class="mut small m0">${esc(p.payout_ready ? t('payModeReady').replace('{acct}', p.payout_label || '') : t('payModeNotReady'))}</p>
+    <p class="mut small m0">${esc(t('payModeSafe'))}</p>
+    <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button></div></form>`; }
+async function adminContrib() { const box = $('adm-contrib'); if (!box) return;
+  const { data: d, error } = await sb.rpc('nj_admin_contrib'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
+  box.innerHTML = `<form id="f-adm-contrib" class="card stack"><h2>${esc(t('contribAdminT'))}</h2>
+    <label class="chk"><input type="checkbox" id="ac-on" ${d.enabled ? 'checked' : ''}>${esc(t('contribOn'))}</label>
+    <p class="mut small m0">${esc(t('contribOnHint'))}</p>
+    <p class="m0 small">${esc(t('contribCounts').replace('{ready}', d.ready).replace('{platform}', d.platform).replace('{groups}', d.groups))}</p>
+    <div class="acts"><button class="pri" type="submit">${esc(t('save'))}</button></div></form>`; }
 async function adminPay() { const box = $('adm-pay'); if (!box) return;
   const { data: d, error } = await sb.rpc('nj_admin_pay'); if (error) { box.innerHTML = `<div class="card">${esc(errText(error))}</div>`; return; }
   const chip = { free: 'ok', small: 'ok', active: 'ok', trial: 'due', grace: 'late', expired: 'bad', off: 'neu' };
@@ -349,8 +369,8 @@ async function adminPage() { setTabs(`<a href="#me">←</a><a class="on" href="#
     <div class="card stack"><h2>${esc(t('adminStatsT'))}</h2>
     <table><tr><td>${esc(t('adminUsers'))}</td><td>${o.users}</td></tr><tr><td>${esc(t('adminGroups'))}</td><td>${o.groups} (${o.groups_running} ${esc(t('adminRunning'))})</td></tr>
     <tr><td>${esc(t('adminCodes24'))}</td><td>${o.codes_24h}</td></tr><tr><td>${esc(t('adminCodes1h'))}</td><td>${o.codes_1h} / 300</td></tr></table>
-    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="adm-pay" class="mt8"></div><div id="adm-ads" class="mt8"></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
-  adminPay(); adminAds(); loadInsights(); }
+    <p class="mut small m0">${esc(t('adminLimits'))}</p></div></div><div id="adm-pay" class="mt8"></div><div id="adm-contrib" class="mt8"></div><div id="adm-ads" class="mt8"></div><div id="insights" class="mt8"><div class="card mut">…</div></div>`;
+  adminPay(); adminContrib(); adminAds(); loadInsights(); }
 const moneyText = m => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).map(([c, v]) => fmt(v, c)).join(' · ') || '0';
 function barChart(title, months, key, fmtv) { // one series, one hue: a bar per month, value on hover and on the highest and latest bars
   const vals = months.map(m => +(typeof key === 'function' ? key(m) : m[key]) || 0), max = Math.max(1, ...vals), W = 360, H = 150, top = 18, base = 122, bw = W / vals.length;
@@ -560,7 +580,7 @@ function renderGroup() { const G = S.g, act = G.me && G.me.status === 'active';
     + ((S.tab || 'round') === 'round' ? '<div id="plan-note"></div><div id="ad-group" class="mt8"></div>' : '')
     + (G.me && G.me.status === 'active' ? `<p class="mut small privmark">🔒 ${esc(privateMark())}</p>` : '');
   if ((S.tab || 'round') === 'round') fillAds('group', 'ad-group');
-  if (!S.offline) loadPlan();
+  if (!S.offline) { loadPlan(); loadPayMode(); }
   watermark(G.me && ['active', 'left'].includes(G.me.status) ? `${G.me.display_name} · ${stamp()}` : null); }
 /* faint repeated name + time across the group screens, so every screenshot shows who viewed it and when */
 function watermark(text) { let el = $('wm');
@@ -882,7 +902,7 @@ function vLedger() { const G = S.g;
 
 /* ───────────── setup ───────────── */
 function vSetup() { const G = S.g, g = G.g, locked = g.status !== 'forming';
-  return `<div id="plan-card"></div><div class="grid"><form id="f-gset" class="card stack"><h2>${esc(t('settings'))}</h2>${locked ? `<p class="mut m0">${esc(t('lockedHint'))}</p>` : ''}
+  return `<div id="plan-card"></div><div id="pay-card"></div><div class="grid"><form id="f-gset" class="card stack"><h2>${esc(t('settings'))}</h2>${locked ? `<p class="mut m0">${esc(t('lockedHint'))}</p>` : ''}
    <fieldset class="bare" ${G.officer ? '' : 'disabled'}>${groupForm(g, locked)}</fieldset>${G.officer ? `<button class="pri" type="submit">${esc(t('save'))}</button>` : ''}</form>
   <div class="card stack"><h2>${esc(t('publicLink'))}</h2><p class="mut m0">${esc(t('publicHint'))}</p>
    <div class="acts"><button class="sun" data-a="copy" data-v="${esc(base() + '#view/' + g.share_token)}">${esc(t('copyLink'))}</button>${G.officer ? `<button class="ghost" data-a="resetlink">${esc(t('resetLink'))}</button>` : ''}</div>
@@ -976,7 +996,7 @@ const A = {
   pay(el) { const m = M(el.dataset.id), isMe = S.g.me && S.g.me.id === m.id;
     const tk = S.g.curRound.beneficiary_id === m.id ? 0 : S.g.token;
     modal(`<form id="f-pay" class="stack" data-id="${esc(m.id)}"><h3>${esc(m.display_name)} · ${esc(fmt(S.g.g.amount * (m.hands || 1) + tk))}</h3>${tk ? `<p class="mut m0">${esc(fmt(S.g.g.amount * (m.hands || 1)))} + ${esc(fmt(tk))} ${esc(t('tokenShort'))}</p>` : ''}
-    ${C.payments && isMe ? `<div class="note stack"><label>${esc(t('payPhone'))}<input id="mm-phone" type="tel" inputmode="tel" value="${esc(m.phone || '')}"></label><button type="button" class="sun" data-a="paynow" data-id="${esc(m.id)}">${esc(t('payNow'))}</button></div>` : ''}
+    ${isMe && S.g.pay && S.g.pay.effective === 'platform' ? `<div class="note stack"><label>${esc(t('payPhone'))}<input id="mm-phone" type="tel" inputmode="tel" value="${esc(m.phone || '')}"></label><button type="button" class="sun" data-a="paynow" data-id="${esc(m.id)}">${esc(t('payNow'))}</button></div>` : ''}
     ${isMe ? `<p class="note small m0">${esc(t('payOnlyTreasurer'))}</p>` : ''}<label>${esc(t('method'))}${methodSel('pm-m', !isMe)}</label><label>${esc(t('ref'))}<input id="pm-ref" maxlength="60" autocomplete="off"></label><label>${esc(t('proof'))}<input id="pm-file" type="file" accept="image/*"></label><label>${esc(t('note'))}<input id="pm-note" maxlength="300"></label>${btns(t('send'))}</form>`); },
   async paynow(el) { const phone = $('mm-phone').value.trim(); if (!phone) return;
     const pid = await (async () => { const { data, error } = await sb.rpc('nj_pay', { p_round: S.g.curRound.id, p_member: el.dataset.id, p_method: 'momo', p_reference: null, p_proof: null, p_note: null }); if (error) { toast(errText(error)); return null; } return data; })();
@@ -1127,6 +1147,10 @@ const FORMS = {
     if (data && data.url) { location.href = data.url; return; }
     let code = data && data.error; if (!code && error && error.context) { try { code = (await error.context.json()).error; } catch (e) { } }
     toast(errText({ message: code || 'provider_error' })); },
+  async 'f-adm-contrib'() { const { error } = await sb.rpc('nj_admin_contrib_set', { p_on: $('ac-on').checked });
+    if (error) return toast(errText(error)); toast(t('saved')); adminContrib(); },
+  async 'f-paymode'(f) { const m = (f.querySelector('input[name=pmode]:checked') || {}).value; if (!m) return;
+    const { error } = await sb.rpc('nj_set_pay_mode', { g: S.gid, p_mode: m }); if (error) return toast(errText(error)); toast(t('saved')); loadPayMode(); },
   async 'f-adm-pay'() { const v = id => $(id).value.trim();
     const { error } = await sb.rpc('nj_admin_pay_set', { p: { enabled: $('ap-on').checked, trial_days: +v('ap-tr'), grace_days: +v('ap-gr'), free_members: +v('ap-fm') } });
     if (error) return toast(errText(error)); S.pub = null; toast(t('saved')); adminPay(); },

@@ -13,5 +13,5 @@ window.NJ_CONFIG = {
   // Turn on once the SMS provider (e.g. Twilio) has WhatsApp enabled.
   whatsappAuth: false,
   // Turn on once a licensed payment provider is connected (README → Payments).
-  payments: false
+  payments: false // unused since migration 021: the admin switch and each group's choice decide
 };

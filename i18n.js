@@ -672,3 +672,28 @@ Object.assign(window.NJ_T.fr.err, { plan_expired: 'L’abonnement NjangiKwat du 
   bad_phone: 'Vérifie le numéro.', provider_error: 'La page de paiement n’a pas pu s’ouvrir. Réessaie plus tard.' });
 Object.assign(window.NJ_T.pcm, { planT: 'NjangiKwat plan', planWhat: 'One plan for the whole group; na president or treasurer di pay am. Members no di pay NjangiKwat. Your records no go loss.',
   planGo: 'Go pay for safe page', planAskOfficer: 'President or treasurer fit renew am.' });
+
+/* ───────────── 021: how members pay contributions ───────────── */
+Object.assign(window.NJ_T.en, {
+  payModeT: 'How members pay', payModeDirect: 'Members pay each other (MoMo, Orange Money or cash) and record it here',
+  payModePlatform: 'Members pay through NjangiKwat, straight into the group’s own account',
+  payModeNotReady: 'Paying through NjangiKwat needs the group’s own payout account first. This is coming soon.',
+  payModeReady: 'Money goes to: {acct}.', payModeSafe: 'NjangiKwat never holds the group’s money. You can switch back to paying each other at any time.',
+  payModeDirectOn: 'Members pay each other and record it here.', payModePlatformOn: 'Members pay through NjangiKwat. The money goes straight to {acct}.',
+  contribAdminT: 'Contribution payments', contribOn: 'Let groups choose to pay through NjangiKwat',
+  contribOnHint: 'Off: every group pays each other, as today. On: presidents and treasurers see the choice, but a group can only pick it once its own payout account is ready.',
+  contribCounts: 'Payout accounts ready: {ready} · paying through NjangiKwat: {platform} · groups: {groups}'
+});
+Object.assign(window.NJ_T.en.err, { contrib_off: 'Paying through NjangiKwat is not switched on yet.', payout_not_ready: 'The group’s payout account is not ready yet.' });
+Object.assign(window.NJ_T.fr, {
+  payModeT: 'Comment les membres paient', payModeDirect: 'Les membres se paient entre eux (MoMo, Orange Money ou espèces) et l’enregistrent ici',
+  payModePlatform: 'Les membres paient via NjangiKwat, directement sur le compte du groupe',
+  payModeNotReady: 'Payer via NjangiKwat demande d’abord un compte de versement au nom du groupe. Bientôt disponible.',
+  payModeReady: 'L’argent va sur : {acct}.', payModeSafe: 'NjangiKwat ne garde jamais l’argent du groupe. Vous pouvez revenir aux paiements entre membres à tout moment.',
+  payModeDirectOn: 'Les membres se paient entre eux et l’enregistrent ici.', payModePlatformOn: 'Les membres paient via NjangiKwat. L’argent va directement sur {acct}.',
+  contribAdminT: 'Paiement des cotisations', contribOn: 'Laisser les groupes choisir de payer via NjangiKwat',
+  contribOnHint: 'Éteint : chaque groupe se paie entre membres, comme aujourd’hui. Allumé : présidents et trésoriers voient le choix, mais un groupe ne peut le prendre qu’une fois son compte de versement prêt.',
+  contribCounts: 'Comptes de versement prêts : {ready} · paient via NjangiKwat : {platform} · groupes : {groups}'
+});
+Object.assign(window.NJ_T.fr.err, { contrib_off: 'Le paiement via NjangiKwat n’est pas encore activé.', payout_not_ready: 'Le compte de versement du groupe n’est pas encore prêt.' });
+Object.assign(window.NJ_T.pcm, { payModeT: 'How members di pay', payModeSafe: 'NjangiKwat no di hold group money. Una fit go back to pay each other any time.' });
